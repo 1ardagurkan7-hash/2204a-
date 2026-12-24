@@ -41,7 +41,17 @@ Başlangıç `6602e70` üzerinde 191 test geçti; 2B ve sonrasındaki denetim d�
 
 [2B kararları](docs/parametreler.md#aşama-2b--25-odada-a-ve-d) kapatıldı. Kesirli izin sayısı ve yük sapması için 2A kuralları korundu.
 
+## Arayüz adım 1
+
+[Streamlit ve Plotly paneli](app/streamlit_app.py) üç bölümde mevcut motoru çağırıyor. [Kurulum ve Community Cloud](README.md#jüri-paneli). Başlangıç `7d69f0b` üzerinde 227, panelle 235 test geçti. Python 3.12 temiz ortamda `pip install -r requirements.txt`, sunucu sağlık kontrolü ve üç bölümün Streamlit AppTest açılışı doğrulandı.
+
+- Tek oda girişleri Config alanlarına, kartları compare ve energy sonuçlarına bağlı. 2A sayaçları normal rapor özetinden, sıcaklıklar dakika başı oda kayıtlarından gelir.
+- A ve D aynı başlangıçtan çalışır. Sapma açıksa outdoor_bias_c ile iki ölçüm gününe aynı sapma eklenir. evaluate sabit pencereleri, yüzdeleri, konfor ve adaleti hesaplar. Ek pik saati 14.30 dahil, 16.30 hariç ilk maksimumdur.
+- Arayüz tercihi olarak 2B sıcak profilde tohum 1, %10 hedef ve kapalı sapma ile açılır. 2A ve Tek Oda varsayılan motor profilini kullanır. Son başarılı sonuç ve taslak bölüm bazında saklanır.
+
 ## Sıradaki iş ve açık kararlar
+
+Arayüz adım 2 için Playwright ile tablet yönleri, dokunma, grafik yakınlaştırma, indirme ve klavye etkileşimleri doğrulanacak.
 
 Kullanıcı başlattığında 2C’de adalet ve kademeli dönüşün ayrı etkileri (`D`, `D−adalet`, `D−dönüş`, `B`, `C`) karşılaştırılacak. 2B bulgusuna göre 5 dk kademelendirme 45 dk toparlanma kuyruğuna yetmediğinden, 2C öncesinde dönüş kademe aralığının / toparlanma kontrolünün genişletilip genişletilmeyeceği karar altına alınmalıdır. Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
 

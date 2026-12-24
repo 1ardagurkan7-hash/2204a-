@@ -4,6 +4,32 @@ Turistik bölgelerde yaz talebi aynı saatlerde yoğunlaşabilir. Bu araştırma
 
 **Ana ölçüt** toplam otel gücünün [W süreli](docs/parametreler.md#fizik-deneyi-ve-geçiş) sabit pencerelerdeki ortalamasıdır (kW). İzin, konfor ve cihaz kısıtları zorunludur.
 
+## Jüri paneli
+
+Python 3.11 veya üzeriyle depo kökünde çalıştırın.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app/streamlit_app.py
+```
+
+Windows PowerShell’de etkinleştirme için `.venv\Scripts\Activate.ps1` kullanın. Tarayıcıda `http://localhost:8501` adresini açın.
+
+**Akıllı Yönetim** ilk açılışta 29–40 °C, tohum 1, %10 hedef ve kapalı tahmin sapmasıyla çalışır. “Simülasyonu çalıştır” seçilen ayarları uygular. Son başarılı koşunun bilgileri göstergelerin üstünde yer alır. “Varsayılanlara dön” yalnız açık bölümün senaryosunu sıfırlar.
+
+- **Tek Oda** normal, 15 dakikalık, stres ve korumalı koşuları karşılaştırır. Tek oda konfor sınırı motorun varsayılanı olan tercih + Δu değeridir. Güç farkı müdahaleli eksi normaldir. CSV tüm günü, çevrimdışı HTML ve PNG seçilen grafik aralığını içerir.
+- **25 Odalı Otel** ölçüm günündeki tüketimi, tepeyi ve oda sıcaklıklarını gösterir. Isı haritasında boşluk bilgisi oda kaydından gelir.
+- **Akıllı Yönetim** olayda A − D azaltımını ve dönüşte en yüksek pozitif dakikalık D − A farkını gösterir. Pencere seçerek tavanı ve aşımı inceleyin. Karar günlüğünü filtreleyip CSV olarak indirin. CSV dosyaları UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanır.
+
+### Streamlit Community Cloud
+
+1. Community Cloud’da GitHub hesabınızı bağlayıp özel depo için erişim verin.
+2. **Create app** üzerinden `1ardagurkan7-hash/2204a-` deposunu, `main` dalını ve `app/streamlit_app.py` girişini seçin.
+3. Gelişmiş ayarlarda Python 3.12 seçip **Deploy** ile başlatın. Kök [requirements.txt](requirements.txt) dosyası projeyi `.[ui]` grubuyla kurar.
+4. Açılışta Akıllı Yönetim için sekiz pencereyi ve diğer bölümlere geçişi kontrol edin.
+
 ## Planı okuma sırası
 
 - [Durum ve açık kararlar](PROJECT_STATE.md) · [Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [Ajan devir metni](AGENTS.md)
@@ -21,7 +47,7 @@ Python 3.11 veya üstü ile:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[test,report]'
+python -m pip install -e '.[test,report,ui]'
 python -m pytest -q
 python -m tek_oda --output sonuclar
 ```
