@@ -1,3 +1,6 @@
+Her yeni oturumda tüm docs/ ve src/ dosyalarını baştan tarama; önce yalnızca PROJECT_STATE.md ve REPO_MAP.md oku.
+Diğer belge ve kod dosyalarını yalnızca aktif görev doğrudan gerektiriyorsa aç.
+
 # Projeyi devralan ajan için çalışma talimatı
 
 [Proje tanımını](README.md), [güncel durumu](PROJECT_STATE.md) ve [yol haritasını](docs/09-gelistirme-yol-haritasi.md) oku. Geliştirme başladı; aktif aşama ve çalışma sınırları `PROJECT_STATE.md` ve `docs/09-gelistirme-yol-haritasi.md` üzerinden takip edilir.
