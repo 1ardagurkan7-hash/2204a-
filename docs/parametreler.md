@@ -38,6 +38,21 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 | Ptest | kW | 12 | — | Sabit yük |
 | Etest | kWh | 3 | 12 × 0,25 (HESAP) | Sayaç kontrolü |
 
+## Tek oda başlangıcı ve ölçüm kararları
+
+| Sembol | Birim | Değer | Aralık | Kullanım |
+|---|---|---|---|---|
+| D₀ | saat | D = 24 | — | VARSAYIM · Önceki gün 00.00’dan itibaren Tₛ ile dengeleme |
+| T₀ | °C | Tₛ = 23 | — | VARSAYIM · Dengeleme başında oda tercihte |
+| A₀ | K·dk | 0 | — | VARSAYIM · Önceden birikmiş PI hatası yok |
+| Başlangıç | durum | kapalı, Q = 0, tₖₐₚ dolmuş | — | VARSAYIM · Yapay ilk kilit yok |
+| Gündüz | saat | 06.00–18.00 | — | VARSAYIM · Öğle çevresinde simetrik yarım gün |
+| Δtₖ | dk | 1 | — | VARSAYIM · Her iki fizik adımında aynı PI ve termostat örneklemesi |
+| tᶠ başlangıcı | saat | I başlangıcı = 14.00 | — | VARSAYIM · İki komut aynı koşulda başlar |
+| Tₕ | °C | Tₛ + Δu = 24 | — | VARSAYIM · Komut süresinde yeni ayara ilk erişim |
+| Eₚ | kWh ısıl | Σ(\|Tₐ−T\|/R + \|Qᵢ\| + \|güneş\| + \|Q\|) Δt | — | VARSAYIM · Brüt ısıl alışveriş, Δt saat |
+| Dönüş gözlemi | dk | tₚ = 120 | — | VARSAYIM · Her komutun kendi bitişinden itibaren |
+
 ## Otel ve kontrol
 
 | Sembol | Birim | Değer | Aralık | Kullanım |

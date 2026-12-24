@@ -1,0 +1,185 @@
+{
+  "project_root": ".",
+  "scan_summary": {
+    "total_files_scanned": 7,
+    "files_excluded": 0,
+    "files_with_arithmetic": 6,
+    "files_without_matches": 1,
+    "by_priority": {
+      "CRITICAL": 6
+    },
+    "by_category": {
+      "core-logic": 4,
+      "conversion": 1,
+      "peripheral": 1
+    }
+  },
+  "all_source_files": [
+    "src/tek_oda/__init__.py",
+    "src/tek_oda/__main__.py",
+    "src/tek_oda/config.py",
+    "src/tek_oda/controller.py",
+    "src/tek_oda/experiment.py",
+    "src/tek_oda/metrics.py",
+    "src/tek_oda/physics.py"
+  ],
+  "in_scope_files": [
+    {
+      "path": "src/tek_oda/metrics.py",
+      "priority": "CRITICAL",
+      "score": 135,
+      "category": "core-logic",
+      "patterns_found": {
+        "high_signal": [
+          "zaman dönüşümü",
+          "ısı ve güç",
+          "aritmetik"
+        ],
+        "medium_signal": [
+          "süre",
+          "oran"
+        ]
+      },
+      "phase2": "ANNOTATED",
+      "phase3": "PROPAGATED",
+      "phase4": "VALIDATED"
+    },
+    {
+      "path": "src/tek_oda/config.py",
+      "priority": "CRITICAL",
+      "score": 130,
+      "category": "conversion",
+      "patterns_found": {
+        "high_signal": [
+          "zaman dönüşümü",
+          "ısı ve güç",
+          "aritmetik"
+        ],
+        "medium_signal": [
+          "süre"
+        ]
+      },
+      "phase2": "ANNOTATED",
+      "phase3": "PROPAGATED",
+      "phase4": "VALIDATED"
+    },
+    {
+      "path": "src/tek_oda/__main__.py",
+      "priority": "CRITICAL",
+      "score": 116,
+      "category": "peripheral",
+      "patterns_found": {
+        "high_signal": [
+          "zaman dönüşümü",
+          "ısı ve güç",
+          "aritmetik"
+        ],
+        "medium_signal": [
+          "süre",
+          "oran"
+        ]
+      },
+      "phase2": "ANNOTATED",
+      "phase3": "PROPAGATED",
+      "phase4": "VALIDATED"
+    },
+    {
+      "path": "src/tek_oda/controller.py",
+      "priority": "CRITICAL",
+      "score": 109,
+      "category": "core-logic",
+      "patterns_found": {
+        "high_signal": [
+          "zaman dönüşümü",
+          "ısı ve güç",
+          "aritmetik"
+        ],
+        "medium_signal": [
+          "süre",
+          "oran"
+        ]
+      },
+      "phase2": "ANNOTATED",
+      "phase3": "PROPAGATED",
+      "phase4": "VALIDATED"
+    },
+    {
+      "path": "src/tek_oda/experiment.py",
+      "priority": "CRITICAL",
+      "score": 62,
+      "category": "core-logic",
+      "patterns_found": {
+        "high_signal": [
+          "zaman dönüşümü",
+          "ısı ve güç",
+          "aritmetik"
+        ],
+        "medium_signal": [
+          "süre"
+        ]
+      },
+      "phase2": "ANNOTATED",
+      "phase3": "PROPAGATED",
+      "phase4": "VALIDATED"
+    },
+    {
+      "path": "src/tek_oda/physics.py",
+      "priority": "CRITICAL",
+      "score": 56,
+      "category": "core-logic",
+      "patterns_found": {
+        "high_signal": [
+          "zaman dönüşümü",
+          "ısı ve güç",
+          "aritmetik"
+        ],
+        "medium_signal": [
+          "süre"
+        ]
+      },
+      "phase2": "ANNOTATED",
+      "phase3": "PROPAGATED",
+      "phase4": "VALIDATED"
+    }
+  ],
+  "discoverer_focus_files": [
+    "src/tek_oda/metrics.py",
+    "src/tek_oda/config.py",
+    "src/tek_oda/__main__.py",
+    "src/tek_oda/controller.py",
+    "src/tek_oda/experiment.py",
+    "src/tek_oda/physics.py"
+  ],
+  "recommended_discovery_order": [
+    {
+      "phase": 1,
+      "rationale": "Zaman dönüşümleri ve katsayılar",
+      "files": [
+        "src/tek_oda/config.py"
+      ]
+    },
+    {
+      "phase": 2,
+      "rationale": "Oda ve klima denklemleri",
+      "files": [
+        "src/tek_oda/physics.py",
+        "src/tek_oda/controller.py"
+      ]
+    },
+    {
+      "phase": 3,
+      "rationale": "Koşu ve enerji hesabı",
+      "files": [
+        "src/tek_oda/experiment.py",
+        "src/tek_oda/metrics.py"
+      ]
+    },
+    {
+      "phase": 4,
+      "rationale": "Grafik ve hata yüzdeleri",
+      "files": [
+        "src/tek_oda/__main__.py"
+      ]
+    }
+  ]
+}

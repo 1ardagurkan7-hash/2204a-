@@ -11,3 +11,19 @@ Turistik bölgelerde yaz talebi aynı saatlerde yoğunlaşabilir. Bu araştırma
 - [Fizik](docs/03-fiziksel-simulasyon-modeli.md) · [Doğrulama](docs/07-veri-ve-model-dogrulama.md)
 - [Oda seçimi](docs/04-klima-kontrol-mekanizmasi.md) · [Konfor ve adalet](docs/05-konfor-ve-adalet-algoritmasi.md) · [Dönüş](docs/06-kontrollu-geri-donus.md)
 - [Deney](docs/08-deney-tasarimi-ve-metrikler.md) · [Sanal trafo](docs/13-trafo-ve-sebeke-modeli.md) · [Sınırlılıklar](docs/11-riskler-ve-sinirliliklar.md) · [Kaynaklar](docs/12-kaynakca.md)
+
+## Aşama 1 · Tek oda
+
+Oda fiziği, klima kontrolü, deney koşucusu ve ölçümler [Python paketinde](src/tek_oda/) ayrı modüllerdedir. [İlk deneyin tablosu ve grafikleri](docs/tek-oda/README.md) ile [geçiş kontrolleri](docs/07-veri-ve-model-dogrulama.md) erişilebilir.
+
+Python 3.11 veya üstü ile:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test,report]'
+python -m pytest -q
+python -m tek_oda --output sonuclar
+```
+
+Son komut iki hava profili için üçer günlük zaman serisi CSV’si, bir özet CSV’si ve iki PNG yazar. Sıradaki aşama, ayrıca başlatıldığında, 10 odalı küçük otel doğrulamasıdır. [Proje durumu](PROJECT_STATE.md)
