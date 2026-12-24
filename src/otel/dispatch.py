@@ -64,12 +64,23 @@ def rank(options):
     gains = [o["gain_kw"] for o in options]
     loads = [o["previous_c_min"] for o in options]
     elapsed = [o["elapsed_min"] for o in options if o["elapsed_min"] is not None]
+    has_never = any(o["elapsed_min"] is None for o in options)
+    if has_never and elapsed:
+        # Hiç seçilmeyenler (None -> 1.0) yeni dinlenmeden çıkanlardan (REST -> 0.0) kesin üstün olur.
+        lo_age = min(min(elapsed), REST)
+        hi_age = max(elapsed) + REST
     for o in options:
         age = o["elapsed_min"]
+        if age is None:
+            age_score = 1.0
+        elif has_never:
+            age_score = (age - lo_age) / (hi_age - lo_age)
+        else:
+            age_score = scale(age, elapsed)
         o["score"] = (
             0.5 * scale(o["gain_kw"], gains)
             + 0.3 * scale(o["previous_c_min"], loads, inverse=True)
-            + 0.2 * (1.0 if age is None else scale(age, elapsed))
+            + 0.2 * age_score
         )
     return max(options, key=lambda o: (o["score"], -o["room_id"]))
 
@@ -106,31 +117,35 @@ class Dispatcher:
 
     def tick(self, now, rooms, states, completed, *, cancelled=(), missing=()):
         """Önce koru, sonra seç. İptal veya veri kaybı o dakikadaki seçimi de önler."""
-        excluded = set(cancelled) | set(missing)
+        missing_set = set(missing)
+        excluded = set(cancelled) | missing_set
         for room, state in zip(rooms, states, strict=True):
             rid = room.room_id
             if rid in self.active:
                 cmd = self.active[rid]
-                reason = termination(now, room, state, cmd, rid in cancelled, rid in missing)
+                reason = termination(now, room, state, cmd, rid in cancelled, rid in missing_set)
                 if reason:
                     cmd.update(end_min=now, duration_min=now - cmd["start_min"],
                                end_reason=reason, release_c=state.temp_c)
                     self.last_end[rid] = now
                     del self.active[rid]
         if now == NOTICE or (START <= now < STOP and (now - START) % STEP == 0):
-            self._choose(now, rooms, states, completed, excluded)
+            self._choose(now, rooms, states, completed, excluded, missing_set)
         for room in rooms:
             if room.room_id in self.active:
                 self.burden[room.room_id] += room.physics.delta  # {K·dk}, adım 1 dk
         return frozenset(self.active)
 
-    def _choose(self, now, rooms, states, completed, excluded):
+    def _choose(self, now, rooms, states, completed, excluded, missing_set=()):
         start = max(now, START)
         left = start - start % W
         right = left + W
         target = self.targets[left]
-        # Geçersiz sıcaklıkla oda gücü tahmin edilemez. Açığı sıfır sayma.
-        if any(r.guest and not isfinite(s.temp_c) for r, s in zip(rooms, states, strict=True)):
+        # Eksik veya geçersiz sıcaklık bildirilen dolu oda varsa otel gücü tahmin edilmez.
+        if any(
+            r.guest and (r.room_id in missing_set or not isfinite(s.temp_c))
+            for r, s in zip(rooms, states, strict=True)
+        ):
             self.estimates.append(dict(time_min=now, window_min=left, target_kw=target,
                                        before_kw=None, forecast_kw=None, gap_kw=None,
                                        reason="eksik veri"))
@@ -151,7 +166,7 @@ class Dispatcher:
                        temp_c=state.temp_c, preference_c=room.guest.preference_c,
                        normal_end_c=baseline.end_c, previous_c_min=self.burden[rid],
                        elapsed_min=age)
-            if rid in excluded or not room.guest.permitted or not isfinite(state.temp_c):
+            if rid in excluded or not room.guest.permitted:
                 self.decisions.append(dict(row, reason="uygun değil"))
             elif active_end or (age is not None and age < REST):
                 self.decisions.append(dict(row, reason="aktif" if active_end else "dinlenme"))
@@ -161,7 +176,13 @@ class Dispatcher:
         initial = expected
         if expected > target or now == NOTICE:
             options = self._options(now, start, right, candidates)
-            expected = self._allocate(now, expected, target, options)
+            step_target = target
+            # Son pencerede (14.15, 14.20, 14.25) üç dönüş grubuna pay ayır.
+            if now == STOP - W and expected > target:
+                step_target = max(target, expected - (expected - target) / 3)
+            elif now == STOP - 2 * STEP and expected > target:
+                step_target = max(target, expected - (expected - target) / 2)
+            expected = self._allocate(now, expected, step_target, options)
         else:
             for _, _, row, _ in candidates.values():
                 self.decisions.append(dict(row, reason="açık yok"))
@@ -201,7 +222,9 @@ class Dispatcher:
     def _allocate(self, now, expected, target, pool):
         counts = Counter(c["planned_min"] for c in self.active.values())
         rejected = set()
+        step = 0
         while pool:
+            step += 1
             options = []
             for choices in pool.values():
                 end = min(choices, key=lambda t: (counts[t], t))
@@ -210,16 +233,18 @@ class Dispatcher:
                     options.append(item)
                 elif (item["room_id"], end) not in rejected:
                     rejected.add((item["room_id"], end))
-                    self.decisions.append(dict(item, reason="katkı yok"))
+                    self.decisions.append(dict(item, selection_step=step, reason="katkı yok"))
             if not options:
                 break
             winner = rank(options)
             if now == NOTICE or expected <= target:
                 reason = "hazırlık" if now == NOTICE else "açık kapandı"
-                self.decisions.extend(dict(o, reason=reason) for o in options)
+                self.decisions.extend(
+                    dict(o, selection_step=step, reason=reason) for o in options
+                )
                 break
             rid = winner["room_id"]
-            command = dict(winner, command_id=len(self.commands) + 1,
+            command = dict(winner, selection_step=step, command_id=len(self.commands) + 1,
                            start_min=now, reason="seçildi")
             self.commands.append(command)
             self.decisions.append(command)

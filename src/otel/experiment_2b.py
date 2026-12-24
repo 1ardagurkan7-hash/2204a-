@@ -10,8 +10,8 @@ from matplotlib.figure import Figure
 
 from otel.config import DEVELOPMENT_SEEDS, HotelConfig, WINDOW_MIN as W
 from otel.dispatch import FOLLOW, NOTICE, RATES, RETURNS, START, STOP
-from otel.paired import evaluate, managed, normal_forecast
-from otel.simulation import simulate
+from otel.paired import evaluate, managed, normal_forecast, outdoor_bias_c
+from otel.simulation import measure, simulate
 from tek_oda.config import PROFILES
 
 
@@ -47,9 +47,25 @@ def differences(data):
     ).rename_axis(["profile", "rate_pct", "quantile"]).reset_index()
 
 
+def _summarize(runs):
+    data = pd.DataFrame(runs)
+    groups = data.groupby(["profile", "rate_pct"])
+    summary = groups.mean(numeric_only=True).drop(columns="seed")
+    summary["hits"] = groups.hits.sum()
+    summary["windows"] = groups.size() * ((STOP - START) // W)
+    summary["success_pct"] = summary.hits / summary.windows * 100
+    summary["worst_rebound_kw"] = groups.rebound_kw.max()
+    summary["worst_overshoot_c"] = groups.max_overshoot_c.max()
+    for minute in RETURNS:
+        end = f"returned_{minute}"
+        summary[end] = groups[end].sum()
+    return data, summary
+
+
 def report(output: Path, full=False):
     output.mkdir(parents=True, exist_ok=True)
-    runs, windows, samples, decisions, estimates, commands = [], [], {}, [], [], []
+    runs, weather_runs, windows, samples = [], [], [], {}
+    decisions, estimates, commands = [], [], []
     for low, high in PROFILES:
         profile = f"{low}-{high}"
         for seed in DEVELOPMENT_SEEDS:
@@ -57,6 +73,11 @@ def report(output: Path, full=False):
             cfg = replace(cfg, room=replace(cfg.room, low=low, high=high))
             a = simulate(cfg)
             forecast = normal_forecast(cfg, a.rooms, a.start_states)
+            bias_c = outdoor_bias_c(seed)
+            actual_load = a.hotel.other_kw.to_numpy()
+            a_weather = measure(
+                cfg, a.rooms, a.start_states, other=actual_load, outdoor_offset_c=bias_c,
+            )
             if seed == 1:
                 samples[profile] = {"A": a.windows.mean_kw.to_numpy()}
             for rate in RATES:
@@ -72,21 +93,20 @@ def report(output: Path, full=False):
                     for entries, sink in ((ctl.decisions, decisions), (ctl.commands, commands),
                                           (ctl.estimates, estimates)):
                         sink.extend({**context, **entry} for entry in entries)
+                d_w, ctl_w = managed(
+                    cfg, a.rooms, a.start_states, forecast, rate,
+                    actual_load=actual_load, outdoor_offset_c=bias_c,
+                )
+                w_summary, _ = evaluate(a_weather, d_w, ctl_w, forecast)
+                weather_runs.append({**context, "outdoor_bias_c": bias_c, **w_summary})
     plot(samples, output)
-    data = pd.DataFrame(runs)
-    groups = data.groupby(["profile", "rate_pct"])
-    summary = groups.mean(numeric_only=True).drop(columns="seed")
-    summary["hits"] = groups.hits.sum()
-    summary["windows"] = groups.size() * ((STOP - START) // W)
-    summary["success_pct"] = summary.hits / summary.windows * 100
-    summary["worst_rebound_kw"] = groups.rebound_kw.max()
-    summary["worst_overshoot_c"] = groups.max_overshoot_c.max()
-    for minute in RETURNS:
-        end = f"returned_{minute}"
-        summary[end] = groups[end].sum()
+    data, summary = _summarize(runs)
+    _, weather_summary = _summarize(weather_runs)
     for name, frame in (
         ("farklar", differences(data)),
-        ("ozet", summary.reset_index()), ("kosular", data),
+        ("ozet", summary.reset_index()),
+        ("hava-sapmasi", weather_summary.reset_index()),
+        ("kosular", data),
         ("pencereler", pd.concat(windows)), ("kararlar", pd.DataFrame(decisions)),
         ("komutlar", pd.DataFrame(commands)), ("tahminler", pd.DataFrame(estimates)),
     ):

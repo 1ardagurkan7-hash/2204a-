@@ -18,7 +18,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `class Dispatcher`
     - `def __init__(self, rate, normal_kw, base_kw, air, sun)`
     - `def _allocate(self, now, expected, target, pool)`
-    - `def _choose(self, now, rooms, states, completed, excluded)`
+    - `def _choose(self, now, rooms, states, completed, excluded, missing_set = ())`
     - `def _options(self, now, start, right, candidates)`
     - `def tick(self, now, rooms, states, completed, *, cancelled = (), missing = ())`
   - `class Projection`
@@ -29,6 +29,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def termination(now, room, state, command, cancelled, missing)`
   - `def window_mean(completed, remaining)`
 - `src/otel/experiment_2b.py` — Aşama 2B için 20 normal gün ve 60 yönetilen gün.
+  - `def _summarize(runs)`
   - `def differences(data)`
   - `def plot(samples, output)`
   - `def report(output: Path, full = False)`
@@ -36,8 +37,9 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def comfort(result)`
   - `def evaluate(a, d, ctl, normal_kw)`
   - `def fairness(loads, minutes)`
-  - `def managed(cfg: HotelConfig, rooms, initial, normal_kw, rate, *, actual_load = None)`
+  - `def managed(cfg: HotelConfig, rooms, initial, normal_kw, rate, *, actual_load = None, outdoor_offset_c: float = 0.0)`
   - `def normal_forecast(cfg, rooms, initial)`
+  - `def outdoor_bias_c(seed: int, limit_c: float = 1.0)`
   - `def percent(diff, reference)`
   - `def recovery(a, d)`
 - `src/otel/power.py` — Klima dışı yük, otel sayaçları ve sabit güç pencereleri.
@@ -59,7 +61,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `class HotelResult`
   - `def _day(rooms, initial, times, outdoor, solar, *, record: bool, dispatcher = None, other = None)`
   - `def _step(room: Room, state: RoomState, t: int, air: float, sun: float, offset = 0.0)`
-  - `def measure(cfg, rooms, start, *, dispatcher = None, other = None)`
+  - `def measure(cfg, rooms, start, *, dispatcher = None, other = None, outdoor_offset_c: float = 0.0)`
   - `def simulate(cfg: HotelConfig)`
 - `src/tek_oda/__init__.py` — Arayüzden bağımsız tek oda deneyi.
   - Sınıf veya fonksiyon tanımı yok.
@@ -96,11 +98,11 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def analytic_validation(base_cfg: Config | None = None, *, outdoor_c: float = 35.0, solar_kw: float = 0.4, hours: float = 4.0)`
   - `def run_sensitivity(base_cfg: Config | None = None, *, grid: dict[str, tuple[float, ...]] | None = None, cases: tuple[str, ...] = ('I', 'tf'))`
 
-## tests/ — 8 test dosyası, 69 test fonksiyonu
+## tests/ — 8 test dosyası, 75 test fonksiyonu
 
 - `tests/test_config.py` — 4 test fonksiyonu
 - `tests/test_controller.py` — 8 test fonksiyonu
-- `tests/test_dispatch.py` — 17 test fonksiyonu
+- `tests/test_dispatch.py` — 23 test fonksiyonu
 - `tests/test_experiment.py` — 10 test fonksiyonu
 - `tests/test_hotel.py` — 12 test fonksiyonu
 - `tests/test_metrics.py` — 6 test fonksiyonu
@@ -122,7 +124,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `docs/11-riskler-ve-sinirliliklar.md` — # Sınırlılıklar
 - `docs/12-kaynakca.md` — # Kaynakça ve kullanım sınırları · ## Otel talep yanıtı, adalet ve ikincil pik · ## Oda 1R1C fiziği, iç ısı kazancı ve inverter klima parametreleri · ## Hava verisi · ## Trafo ve talep yanıtı
 - `docs/13-trafo-ve-sebeke-modeli.md` — # İkinci aşama · sanal trafo · ## Ulaşılabilir hedef ve stres senaryosu ayrımı
-- `docs/kucuk-otel/2b/README.md` — # 25 odada normal çalışma (A) ve akıllı yönetim (D) · ## Ölçüm · ## Dönüş ve konfor · ## Yeniden üretim
+- `docs/kucuk-otel/2b/README.md` — # 25 odada normal çalışma (A) ve akıllı yönetim (D) · ## Ölçüm · ## Dönüş, konfor ve ikincil pik kök nedeni · ## Dış hava tahmin sapması (`δₐ = ±1 °C`) duyarlılığı · ## Yeniden üretim
 - `docs/kucuk-otel/README.md` — # Aşama 2A · 25 odalı normal otel · ## Sonuçlar · ## Tohum 1 · dakika kayıtları · ## Grafikler
 - `docs/parametreler.md` — # Sayısal parametreler · ## Oda ve inverter · ## Fizik deneyi ve geçiş · ## Tek oda başlangıcı ve ölçüm kararları · ## Otel ve kontrol · ## Aşama 2A normal küçük otel · ## Deney ve değerlendirme · ## Sanal trafo ve örnek denetimi · ## Aşama 2B · 25 odada A ve D
 - `docs/tek-oda/README.md` — # İlk tek oda deneyinin sonuçları · ## Ana deney · Enerji, ikincil pik ve konfor · ## Konfor korumalı senaryo (60 dk pencere, erken sonlandırma) · ## Analitik doğrulama ve sayısal geçiş · ## Duyarlılık analizi · ## Zaman serisi grafikleri

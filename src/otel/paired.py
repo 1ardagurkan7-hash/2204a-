@@ -14,13 +14,28 @@ from tek_oda.config import DAY_S, HOUR, MINUTE
 from tek_oda.physics import weather
 
 
+def outdoor_bias_c(seed: int, limit_c: float = 1.0) -> float:
+    """Ölçüm günü için tohumlu dış hava tahmin sapması {°C}, U(-limit, +limit)."""
+    weather_seed = np.random.SeedSequence(seed, spawn_key=(3,))
+    return float(np.random.default_rng(weather_seed).uniform(-limit_c, limit_c))
+
+
 def normal_forecast(cfg, rooms, initial):
     quiet = replace(cfg, load_noise=0.0)
     predicted = measure(quiet, rooms, initial)
     return dict(zip(predicted.windows.start_s // MINUTE, predicted.windows.mean_kw, strict=True))
 
 
-def managed(cfg: HotelConfig, rooms, initial, normal_kw, rate, *, actual_load=None):
+def managed(
+    cfg: HotelConfig,
+    rooms,
+    initial,
+    normal_kw,
+    rate,
+    *,
+    actual_load=None,
+    outdoor_offset_c: float = 0.0,
+):
     times = np.arange(0, DAY_S, MINUTE)
     air, sun = weather((times + MINUTE / 2) / HOUR, cfg.room)
     controller = Dispatcher(rate, normal_kw, cfg.base_load_kw, air, sun)
@@ -28,7 +43,10 @@ def managed(cfg: HotelConfig, rooms, initial, normal_kw, rate, *, actual_load=No
         actual_load = other_load_kw(cfg, len(times))
     if len(actual_load) != len(times) or not np.isfinite(actual_load).all():
         raise ValueError("Ölçüm günü için eksiksiz bir yük dizisi gerekli")
-    result = measure(cfg, rooms, initial, dispatcher=controller, other=actual_load)
+    result = measure(
+        cfg, rooms, initial, dispatcher=controller, other=actual_load,
+        outdoor_offset_c=outdoor_offset_c,
+    )
     return result, controller
 
 

@@ -82,10 +82,14 @@ def simulate(cfg: HotelConfig) -> HotelResult:
     return measure(cfg, rooms, start)
 
 
-def measure(cfg, rooms, start, *, dispatcher=None, other=None) -> HotelResult:
+def measure(
+    cfg, rooms, start, *, dispatcher=None, other=None, outdoor_offset_c: float = 0.0,
+) -> HotelResult:
     """Ortak başlangıçtan bir ölçüm günü. Her çağrı kendi durumlarını oluşturur."""
     times = np.arange(0, DAY_S, MINUTE)
     air, solar = weather((times + MINUTE / 2) / HOUR, cfg.room)
+    if outdoor_offset_c:
+        air = air + outdoor_offset_c
     end, rows = _day(rooms, start, times, air, solar, record=True,
                      dispatcher=dispatcher, other=other)
     readings = pd.DataFrame.from_records(rows, columns=[

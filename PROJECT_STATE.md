@@ -32,16 +32,17 @@ Bağımsız değerlendirmedeki eleştiriler kod üzerinde sayısal olarak doğru
 
 ## Aşama 2B · Kontrol ve dönüş
 
-Başlangıç `6602e70` üzerinde 191 test geçti. Kontrol ve ölçüm testleriyle 221 test geçti. 20 A ve 60 D günü iki kez çalıştırıldı. 2A referansı korundu. 12.15 bildiriminden sonra 12.30–14.30 yönetim, 14.30–16.30 dönüş takibi uygulandı. 29–40 °C, tohum 7’de A zirvesi yönetimden önceydi. Her alt grupta olay ortalaması düştü, ortalama günlük zirve yükseldi. Konfor ihlali görülmedi.
+Başlangıç `6602e70` üzerinde 191 test geçti; 2B ve sonrasındaki denetim düzeltmeleriyle **227 test** geçti. 20 A ve 60 D günü (artı `δₐ = ±1 °C` dış hava sapmalı 60 eşleştirilmiş gün) çalıştırıldı. 2A referansı korundu. 12.15 bildiriminden sonra 12.30–14.30 yönetim, 14.30–16.30 dönüş takibi uygulandı. 29–40 °C, tohum 7’de A zirvesi yönetimden önceydi. Her alt grupta olay ortalaması düştü, ancak ortalama günlük zirve dönüşte yükseldi (`21,30–21,81 kW`). Hem `δₐ = 0` hem `δₐ = ±1 °C` altında konfor ihlali `0 °C·dk` kaldı.
+
+**2B denetim düzeltmeleri (devir notu):**
+- `rank()` içindeki `elapsed_min` min–maks ölçekleme hatası düzeltildi; hiç seçilmemiş odalar (`None → 1,0`) artık yeni dinlenmeden çıkmış odalardan (`tᵣ → 0,0`) kesin üstün (`27–37 °C %5`'te `P90−P10` `0,0244 → 0,0173`).
+- Son 15 dk pencerede (`14.15 / 14.20 / 14.25`) kademeli dönüş payı (`1/3`, `1/2`, `1`) eklendi; üç grup (`14.30 / 14.35 / 14.40`) fiilen dengeli doldu (ör. `43 / 36 / 28`), buna karşın ~45 dk toparlanma kuyruğu nedeniyle 5’er dakikalık kademelendirmenin tek başına dönüş zirvesini bastıramadığı ampirik olarak doğrulandı.
+- `missing` ile sonlu olmayan (`NaN`) sıcaklık davranışı `_choose()` içinde birleştirildi; `kararlar.csv` / `komutlar.csv` için `selection_step` sütunu, `hava-sapmasi.csv` (`δₐ = ±1 °C`) alt deneyi ve 25 odalı ısıl enerji dengesi testi eklendi.
 
 [2B kararları](docs/parametreler.md#aşama-2b--25-odada-a-ve-d) kapatıldı. Kesirli izin sayısı ve yük sapması için 2A kuralları korundu.
 
-- **VARSAYIM** · Her atamada uygun adaylar arasında min–maks ölçekleme, eşit bileşenlerde ve hiç seçilmeyenin süre puanında 1 kullanıldı.
-- **VARSAYIM** · Komut sonrası 15 dk atalet tahmini ve artış takibi uygulandı. Sapma ve ihlal dakika sonlarında, yüzdelikler doğrusal ara değerle hesaplandı.
-- **VARSAYIM** · Süre ve konfora uyan 14.30, 14.35, 14.40 gruplarından en az dolu olanı, eşitlikte erken olanı seçildi. Hiçbirine yetişemeyen komutlar en geç 15 dk sonunda bitti.
-
 ## Sıradaki iş ve açık kararlar
 
-Kullanıcı başlattığında 2C’de adalet ve kademeli dönüşün ayrı etkileri karşılaştırılacak. Dönüşteki yüksek gücün nedenleri araştırılmalı. Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
+Kullanıcı başlattığında 2C’de adalet ve kademeli dönüşün ayrı etkileri (`D`, `D−adalet`, `D−dönüş`, `B`, `C`) karşılaştırılacak. 2B bulgusuna göre 5 dk kademelendirme 45 dk toparlanma kuyruğuna yetmediğinden, 2C öncesinde dönüş kademe aralığının / toparlanma kontrolünün genişletilip genişletilmeyeceği karar altına alınmalıdır. Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
 
 [Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [HARITA.md](HARITA.md) · [AGENTS.md](AGENTS.md)

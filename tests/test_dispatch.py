@@ -222,3 +222,84 @@ def test_fixed_targets_and_completed_measurements(pair):
             actual = d.hotel.iloc[left:left + W].total_kw.sum()
             noise = (d.hotel.iloc[now:left + W].other_kw - a.config.base_load_kw).sum()
             assert row["forecast_kw"] == pytest.approx((actual - noise) / W)
+
+
+def test_never_selected_room_strictly_outscores_just_rested_room_on_elapsed():
+    # Dinlenmeden yeni çıkmış oda (elapsed=15) hiç seçilmemiş odayla (None) aynı süre puanını almamalı.
+    rested = option(1, 795, gain=0.40)
+    rested.update(previous_c_min=15, elapsed_min=REST)
+    fresh = option(2, 795, gain=0.32)
+    fresh.update(previous_c_min=0, elapsed_min=None)
+    low_fresh = option(3, 795, gain=0.30)
+    low_fresh.update(previous_c_min=0, elapsed_min=None)
+
+    winner = rank([rested, fresh, low_fresh])
+    assert winner is fresh
+    assert rested["score"] == pytest.approx(0.5)
+    assert fresh["score"] == pytest.approx(0.6)
+    assert fresh["score"] > rested["score"]
+
+
+def test_missing_flag_with_finite_temperature_still_aborts_forecast(unit):
+    room, state, ctl = unit
+    ctl.active[1] = dict(start_min=START, planned_min=START + LIMIT)
+    assert not ctl.tick(START + 5, [room], [state], [12] * 5, missing=[1])
+    assert ctl.last_end[1] == START + 5
+    assert ctl.estimates[-1]["gap_kw"] is None
+    assert ctl.estimates[-1]["reason"] == "eksik veri"
+
+
+def test_decisions_and_commands_record_selection_step(pair):
+    _, _, ctl, _ = pair
+    assert all(c["selection_step"] >= 1 for c in ctl.commands)
+    selected = [d for d in ctl.decisions if d["reason"] == "seçildi"]
+    assert all(d["selection_step"] >= 1 for d in selected)
+
+
+def test_managed_day_satisfies_thermal_energy_balance_for_every_room(pair):
+    from tek_oda.metrics import balance_error
+    from tek_oda.physics import weather
+
+    _, d, _, _ = pair
+    air, solar = weather((d.hotel.time_s.to_numpy() + 30) / 3600, d.config.room)
+    for room in d.rooms:
+        sub = d.readings[d.readings.room_id == room.room_id].copy()
+        sub["outdoor_c"] = air
+        sub["solar_kw"] = solar
+        assert balance_error(sub, room.physics) < 1e-3
+
+
+def test_outdoor_forecast_bias_changes_realized_day_without_leaking_to_controller(pair):
+    from otel.paired import outdoor_bias_c
+    from otel.simulation import measure
+    from tek_oda.config import DAY_S, HOUR, MINUTE
+    from tek_oda.physics import weather
+
+    a, _, _, forecast = pair
+    bias = outdoor_bias_c(a.config.seed)
+    assert -1.0 <= bias <= 1.0
+    assert bias == outdoor_bias_c(a.config.seed)
+    actual_load = a.hotel.other_kw.to_numpy()
+    d_biased, ctl_biased = managed(
+        a.config, a.rooms, a.start_states, forecast, 0.10,
+        actual_load=actual_load, outdoor_offset_c=1.0,
+    )
+    a_biased = measure(
+        a.config, a.rooms, a.start_states, other=actual_load, outdoor_offset_c=1.0,
+    )
+    times = np.arange(0, DAY_S, MINUTE)
+    expected_forecast_air, _ = weather((times + MINUTE / 2) / HOUR, a.config.room)
+    np.testing.assert_allclose(ctl_biased.air, expected_forecast_air, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(d_biased.hotel.outdoor_c, expected_forecast_air + 1.0, rtol=0, atol=1e-12)
+    assert a_biased.hotel.cumulative_kwh.iloc[-1] > a.hotel.cumulative_kwh.iloc[-1]
+    _, win = evaluate(a_biased, d_biased, ctl_biased, forecast)
+    assert win.forecast_error_kw.abs().mean() > 0.1
+
+
+def test_final_window_paces_staggered_return_groups(pair):
+    a, _, _, forecast = pair
+    d5, ctl5 = managed(a.config, a.rooms, a.start_states, forecast, 0.05)
+    summary, _ = evaluate(a, d5, ctl5, forecast)
+    assert summary["returned_870"] > 0
+    assert summary["returned_875"] > 0
+    assert summary["returned_880"] > 0

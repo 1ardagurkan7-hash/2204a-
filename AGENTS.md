@@ -1,5 +1,6 @@
 Her yeni oturumda tüm docs/ ve src/ dosyalarını baştan tarama; önce yalnızca PROJECT_STATE.md ve REPO_MAP.md oku.
 Diğer belge ve kod dosyalarını yalnızca aktif görev doğrudan gerektiriyorsa aç.
+`update-map.yml` iş akışı `main` dalına otomatik `REPO_MAP.md` güncellemesi gönderebileceğinden, commit/push öncesi `git pull --rebase` yap ve mümkünse `python3 scripts/update_map.py` çalıştırarak `REPO_MAP.md`'yi aynı commit'te güncel tut.
 
 # Projeyi devralan ajan için çalışma talimatı
 
