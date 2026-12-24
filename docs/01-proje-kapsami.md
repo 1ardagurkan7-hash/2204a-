@@ -19,3 +19,5 @@ Otel yükündeki azalma ile hat tepe yükündeki azalma ancak zamanlar çakış�
 ## Önceki çalışmaların devri
 
 İlk devir belgesinde 10 kıyı ilçesinde 12.115 uzun, bildirimsiz ilçe-kesinti kaydı ve 9,75 milyon kullanıcı-saat raporlanmıştı. Açıkça aşırı yük kodlanan 486 kayıt kullanıcı-saatin %2,3’ünü oluşturuyordu. Ham kayıtlar burada yeniden incelenmedi. Kodlar otel klimalarının payını göstermiyor. Önceki proje planı, kesinti tablosu ve işlenmiş veri arşivi depoda yok. İlk tasarımın referansı Git geçmişindeki `90ebd6f` commit’idir.
+
+Saha verisinden önce [tek otelli sanal trafo](13-trafo-ve-sebeke-modeli.md) ile eşzamanlı yük etkisi sınanacak. Sonuçlar belirtilen yük ve güç faktörü varsayımları altında geçerlidir.

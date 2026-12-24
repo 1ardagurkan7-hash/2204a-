@@ -29,3 +29,7 @@ flowchart TD
     F --> H["Uygun seçenek kalmadıysa açığı kaydet"]
     G --> A
 ```
+
+## Trafo talebiyle çalışma
+
+[Dinamik deneyde](13-trafo-ve-sebeke-modeli.md) plan tavanı üzerindeki ek ihtiyaç oda seçimini tetikler. İşletme sınırına varıldığında o dakika yeniden değerlendir. Örnek 24°C misafir üst sınırı için 23,7°C plan sınırını sıcaklık tahminine uygula. 0,3°C deney payıdır. Cihaz adımı, süre, iptal ve dinlenme kuralları geçerlidir.

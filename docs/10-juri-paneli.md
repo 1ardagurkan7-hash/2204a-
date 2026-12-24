@@ -12,3 +12,5 @@
 | Zor senaryo | Hedef açığı, nedenleri ve zorunlu geri dönüşler |
 
 Ayar, sıcaklık ve güç aynı birimle sunulmayacak. Olay başlangıcı, bitişi ve toparlanma alanı grafikte işaretlenecek. Kaynak dosyanın senaryo kimliği, model sürümü ve sentetik/ölçüm etiketi görünür olacak. İlk sunum arşivlenmiş senaryolardan çalışabilir. Simülasyon çekirdeğini panel için tekrar yazmaya gerek yok. Varış seçimi ikinci aşamada eklenir.
+
+Trafo deneyinde anma ve plan tavanı çizgilerini bir dakikalık kVA ile göster. Aşım süresi, gerekli ve karşılanan kW, konfor nedeniyle kalan açık ile ikinci zirveyi işaretle. Anma aşımını kesinti olarak etiketleme.

@@ -34,3 +34,11 @@
 3. Birim, denge, kompresör süresi ve 15 dakika kW kontrollerini kaydet. Test başarısı ve kalan varsayımları bu belgeye ekle.
 
 Önceki proje planı ve araştırma bağlamı için Git geçmişindeki `90ebd6f` commit’ine bakılabilir.
+
+## Son kararlar · şebeke bağlantısı
+
+[Trafo modeli](docs/13-trafo-ve-sebeke-modeli.md) ve [kaynakları](docs/12-kaynakca.md) planlandı. Tek oda → 10 oda → 100 oda ve sabit hedef kıyası → tek otel ile sanal trafo → panel → varışlar. İlk geliştirme işi tek oda olarak kalır.
+
+- Şebeke deneyinde bir dakikalık kVA, süre ve artık ihtiyaç ölçülecek. 15 dakikalık otel kW raporu korunur. Dinamik talep sabit yüzdeli deneyden ayrı bir koldur.
+- Ortak güç faktörü, 500 kVA, %5 plan payı, %90 hazırlık, %93 dönüş, beş dakika bekleme ve 0,3°C konfor payı örnektir. Pilot öncesinde gerçek trafo, ölçüm çözünürlüğü, yetkili erişim ve dış yük profili araştırılacak. Veri yoksa sentetik senaryo kullanılacak.
+- Açık kontrol soruları arasında kısa aşım ile sürekli yüklenme farkı, yük dalgalanmasında komut sayısı ve zorunlu dönüşteki ikinci zirve var. Sayısal örnek elle hesaplandı. Simülasyon veya saha sonucu üretilmedi.

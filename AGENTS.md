@@ -17,3 +17,7 @@ Bu depo TÜBİTAK 2204-A otel klima yükü yönetimi çalışmasına aittir. Ön
 Tek oda modeliyle başla. Birim ve fizik kontrolleri sonucu 10 odalı karar deneyine geç. İzin, iptal, süre ve dinlenme denetimleri geçince 100 odalı kıyası hazırla. Ana deneyde tohumları, veri sürümünü, eşleştirilmiş kıyası ve başarısız koşulları kaydet. Ayrıntılar [deney belgesinde](docs/08-deney-tasarimi-ve-metrikler.md).
 
 Her geliştirme oturumunun sonunda [PROJECT_STATE.md](PROJECT_STATE.md) dosyasına değişen dosyaları, doğrulanan sonuçları, açık sorunları ve sıradaki somut işi ekle. Tasarım veya varsayım değiştiyse ilgili docs dosyasını güncelle. Proje kapsamı değişirse README’yi, ajanların izleyeceği kararlar değişirse bu dosyayı güncelle. Önceki bulguların kaynak ve sınırlılıklarını Git geçmişiyle birlikte koru.
+
+## Şebeke deneyine devir
+
+100 odalı temel kıyastan sonra [tek otel ve sanal trafo](docs/13-trafo-ve-sebeke-modeli.md) aşamasına geç. Otel dışı talebi çift sayma. Dinamik ihtiyaç ile mevcut desteği ayrı izle. Dakikalık kVA aşımını, 15 dakika otel kW ortalamasını ve kWh tüketimini ayrı raporla. Planlama payları deney varsayımıdır. Anma aşımından kesinti veya koruma açması türetme.

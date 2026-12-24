@@ -27,3 +27,7 @@ Oda ve cihaz modelleri olası ayar değişikliklerinin sıcaklık, elektrik güc
 3. [Fiziksel model](docs/03-fiziksel-simulasyon-modeli.md) · [Kontrol](docs/04-klima-kontrol-mekanizmasi.md) · [Adalet](docs/05-konfor-ve-adalet-algoritmasi.md) · [Geri dönüş](docs/06-kontrollu-geri-donus.md)
 4. [Veri ve doğrulama](docs/07-veri-ve-model-dogrulama.md) · [Deney](docs/08-deney-tasarimi-ve-metrikler.md) · [Yol haritası](docs/09-gelistirme-yol-haritasi.md)
 5. [Jüri paneli](docs/10-juri-paneli.md) · [Sınırlılıklar](docs/11-riskler-ve-sinirliliklar.md) · [Ajan devir talimatları](AGENTS.md)
+
+## Yaz yükü ve dağıtım trafosu
+
+Çıkış noktası turistik bölgelerde yazın oluşan eşzamanlı talebin aşırı yüklenme ve kesinti riskine katkısıdır. 100 odalı otel deneyi sonrasında tek otelin bağlı olduğu sanal trafoda, diğer tüketicilerin yükü arttıkça gereken kW desteğini hesaplayacağız. Araştırma sorusu, dinamik desteğin anma gücü üzerindeki yükün büyüklüğünü ve süresini ne kadar azaltabildiğidir. [Trafo hesabı, örnek olay ve sahada erişim](docs/13-trafo-ve-sebeke-modeli.md)
