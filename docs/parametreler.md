@@ -57,7 +57,7 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 
 | Sembol | Birim | Değer | Aralık | Kullanım |
 |---|---|---|---|---|
-| n | oda | 1 → 10 → 100 | — | Geliştirme sırası |
+| n | oda | 1 → 25 → 100 | — | Geliştirme sırası |
 | Tₘ | °C | düzgün | 22–25 | Otelde tercih |
 | d | % | 80 geliştirme | 60 ve 90 ana deney | Doluluk |
 | p | % | 70 | — | Dolu odalarda izin |
@@ -74,6 +74,24 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 | tₛ | saat | 16.00, 16.05, 16.10 | 3 grup | Kademeli dönüş |
 | tₑ | saat | 15.45, 15.50, 15.55 | tₛ − 15 dk (HESAP) | İlgili dönüş için en erken başlangıç |
 | Çakışma | dk | 14.00–16.00 = 120 | 120 > 15 (HESAP) | Erken başlayan oda ortak bitişe kadar tutulamaz |
+
+## Aşama 2A normal küçük otel
+
+| Sembol | Birim | Değer | Aralık | Kullanım |
+|---|---|---|---|---|
+| n₂ₐ | oda | 25 | Yapılandırılabilir | Kullanıcı onaylı geliştirme büyüklüğü |
+| d₂ₐ | % | 80 | — | 20 dolu ve 5 boş oda (HESAP) |
+| p₂ₐ | % | 100 | Yapılandırılabilir | Yalnız dolu odaların izin alanı. 20 izinli oda (HESAP) |
+| D₀, D | saat | 24, 24 | — | Dengeleme ve ölçüm. Ölçümde 1.440 adet 1 dk aralığı (HESAP) |
+| W | dk | 15 | — | 00.00’dan itibaren ardışık, örtüşmesiz ortalamalar |
+| H₂ₐ | kW | 10 | ±%5 | VARSAYIM · Trafo örneğinde kullanılan 40 kW değerinin 100 odaya ait olduğu varsayılır ve oda sayısıyla doğrusal ölçeklenir. 40 × 25/100 = 10 kW (HESAP) |
+| Gürültü | oran | U(−%5, +%5) | her dakika | VARSAYIM · Ayrı tohum akışıyla bağımsız, iki hava profilinde aynı tohum için eşleştirilmiş |
+| T₀ | °C | Dolu Tₘ, boş Tₛ = 23 | — | VARSAYIM · Dengeleme başında. Klima kapalı ve durma kilidi tamamlanmış, PI integrali sıfır |
+| Qᵢ (boş) | kW ısıl | 0 | — | VARSAYIM · Boş odada iç kazanç ihmal edilir. İletim ve güneş sürer |
+| P (boş) | kW elektrik | 0 | — | VARSAYIM · Boş oda klimasının beslemesi kapalı. Dolu odanın bekleme gücü Pᵦ |
+| Dolu ve izinli oda sayısı | oda | ⌊oran × uygun oda + 0,5⌋ | — | VARSAYIM · En yakın tam sayı, yarım yukarı. Tohumlu permütasyonla dağıtım |
+
+**VARSAYIM** · Normal 2A koşusu iki belgelenmiş sinüs profili için ayrı dış hava hatası eklemeden yürütülür. Aynı tohum, iki profilde de aynı oda/misafir özelliklerini ve aynı klima dışı yükü üretir. R, C ve Tₘ belgelenmiş aralıklarından düzgün çekilir. Her sabit koşuda doluluk, izin ve özellikler gün boyunca korunur.
 
 ## Deney ve değerlendirme
 

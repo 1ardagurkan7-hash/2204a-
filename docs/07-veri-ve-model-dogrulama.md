@@ -26,3 +26,13 @@ Bilimsel şeffaflık gereği üç farklı kontrol düzeyi birbirinden kesin olar
 - **VARSAYIM** · Komut bitiminden (veya erken kesilme anından) itibaren `tₚ = 120 dk` boyunca hem **en büyük pozitif ek güç (kW)**, hem **pozitif ek tüketim (kWh)**, hem de aynı penceredeki **net enerji farkı (kWh)** (düşük güç çekilen anlar dahil) yan yana raporlanır. Günlük toplam enerji farkı ayrıca verilir.
 - **VARSAYIM** · Komut süresince kompresör rejimleri (tam kapalı, kapasite kısılı, değişmeyen, normalden yüksek) dakika bazında ayrıştırılır. Konfor korumalı senaryoda komut kaldırıldıktan sonra oluşan ek sıcaklık artışı (`post_release_overshoot_c`) ve `24 °C` üstü konfor ihlal süresi ayrıca ölçülür.
 - **VARSAYIM** · Isıl hata `|C(Tₛₒₙ − Tᵢₗₖ) − Σ[(Tₐ − T)/R + Qᵢ + güneş − Q] Δt| / Eₚ` ile hesaplanır; paydada her akışın mutlak değeri ayrı toplanır.
+
+## Aşama 2A normal otel kontrolleri
+
+[Normal otel parametreleri](parametreler.md#aşama-2a-normal-küçük-otel) · [Sonuçlar](kucuk-otel/README.md) · [Testler](../tests/test_hotel.py)
+
+- Aynı tohum oda, misafir ve yük kayıtlarını birebir üretir. Bir odanın C değerini değiştirince diğer odanın tüm serisi aynı kalır.
+- Aynı R, C, tercih, cihaz ve hava girdileriyle bir dolu odanın dengeleme durumu ve ölçüm serisi tek oda normal motoruyla birebir eşleşir.
+- 25 odada 20 dolu ve izinli, 5 boş kayıt vardır. Boş odada klima enerjisi sıfırdır. Oda sıcaklığı güneş ve iletim ile evrilir.
+- 24 saat dengelemenin son durumu ölçüme aktarılır. Ölçüm 00.00 dahil, 24.00 hariç 1.440 adet dakika başlangıcı ve son adımda 24.00 sıcaklığını içerir. Sayaç ölçüm gününün ilk adımında başlar.
+- Her dakikanın ortalama gücü kW olarak kayıt edilir. Oda klimalarının toplamı ile klima dışı yük, otel gücünü verir. Sayaç her adımda güç × 1/60 saat kadar artar. 96 pencere 00.00’dan itibaren ardışıktır. 12 kW sabit yük, 15 dakikada 3 kWh ve 12 kW ortalama verir.

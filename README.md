@@ -26,4 +26,15 @@ python -m pytest -q
 python -m tek_oda --output sonuclar
 ```
 
-Son komut iki hava profili için üçer günlük zaman serisi CSV’si, bir özet CSV’si ve iki PNG yazar. Sıradaki aşama, ayrıca başlatıldığında, 10 odalı küçük otel doğrulamasıdır. [Proje durumu](PROJECT_STATE.md)
+Son komut iki hava profili için üçer günlük zaman serisi CSV’si, bir özet CSV’si ve iki PNG yazar. Ardından 25 odalı normal otel doğrulaması çalıştırıldı. [Proje durumu](PROJECT_STATE.md)
+
+
+## Aşama 2A · 25 odalı normal otel
+
+Aynı kurulumdan sonra iki profil ve on geliştirme tohumu için normal oteli çalıştır:
+
+```bash
+python -m otel --output sonuclar/kucuk-otel
+```
+
+Komut 20 koşunun özetini ve oda enerjilerini, ayrıca tohum 1’in iki profildeki tam dakika kayıtlarını ve grafiklerini yazar. Tüm tohumların dakika kayıtlarını almak için `--tum-kayitlar` kullan. Oda sayısı, doluluk, izin ve hava profili Python API’sindeki `otel.HotelConfig` ile ayarlanır. [Aşama 2A sonuçları](docs/kucuk-otel/README.md)

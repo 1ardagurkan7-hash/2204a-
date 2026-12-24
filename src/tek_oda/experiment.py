@@ -7,10 +7,23 @@ from tek_oda.config import DAY_S, DURATIONS, HOUR, START_S, Config
 from tek_oda.controller import AC, advance, control
 from tek_oda.physics import next_temperature, weather
 
-__all__ = ["run", "run_guarded", "warm_up"]
+__all__ = ["room_step", "run", "run_guarded", "warm_up"]
 
 COLUMNS = ["time_s", "temp_c", "end_c", "outdoor_c", "solar_kw", "setpoint_c",
            "cooling_kw", "power_kw", "instant_kw", "on", "integral_k_min", "age_s"]
+
+
+def room_step(
+    cfg: Config, time_s: int, temp_c: float, ac: AC, setpoint_c: float,
+    outdoor_c: float, solar_kw: float,
+) -> tuple[float, AC, float, float, float]:
+    """Bir adımda oda ve cihaz durumu, ortalama soğutma ve elektrik güçleri."""
+    if time_s % cfg.control_s == 0:
+        ac = control(ac, temp_c - setpoint_c, cfg)
+    instant_kw = ac.q_kw / cfg.cop if ac.on else cfg.standby
+    ac, cooling_kw, power_kw = advance(ac, cfg)
+    end_c = next_temperature(temp_c, outdoor_c, solar_kw, cooling_kw, cfg)
+    return end_c, ac, cooling_kw, power_kw, instant_kw
 
 
 def _day(cfg: Config, temp: float, ac: AC, duration_s: int, *,
@@ -27,11 +40,7 @@ def _day(cfg: Config, temp: float, ac: AC, duration_s: int, *,
                 released = True
         active = in_window and not released
         target = cfg.setpoint + (cfg.delta if active else 0)
-        if t % cfg.control_s == 0:
-            ac = control(ac, temp - target, cfg)
-        instant = ac.q_kw / cfg.cop if ac.on else cfg.standby  # {kW} elektrik
-        ac, cooling, power = advance(ac, cfg)
-        end = next_temperature(temp, air, sun, cooling, cfg)
+        end, ac, cooling, power, instant = room_step(cfg, t, temp, ac, target, air, sun)
         if record:
             rows.append((t, temp, end, air, sun, target, cooling, power, instant,
                          ac.on, ac.integral_k_min, ac.age_s))
