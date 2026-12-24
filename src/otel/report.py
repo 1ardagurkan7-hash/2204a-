@@ -103,7 +103,7 @@ def _plot(result: HotelResult, room_energy: pd.Series, path: Path, limits: tuple
         extent=(0, DAY_H, 0.5, len(matrix) + 0.5), vmin=limits[0], vmax=limits[1],
     )
     fig.colorbar(image, ax=heat, extend="max",
-                 label="Oda sıcaklığı (°C) · turuncu: >26 °C (boş odalar)")
+                 label="Sıcaklık (°C)\n(turuncu >26: boş)")
     heat.set(title="Oda sıcaklığı · dakika başı", ylabel="Oda numarası")
     for ax in (total, loads, compressors, heat):
         ax.set(xlim=(0, DAY_H), xticks=[0, 6, 12, 18, 24], xlabel="Günün saati")
