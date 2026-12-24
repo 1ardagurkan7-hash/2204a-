@@ -1,6 +1,6 @@
 # Projeyi devralan ajan için çalışma talimatı
 
-[Proje tanımını](README.md), [güncel durumu](PROJECT_STATE.md) ve [yol haritasını](docs/09-gelistirme-yol-haritasi.md) oku. Kullanıcı geliştirmeyi başlatana kadar yalnız araştırma belgeleri üzerinde çalış.
+[Proje tanımını](README.md), [güncel durumu](PROJECT_STATE.md) ve [yol haritasını](docs/09-gelistirme-yol-haritasi.md) oku. Geliştirme başladı; aktif aşama ve çalışma sınırları `PROJECT_STATE.md` ve `docs/09-gelistirme-yol-haritasi.md` üzerinden takip edilir.
 
 ## Her yeni görevde beceri seçimi
 
