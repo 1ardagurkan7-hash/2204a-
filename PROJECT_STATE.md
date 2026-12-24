@@ -1,5 +1,7 @@
 # Proje durumu
 
+**Aşama 2B tamamlandı.** [A ve D deney raporu](docs/kucuk-otel/2b/README.md) · [Çalıştırma](README.md#aşama-2b--25-odada-normal-ve-yönetilen-çalışma)
+
 Aşama 1'in tek oda fizik motoru, sayısal doğrulaması ve bağımsız hakem eleştirileri sonrası bilimsel/teknik iyileştirmeleri tamamlandı (`170 passed` pytest). Aşama 2A’da 25 odalı normal otel simülasyonu ve sayısal kontroller tamamlandı (170 mevcut ve 21 yeni pytest testi geçti). [Otel deney kaydı](docs/kucuk-otel/README.md) · [Çalıştırma](README.md#aşama-1--tek-oda) · [Deney kaydı](docs/tek-oda/README.md)
 
 ## Aşama 1 iyileştirme oturumu özeti (diğer ajanlar için devir notu)
@@ -28,14 +30,18 @@ Bağımsız değerlendirmedeki eleştiriler kod üzerinde sayısal olarak doğru
 
 [Sayısal varsayımlar](docs/parametreler.md#aşama-2a-normal-küçük-otel) · [Geçiş kontrolleri](docs/07-veri-ve-model-dogrulama.md#aşama-2a-normal-otel-kontrolleri)
 
+## Aşama 2B · Kontrol ve dönüş
+
+Başlangıç `6602e70` üzerinde 191 test geçti. Kontrol ve ölçüm testleriyle 221 test geçti. 20 A ve 60 D günü iki kez çalıştırıldı. 2A referansı korundu. 12.15 bildiriminden sonra 12.30–14.30 yönetim, 14.30–16.30 dönüş takibi uygulandı. 29–40 °C, tohum 7’de A zirvesi yönetimden önceydi. Her alt grupta olay ortalaması düştü, ortalama günlük zirve yükseldi. Konfor ihlali görülmedi.
+
+[2B kararları](docs/parametreler.md#aşama-2b--25-odada-a-ve-d) kapatıldı. Kesirli izin sayısı ve yük sapması için 2A kuralları korundu.
+
+- **VARSAYIM** · Her atamada uygun adaylar arasında min–maks ölçekleme, eşit bileşenlerde ve hiç seçilmeyenin süre puanında 1 kullanıldı.
+- **VARSAYIM** · Komut sonrası 15 dk atalet tahmini ve artış takibi uygulandı. Sapma ve ihlal dakika sonlarında, yüzdelikler doğrusal ara değerle hesaplandı.
+- **VARSAYIM** · Süre ve konfora uyan 14.30, 14.35, 14.40 gruplarından en az dolu olanı, eşitlikte erken olanı seçildi. Hiçbirine yetişemeyen komutlar en geç 15 dk sonunda bitti.
+
 ## Sıradaki iş ve açık kararlar
 
-Kullanıcı başlattığında küçük otelin kontrol aşaması (2B) için izin, konfor, iptal, süre ve dinlenme örnekleri tasarlanacak. Açık kararlar:
-- **Olay penceresi zamanlaması (2A bulgusuna göre karara bağlandı):** 25 odalı normal otelin 15 dk güç zirvesi tüm tohumlarda `12.15–13.45` arasında oluştuğundan otel müdahale olay penceresi `12.30–14.30` (bildirim `12.15`, 15 dk önce) olarak güncellendi. Ortak dönüş `tₒ = 14.30`; 3 gruplu kademeli dönüş `tₛ = 14.30, 14.35, 14.40` ve ilgili en erken başlangıçlar `tₑ = 14.15, 14.20, 14.25` olarak belirlendi (tek oda deneyi saatleri `14.00–14.15` değişmedi). [Zaman tablosu](docs/parametreler.md#otel-ve-kontrol)
-- Ortak bitişin yalnız süre sınırını aşmadan o ana ulaşabilen odalara uygulanıp uygulanmayacağı.
-- Puan ölçekleme sınırları, ilk seçimde geçen süre puanı, kesirli izinli oda sayısı ve sapmaların zaman dağılımı.
-- Çok odalı aşamada sentetik sinüs profiline ek olarak Antalya TMYx EPW saatlik gerçek hava verisinin eklenip eklenmeyeceği.
+Kullanıcı başlattığında 2C’de adalet ve kademeli dönüşün ayrı etkileri karşılaştırılacak. Dönüşteki yüksek gücün nedenleri araştırılmalı. Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
 
-[Yol haritası](docs/09-gelistirme-yol-haritasi.md)
-
-Beceri seçimi için [HARITA.md](HARITA.md) ve [AGENTS.md](AGENTS.md) kullanılır.
+[Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [HARITA.md](HARITA.md) · [AGENTS.md](AGENTS.md)

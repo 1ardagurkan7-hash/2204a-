@@ -116,3 +116,12 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 | Klima yükü | kW | 80 × 0,35 = 28,0 (HESAP) | 26,4–29,6 kW | Geliştirme doluluğu (%80), boş cihazlar kapalı, gürültüsüz |
 | Bₜ (ulaşılabilir) | kW | 400 | tepe 15.00 | Ana hedef senaryosu: taban 400 + 40 = 440 kW; toplam 468 kW (492,63 kVA); tavan aşımı 16,75 kW ≤ 28 kW klima esnekliği (HESAP) |
 | Bₜ (stres) | kW | 420 | tepe 15.00 | Fiziksel olarak ulaşılamayan stres senaryosu: taban 420 + 40 = 460 kW > 451,25 kW; klima sıfır olsa bile 8,75 kW açık kalır (HESAP) |
+
+## Aşama 2B · 25 odada A ve D
+
+2A doluluk, izin, dış hava, taban yük, adım ve tohumlarını koru. [Otel zamanlaması ve ağırlıkları](#otel-ve-kontrol) geçerli. Bildirimde ilk pencere tahmin edilir. Gerçekleşen yükte ±%5 gürültü, tahminde 10 kW sabit taban kullanılır.
+
+- **VARSAYIM** · Her atamada o andaki yararlı ve uygun adaylar için pencere katkısı, geçmiş °C·dk ve son bitişten beri dakika ayrı ayrı min–maks ölçeklenir. Geçmiş puanı ters çevrilir. Eşit değerlerde ilgili bileşen herkes için 1 olur. Hiç seçilmeyenlerin süre puanı 1, kalanlarınki kendi aralarında ölçeklenir. Eşit toplamda küçük oda numarası önce gelir.
+- **VARSAYIM** · Konfor tahmini komutun bitiminden sonra da bir tam dinlenme süresi (15 dk, 5τ) sürer. Bu süre birinci dereceden kapasite geçişinin yaklaşık %99,3’ünü ve ilk yeniden seçim anını kapsar. Gerçek sıcaklık gün sonuna kadar izlenir.
+- **VARSAYIM** · 14.30, 14.35 ve 14.40 arasından 15 dk sınırına uyan ve konforu sağlayan en az dolu grup, eşitlikte en erken grup seçilir. Erken komutlar 15 dk sürer. Süreye uyan grupların tümü konforsuzsa aday elenir.
+- **VARSAYIM** · Gerçek mutlak sıcaklık sapması ve üst sınır aşımı dakika sonlarında toplanır. Komut sonrası artış fiilî bitiş sıcaklığına göre ilk 15 dakikadaki en yüksek pozitif artıştır. Yüzdelikler doğrusal ara değerle hesaplanır.

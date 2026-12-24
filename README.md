@@ -38,3 +38,11 @@ python -m otel --output sonuclar/kucuk-otel
 ```
 
 Komut 20 koşunun özetini ve oda enerjilerini, ayrıca tohum 1’in iki profildeki tam dakika kayıtlarını ve grafiklerini yazar. Tüm tohumların dakika kayıtlarını almak için `--tum-kayitlar` kullan. Oda sayısı, doluluk, izin ve hava profili Python API’sindeki `otel.HotelConfig` ile ayarlanır. [Aşama 2A sonuçları](docs/kucuk-otel/README.md)
+
+## Aşama 2B · 25 odada normal ve yönetilen çalışma
+
+```bash
+python -m otel.experiment_2b --output sonuclar/2b
+```
+
+Komut 20 normal ve 60 yönetilen günün karşılaştırmasını üretir. Tüm karar kayıtları için `--full` ekle. [Deney raporu ve grafik](docs/kucuk-otel/2b/README.md) olay ortalamasındaki düşüşü ve dönüşte yükselen günlük zirveyi birlikte gösterir. Sıradaki karşılaştırma 2C’dir.

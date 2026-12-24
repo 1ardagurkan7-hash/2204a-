@@ -16,3 +16,5 @@ Her seçim anında aynı pencerenin toplam gücünü mevcut komutlar sürerken t
 Birleşik puan = wₚ × güç + wᵧ × geçmiş yükün ölçek üst sınırına uzaklığı + wₜ × son müdahaleden geçen süre. Her girdiyi [puan aralığına](parametreler.md#otel-ve-kontrol) ölçekle. Yüksek puan önce gelir. Birleşik puan eşitse küçük oda numarası önceliklidir.
 
 **Sezgisel kapasite tahmini** için hedefe ulaşılsa da tüm uygun odaları kullan. Bu ek referansı ana kollardan ayrı raporla. Matematiksel üst sınır iddiası taşımaz.
+
+2B’de A ve D çalıştırıldı. [Ölçekleme ve tahmin varsayımları](parametreler.md#aşama-2b--25-odada-a-ve-d) · [Kararlar ve ölçümler](kucuk-otel/2b/README.md)

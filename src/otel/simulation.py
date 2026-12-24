@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from otel.config import HotelConfig
+from otel.config import WINDOW_MIN, HotelConfig
 from otel.power import hotel_power
 from otel.rooms import Room, RoomState, generate_rooms
 from tek_oda.config import DAY_S, HOUR, MINUTE
@@ -27,36 +27,48 @@ class HotelResult:
     windows: pd.DataFrame
 
 
-def _step(room: Room, state: RoomState, t: int, air: float, sun: float):
+def _step(room: Room, state: RoomState, t: int, air: float, sun: float, offset=0.0):
     if room.guest is None:
         # Boş odada klima beslemesi kesik. Oda iletim ve güneşle evrilir.
         temp_c = next_temperature(state.temp_c, air, sun, 0.0, room.physics)
         ac = AC(age_s=state.ac.age_s + room.physics.dt_s)
         return RoomState(temp_c, ac), 0.0, 0.0, 0.0
     temp_c, ac, cooling, power, instant = room_step(
-        room.physics, t, state.temp_c, state.ac, room.guest.preference_c, air, sun,
+        room.physics, t, state.temp_c, state.ac, room.guest.preference_c + offset, air, sun,
     )
     return RoomState(temp_c, ac), cooling, power, instant
 
 
-def _day(rooms, initial, times, outdoor, solar, *, record: bool):
+def _day(rooms, initial, times, outdoor, solar, *, record: bool, dispatcher=None, other=None):
     states = list(initial)
     rows = []
     step_h = MINUTE / HOUR
     cumulative = [0.0] * len(rooms)
-    for t, air, sun in zip(times, outdoor, solar, strict=True):
+    measured = []
+    for minute, (t, air, sun) in enumerate(zip(times, outdoor, solar, strict=True)):
+        active = ()
+        if dispatcher is not None:
+            if minute % WINDOW_MIN == 0:
+                measured = []
+            active = dispatcher.tick(minute, rooms, states, tuple(measured))
+            total = other[minute]  # Yalnız karar verildikten sonra ölçüme katılır.
         for i, room in enumerate(rooms):
             prev = states[i]
-            state, cooling, power, instant = _step(room, prev, t, air, sun)
+            offset = room.physics.delta if room.room_id in active else 0.0
+            state, cooling, power, instant = _step(room, prev, t, air, sun, offset)
+            if dispatcher is not None:
+                total += power
             states[i] = state
             if record:
                 cumulative[i] += power * step_h
                 rows.append((
                     t, room.room_id, prev.temp_c, state.temp_c,
-                    room.guest.preference_c if room.guest else None,
+                    room.guest.preference_c + offset if room.guest else None,
                     state.ac.on, state.ac.integral_k_min, state.ac.age_s,
                     state.ac.q_kw, state.ac.target_kw, cooling, power, instant, cumulative[i],
                 ))
+        if dispatcher is not None:
+            measured.append(total)
     return tuple(states), rows
 
 
@@ -67,11 +79,19 @@ def simulate(cfg: HotelConfig) -> HotelResult:
     air, solar = weather((times + MINUTE / 2) / HOUR, cfg.room)
     initial = tuple(RoomState(r.initial_c, AC(age_s=r.physics.min_off_s)) for r in rooms)
     start, _ = _day(rooms, initial, times, air, solar, record=False)
-    end, rows = _day(rooms, start, times, air, solar, record=True)
+    return measure(cfg, rooms, start)
+
+
+def measure(cfg, rooms, start, *, dispatcher=None, other=None) -> HotelResult:
+    """Ortak başlangıçtan bir ölçüm günü. Her çağrı kendi durumlarını oluşturur."""
+    times = np.arange(0, DAY_S, MINUTE)
+    air, solar = weather((times + MINUTE / 2) / HOUR, cfg.room)
+    end, rows = _day(rooms, start, times, air, solar, record=True,
+                     dispatcher=dispatcher, other=other)
     readings = pd.DataFrame.from_records(rows, columns=[
         "time_s", "room_id", "temp_c", "end_c", "setpoint_c", "on", "integral_k_min",
         "age_s", "capacity_end_kw", "capacity_target_kw", "cooling_kw", "power_kw",
         "instant_kw", "cumulative_kwh",
     ])
-    hotel, windows = hotel_power(times, air, readings, cfg)
+    hotel, windows = hotel_power(times, air, readings, cfg, other=other)
     return HotelResult(cfg, rooms, start, end, readings, hotel, windows)

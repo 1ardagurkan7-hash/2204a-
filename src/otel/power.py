@@ -17,12 +17,12 @@ def other_load_kw(cfg: HotelConfig, samples: int) -> np.ndarray:
 
 
 def hotel_power(
-    time_s: np.ndarray, outdoor_c: np.ndarray, readings: pd.DataFrame, cfg: HotelConfig,
+    time_s: np.ndarray, outdoor_c: np.ndarray, readings: pd.DataFrame, cfg: HotelConfig, *, other=None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Dakikalık güç {kW}, sayaç {kWh} ve sabit 15 dk pencereleri."""
     grouped = readings.groupby("time_s", sort=False)
     ac_kw = grouped.power_kw.sum().reindex(time_s).to_numpy()
-    other_kw = other_load_kw(cfg, time_s.size)
+    other_kw = other_load_kw(cfg, time_s.size) if other is None else other
     total_kw = ac_kw + other_kw
     step_h = MINUTE / HOUR
     minute = pd.DataFrame({
