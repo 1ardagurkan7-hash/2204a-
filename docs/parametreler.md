@@ -6,21 +6,21 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 
 | Sembol | Birim | Değer | Aralık | Kullanım |
 |---|---|---|---|---|
-| Model | yapı | 1R1C | — | Tek ısıl düğüm |
+| Model | yapı | 1R1C | — | Tek ısıl düğüm ([Callaway 2009; Lu 2012](12-kaynakca.md)) |
 | Δt | dk | 1 | karşılaştırma 10 sn | Fizik adımı |
-| R | K/kW | 25 | otelde ±%30 | Isıl direnç |
-| C | kWh/K | 0,5 | tek oda 0,1 ve 1,5, otelde temel değerin ±%30’u | Isıl kapasite |
-| Qᵢ | kW | 0,15 | — | İç kazanç |
-| G | kW | 0,4 | 0–0,4 | Gündüz sinüs tepesi |
-| Tₐ | °C | günlük sinüs | 27–37 ve 29–40 | Her iki profilin tepesi 15.00 |
-| Q | kW ısıl | çalışırken 0,6–3,0 | kapalı 0 | Duyulur kapasite |
-| COP | oran | 3 | 2,5 ve 4 | Sabit çalışma katsayısı |
-| Pᵦ | kW | 0,01 | — | Bekleme |
-| Kₚ | kW/K | 1 | — | PI oransal kazanç |
-| Tᵢ | dk | 20 | — | İntegral süresi |
-| τ | dk | 3 | — | Kapasite tepki zaman sabiti |
-| b | °C | ±0,5 | — | Asgari kapasite aç-kapa bandı |
-| tₐç, tₖₐₚ | dk | 3, 3 | — | Asgari çalışma ve durma |
+| R | K/kW | 25 | 17,5–32,5 (±%30) | Isıl direnç (VARSAYIM) |
+| C | kWh/K | 0,5 | tek oda 0,1 ve 1,5; otel 0,35–0,65 (±%30) | Isıl kapasite (VARSAYIM) |
+| Qᵢ | kW | 0,15 | — | İç kazanç (mertebe: [Ahmed vd. 2017](12-kaynakca.md), 82,8 W/kişi duyulur) |
+| G | kW | 0,4 | 0–0,4 | Gündüz sinüs tepesi (VARSAYIM) |
+| Tₐ | °C | günlük sinüs | 27–37 ve 29–40 | Her iki profilin tepesi 15.00 (VARSAYIM) |
+| Q | kW ısıl | çalışırken 0,6–3,0 | kapalı 0 | Duyulur kapasite (2,5 kW sınıfı 1,0–3,0 kW: [MHI SRK25ZS-S](12-kaynakca.md); 0,6 kW VARSAYIM) |
+| COP | oran | 3 | 2,5 ve 4 | Sabit katsayı (nominal EER 4,03 @35 °C: [MHI SRK25ZS-S](12-kaynakca.md); sabitlik VARSAYIM) |
+| Pᵦ | kW | 0,01 | — | Bekleme (VARSAYIM) |
+| Kₚ | kW/K | 1 | 0,5 ve 2,0 (duyarlılık) | PI oransal kazanç (VARSAYIM) |
+| Tᵢ | dk | 20 | 10, 40 ve 60 (duyarlılık) | İntegral süresi (VARSAYIM) |
+| τ | dk | 3 | — | Kapasite tepki zaman sabiti (VARSAYIM) |
+| b | °C | ±0,5 | ±0,25 ve ±0,75 (duyarlılık) | Asgari kapasite aç-kapa bandı (VARSAYIM) |
+| tₐç, tₖₐₚ | dk | 3, 3 | — | Asgari çalışma ve durma (VARSAYIM) |
 
 ## Fizik deneyi ve geçiş
 
@@ -93,9 +93,8 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 |---|---|---|---|---|
 | N | kVA | 500 | 450, 500, 630 | Anma gücü |
 | f | oran | 0,95 | — | Sabit ortak güç faktörü |
-| a | % | 5 | 2 ve 10 | Plan payı |
-| Bₜ | kW | 420 | tepe 15.00 | Otel dışı yük |
-| Eski örnek | kW | 120 | 100 × 3 / 3 = 100 (HESAP) | Eski klima yükü temel COP ile tüm odalar açıkken bile üst kapasiteyi aşar |
-| Yeni örnek | kW | 80 × 0,75 = 60 (HESAP) | 0,75 kW elektrik/çalışan cihaz VARSAYIM | Geliştirme doluluğu, boş cihazlar kapalı, gürültüsüz |
-| Örnek toplam | kVA | (420 + 40 + 60) / 0,95 ≈ 547,37 (HESAP) | — | Yalnız aritmetik kontrol |
-| Taban | kW | 420 + 40 = 460 (HESAP) | 500 × 0,95 × 0,95 = 451,25 (HESAP) | Tepede klima sıfır olsa bile plan açığı 8,75 kW. Hedef karşılanamaz durum olarak korunur. |
+| a | % | 5 | 2 ve 10 | Plan payı · Aktif tavan = 500 × 0,95 × 0,95 = 451,25 kW (HESAP) |
+| Pₖₗᵢₘₐ,ₒ𝒹ₐ | kW | 0,35 | 0,33 (27–37 °C) · 0,37 (29–40 °C) | Tek oda modelinin 14.00–16.00 normal ortalaması (HESAP; eski 0,75 kW/oda varsayımı ~2,1 kat yüksek olduğu için düzeltildi) |
+| Klima yükü | kW | 80 × 0,35 = 28,0 (HESAP) | 26,4–29,6 kW | Geliştirme doluluğu (%80), boş cihazlar kapalı, gürültüsüz |
+| Bₜ (ulaşılabilir) | kW | 400 | tepe 15.00 | Ana hedef senaryosu: taban 400 + 40 = 440 kW; toplam 468 kW (492,63 kVA); tavan aşımı 16,75 kW ≤ 28 kW klima esnekliği (HESAP) |
+| Bₜ (stres) | kW | 420 | tepe 15.00 | Fiziksel olarak ulaşılamayan stres senaryosu: taban 420 + 40 = 460 kW > 451,25 kW; klima sıfır olsa bile 8,75 kW açık kalır (HESAP) |
