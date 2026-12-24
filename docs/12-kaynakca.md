@@ -19,3 +19,7 @@ Akademik kayıtlar başlık ve özet düzeyinde kontrol edildi. Wang ve Kim çal
 12. Liao ve diğerleri (2026), *Distribution Transformer Thermal Model Verification, Dynamic Rating, and Load Modeling*, IEEE REPC. Gerilim, akım ve ortam sıcaklığına dayalı dinamik kapasite yaklaşımı. Projedeki basit planlama payı böyle bir ısıl kapasite hesabı yapmaz. [Akademik özet](https://consensus.app/papers/details/w:64fc730e-b885-485f-b820-02ff7dc47770/)
 13. AEDAŞ, *Otomatik Sayaç Okuma Sistemi*. Abonenin kendi sayacına erişimi ve yetki başvuruları. Ortak trafonun canlı yükünü müşteriye sunduğu varsayılmadı. [OSOS](https://www.akdenizedas.com.tr/osos)
 14. OpenLEADR, *Server*. Hedefli, başlangıç ve süre bilgili talep yanıtı olayları için uygulama belgesi. Türkiye’de belirli bir dağıtım şirketinin bu arayüzü kullandığı sonucuna varılamaz. [Olay gönderimi](https://openleadr.org/docs/server.html)
+
+## İkincil pik
+
+15. Agah ve diğerleri (2024), *Synchronization and Rebound Effects in Residential Loads*, IEEE Open Access Journal of Power and Energy 11, 676–689. Özet, Atlanta’daki konut örnekleminde su ısıtıcılarında eşzamanlılık ve geri tepme bulurken iklimlendirme sistemlerinde saptamadıklarını bildiriyor. Otel için doğrudan sonuç çıkarılamaz. Otel ve ofis simülasyonu için ayrıca kaynak 4’e bak. [Akademik özet](https://consensus.app/papers/details/w:2a532f5a-1f3a-4ca7-b9ec-ad776e61590f/)

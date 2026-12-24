@@ -6,7 +6,7 @@ Yazın sıcak günlerde bir otelin klima yükü, dağıtım hattındaki yüksek 
 
 1. Sabit dolulukta, mevcut otomasyonun izin verdiği sıcaklık ayarı değişiklikleri toplam otel gücünü konfor sınırları içinde ne kadar azaltabilir?
 2. Aynı güç hedefine ve benzer hedef başarısına sahip yöntemlerde geçmiş müdahaleyi hesaba katmak, yükün en çok etkilenen misafirlerde birikmesini azaltır mı?
-3. Müdahalelerin bitişini planlamak, normal ayarlara dönüşten sonraki güç zirvesini düşürür mü?
+3. Normal ayarlara dönüşte hangi koşullarda ikincil pik oluşur? Eş zamanlı, sabit aralıklı ve trafo yüküne göre dinamik dönüşler bu piki nasıl etkiler?
 
 Ön soğutma, erken veya geç varış ve oda hazırlığı ikinci aşamada ele alınacak. Gerçek otelde yeni cihaz eklemeden çalışabilme, mevcut otomasyonun yetkili sıcaklık okuma ve ayar yazma kabiliyetlerine bağlıdır.
 

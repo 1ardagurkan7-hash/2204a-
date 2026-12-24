@@ -88,3 +88,13 @@ N = L = 500 kVA, f = 0,95, H = 70 kW, T = 475 kVA. Bütün değerler elle kurulm
 | Tümü döner | 220 | 110 | 0 | 110 | 400 | 421,05 | %84,21 |
 
 Sıçramada ihtiyaç 499 − 451,25 = 47,75 kW. İlk 14 kW desteğin üzerine 6 kW daha sağlanabilirse kalan 27,75 kW plan açığıdır. Anma aşımı ise 4,21 kVA’dır. Bu yük 3 dakika sabit kalsa aşım alanı yaklaşık 12,63 kVA·dk olur. Geri dönüşlerde her grubun bekleme ve süre koşullarının sağlandığı, ek geri tepmenin sıfır olduğu varsayıldı. Gerçek deneyde toparlanma gücü de dönüş hesabına girer.
+
+## 7. Mevcut desteği ve geri dönüşü tek kez hesaba katma
+
+Aynı gelecek dakika için iki tahmini karşılaştır. Pₐ, mevcut komutlar sürerken beklenen toplam aktif güçtür. Aktif odaların sağladığı destek zaten bu değere yansır. **Ek ihtiyaç = max(0, Pₐ − fT)**. Eşdeğer olarak müdahalesiz P₀’dan başlanırsa mevcut net desteği bir kez çıkar. İki hesabı art arda uygulama.
+
+Örneğin P₀ = 470 kW, mevcut destek 12 kW ve fT = 451,25 kW ise Pₐ = 458 kW olur. Toplam ihtiyaç 18,75 kW, ek ihtiyaç 6,75 kW’tır. Ölçülen 458 kW’tan tekrar 12 kW düşmek açığı gizler.
+
+Bir grup normale dönerken her tahmin dakikasında **P dönüş = Pₐ − grubun müdahale sürerken beklenen gücü + grubun toparlanırken beklenen gücü**. Ardından **S dönüş = P dönüş / f**. Grubun toparlanma gücü hem kaybolan desteği hem varsa ek soğutmayı içerir. Bu bileşenleri tekrar ekleme. Önceden kararlaştırılan dönüşler, zorunlu dönüşler ve değişen çevre yükü ortak tahminde birer kez yer alır. Her grup kararından sonra tahmini yenile.
+
+Örneğin Pₐ = 435 kW iken bir grup 8 kW çekiyor, dönüşte 18 kW bekleniyorsa toplam 445 kW ve f = 0,95 ile 468,42 kVA beklenir. Bu, örnek 475 kVA plan tavanının altında olsa da 465 kVA erken dönüş eşiğini aşar. Dinamik kol gönüllü dönüşü bekletir. Zorunlu dönüşler önceliklidir. [Üç yöntemin karşılaştırması](06-kontrollu-geri-donus.md)

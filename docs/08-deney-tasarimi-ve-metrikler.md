@@ -42,3 +42,7 @@ Senaryo üretimini kontrolcünün rastgeleliğinden ayır. Her blokta hava, dolu
 ## Şebeke ek deneyi
 
 720 koşuluk otel taslağından sonra aynı dış yük profillerinde normal, sabit ve dinamik yönetim için ayrı bir küçük deney yap. Önce sakin gün, kısa sıçrama ve uzun tepe profillerini kullan. Her birinde tepe yüklenme yüzdesini, anma ve plan tavanı üstünde geçen süreleri, kVA aşımını, kVA·dk alanını, önce/sonra farkını, eşleştirilmiş normal koşuya göre destek ve karşılanamayan kW değerini kaydet. [Hesaplar ve kontrol koşulları](13-trafo-ve-sebeke-modeli.md)
+
+### İkincil pik alt deneyi
+
+Sabit ve dinamik güç azaltma kıyasından ayrı olarak aynı müdahale geçmişinden eş zamanlı, sabit aralıklı ve trafo yüküne göre dinamik dönüşleri karşılaştır. Aynı dakikadaki normal işletim referansı ile iki saatlik ek tepeyi ve geri gelen trafo aşımını ölç. [Ortak başlangıç ve ölçüm tanımları](06-kontrollu-geri-donus.md)

@@ -42,3 +42,7 @@
 - Şebeke deneyinde bir dakikalık kVA, süre ve artık ihtiyaç ölçülecek. 15 dakikalık otel kW raporu korunur. Dinamik talep sabit yüzdeli deneyden ayrı bir koldur.
 - Ortak güç faktörü, 500 kVA, %5 plan payı, %90 hazırlık, %93 dönüş, beş dakika bekleme ve 0,3°C konfor payı örnektir. Pilot öncesinde gerçek trafo, ölçüm çözünürlüğü, yetkili erişim ve dış yük profili araştırılacak. Veri yoksa sentetik senaryo kullanılacak.
 - Açık kontrol soruları arasında kısa aşım ile sürekli yüklenme farkı, yük dalgalanmasında komut sayısı ve zorunlu dönüşteki ikinci zirve var. Sayısal örnek elle hesaplandı. Simülasyon veya saha sonucu üretilmedi.
+
+## İkincil pik araştırması
+
+100 odalı sanal trafo aşamasına [üç dönüş karşılaştırması](docs/06-kontrollu-geri-donus.md) eklendi. Aynı başlangıçtan eş zamanlı, sabit aralıklı ve trafo yüküne göre dinamik dönüşleri incele. İkincil pik oluşmayabilir. Ek tepe için aynı dakikanın müdahalesiz tekrarını kullan. [Trafo hesabı bölüm 7](docs/13-trafo-ve-sebeke-modeli.md) mevcut desteğin iki kez düşülmesini ve dönüş gücünün iki kez eklenmesini önleyen örnekleri içerir. Deney yapılmadı. İlk geliştirme adımı tek odadır.
