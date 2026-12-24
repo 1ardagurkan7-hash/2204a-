@@ -31,7 +31,7 @@ Bağımsız değerlendirmedeki eleştiriler kod üzerinde sayısal olarak doğru
 ## Sıradaki iş ve açık kararlar
 
 Kullanıcı başlattığında küçük otelin kontrol aşaması (2B) için izin, konfor, iptal, süre ve dinlenme örnekleri tasarlanacak. Açık kararlar:
-- **Olay penceresi zamanlaması (2A bulgusu):** Güneş tepesi (`12.00`) + dış hava tepesi (`15.00`) birleşimi nedeniyle 25 odalı normal otelin 15 dk güç zirvesi tüm tohumlarda `12.15–13.45` arasında oluşmaktadır. Müdahale penceresinin `14.00–16.00` olarak mı korunacağı yoksa gerçek tepeyi kapsayacak şekilde (ör. `12.30–14.30` veya `13.00–15.00`) mi kaydırılacağı netleştirilmelidir.
+- **Olay penceresi zamanlaması (2A bulgusuna göre karara bağlandı):** 25 odalı normal otelin 15 dk güç zirvesi tüm tohumlarda `12.15–13.45` arasında oluştuğundan otel müdahale olay penceresi `12.30–14.30` (bildirim `12.15`, 15 dk önce) olarak güncellendi. Ortak dönüş `tₒ = 14.30`; 3 gruplu kademeli dönüş `tₛ = 14.30, 14.35, 14.40` ve ilgili en erken başlangıçlar `tₑ = 14.15, 14.20, 14.25` olarak belirlendi (tek oda deneyi saatleri `14.00–14.15` değişmedi). [Zaman tablosu](docs/parametreler.md#otel-ve-kontrol)
 - Ortak bitişin yalnız süre sınırını aşmadan o ana ulaşabilen odalara uygulanıp uygulanmayacağı.
 - Puan ölçekleme sınırları, ilk seçimde geçen süre puanı, kesirli izinli oda sayısı ve sapmaların zaman dağılımı.
 - Çok odalı aşamada sentetik sinüs profiline ek olarak Antalya TMYx EPW saatlik gerçek hava verisinin eklenip eklenmeyeceği.

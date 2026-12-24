@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tek-oda"
+name = "otel-klima-yonetimi"
 version = "0.1.0"
-description = "Tek oda için 1R1C ve inverter klima deneyi"
+description = "Tek oda (tek_oda) ve otel (otel) paketleri için 1R1C ve inverter klima deneyleri"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "pandas>=2.2"]
 

@@ -65,15 +65,15 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 | δₐ | °C | 0 tahmin | gerçek ±1 | Dış hava sapması |
 | ΔTᵤ | °C | +1 | — | Tercihe göre konfor üst sınırı |
 | m | °C | 0,3 | 0 ve 0,5 | Tahmin payı |
-| O | saat | 14.00–16.00 | günde 1 olay | Bildirim 15 dk önce |
+| O | saat | 12.30–14.30 | günde 1 olay | Bildirim 12.15 (15 dk önce) |
 | tₘₐₓ, tᵣ | dk | 15, 15 | — | Azami müdahale ve asgari dinlenme |
 | Δk, Δg | dk | 5, 1 | — | Seçim ve koruma |
 | r | % | 5, 10, 15 | — | İstenen azaltım |
 | wₚ, wᵧ, wₜ | oran | 0,5, 0,3, 0,2 | her girdi 0–1 | Güç, ters geçmiş yük, geçen süre |
-| tₒ | saat | 16.00 | — | Ortak dönüş |
-| tₛ | saat | 16.00, 16.05, 16.10 | 3 grup | Kademeli dönüş |
-| tₑ | saat | 15.45, 15.50, 15.55 | tₛ − 15 dk (HESAP) | İlgili dönüş için en erken başlangıç |
-| Çakışma | dk | 14.00–16.00 = 120 | 120 > 15 (HESAP) | Erken başlayan oda ortak bitişe kadar tutulamaz |
+| tₒ | saat | 14.30 | — | Ortak dönüş |
+| tₛ | saat | 14.30, 14.35, 14.40 | 3 grup | Kademeli dönüş |
+| tₑ | saat | 14.15, 14.20, 14.25 | tₛ − 15 dk (HESAP) | İlgili dönüş için en erken başlangıç |
+| Çakışma | dk | 12.30–14.30 = 120 | 120 > 15 (HESAP) | Erken başlayan oda ortak bitişe kadar tutulamaz |
 
 ## Aşama 2A normal küçük otel
 

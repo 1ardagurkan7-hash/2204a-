@@ -26,7 +26,7 @@ python -m pytest -q
 python -m tek_oda --output sonuclar
 ```
 
-Son komut iki hava profili için üçer günlük zaman serisi CSV’si, bir özet CSV’si ve iki PNG yazar. Ardından 25 odalı normal otel doğrulaması çalıştırıldı. [Proje durumu](PROJECT_STATE.md)
+Son komut çıktı klasörüne (`--output sonuclar` ile `sonuclar/`) toplam **11 CSV ve 3 PNG** yazar: iki hava profili için üçer günlük zaman serisi CSV’si (`27-37-normal.csv`, `27-37-I.csv`, `27-37-tf.csv` ve `29-40` önekli karşılıkları), iki zaman serisi grafiği (`27-37.png` ve `29-40.png`), `ozet.csv`, `korumali.csv`, `analitik.csv`, `duyarlilik.csv` ve `duyarlilik.png`. Ardından 25 odalı normal otel doğrulaması çalıştırıldı. [Proje durumu](PROJECT_STATE.md)
 
 
 ## Aşama 2A · 25 odalı normal otel
