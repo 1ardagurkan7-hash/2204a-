@@ -1,12 +1,8 @@
 # Otel klima yükü yönetimi • Codex görev haritası
 
-## Seçim kuralı
+## Haritanın kullanımı
 
-1. Kullanıcının istediği ana çıktıyı belirle. Kullanıcı bir skill seçmişse ona öncelik ver. Aksi hâlde aşağıdan en özel eşleşmeyi seç.
-2. Görev başına tek skill kullan. Yalnızca `skills/<skill-adı>/SKILL.md` dosyasını ve iş için gerekli referanslarını oku. Örneğin test yazarken `skills/python-testing-patterns/SKILL.md` aç.
-3. Yol bulunamazsa yalnızca seçilen adla biten `**/<skill-adı>/SKILL.md` yollarına bak. Eşleşme yoksa veya skill gerekmiyorsa proje belgeleriyle ilerle. Otomatik paket kurma.
-4. Birden fazla satır uyuyorsa istenen teslimatı esas al. Örneğin paneldeki güç hesabı hatalıysa hata ayıklamayı, grafik taşmışsa arayüzü seç. Kullanıcı ayrıca istemedikçe alt ajan başlatma.
-5. Bilimsel tanımlar, eşikler ve geçiş ölçütleri için depodaki güncel teknik belgeleri kullan. Yalnızca istenen aşamada çalış. “Sonra” başlıklarını ilgili görev açıkça istendiğinde kullan.
+Beceri seçimi ve dosyaların okunma sırası için [AGENTS.md’deki çalışma akışını](AGENTS.md#her-yeni-görevde-beceri-seçimi) izle. Aşağıdaki eşleşmeleri görevin çıktısına göre kullan. “Sonra” başlıkları ilgili aşama istendiğinde kullanılır.
 
 ## 1. Arayüz ve kullanıcı deneyimi
 

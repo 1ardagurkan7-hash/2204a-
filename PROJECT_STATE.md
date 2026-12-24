@@ -12,3 +12,7 @@ Araştırma planı belgelendi. Kodlama ve deneyler başlamadı. [Sayısal kararl
 ## Sıradaki iş
 
 Tek oda girdilerindeki açık tanımları tamamla. Kullanıcı geliştirme aşamasını başlattığında [ilk fizik deneyini](docs/07-veri-ve-model-dogrulama.md) uygula. Eski taslaklar Git geçmişinde korunuyor.
+
+## Ajan çalışma düzeni
+
+Beceri seçimi `HARITA.md` üzerinden başlar. Okuma ve seçim kuralları [AGENTS.md](AGENTS.md#her-yeni-görevde-beceri-seçimi) içinde tanımlandı.
