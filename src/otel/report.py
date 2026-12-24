@@ -96,11 +96,14 @@ def _plot(result: HotelResult, room_energy: pd.Series, path: Path, limits: tuple
                     ylim=(0, max(1, result.config.room_count)))
     heat = axes["heat"]
     matrix = result.readings.pivot(index="room_id", columns="time_s", values="temp_c")
+    from matplotlib import colormaps
+    heat_cmap = colormaps["cividis"].with_extremes(over="#d97706")
     image = heat.imshow(
-        matrix, origin="lower", aspect="auto", interpolation="nearest", cmap="cividis",
+        matrix, origin="lower", aspect="auto", interpolation="nearest", cmap=heat_cmap,
         extent=(0, DAY_H, 0.5, len(matrix) + 0.5), vmin=limits[0], vmax=limits[1],
     )
-    fig.colorbar(image, ax=heat, label="Oda sıcaklığı (°C)")
+    fig.colorbar(image, ax=heat, extend="max",
+                 label="Oda sıcaklığı (°C) · turuncu: >26 °C (boş odalar)")
     heat.set(title="Oda sıcaklığı · dakika başı", ylabel="Oda numarası")
     for ax in (total, loads, compressors, heat):
         ax.set(xlim=(0, DAY_H), xticks=[0, 6, 12, 18, 24], xlabel="Günün saati")
@@ -142,7 +145,7 @@ def write_report(output: Path, *, all_traces: bool = False) -> pd.DataFrame:
                                        compression={"method": "gzip", "mtime": 0})
     limits = (
         min(result.readings.temp_c.min() for result, _ in samples),
-        max(result.readings.temp_c.max() for result, _ in samples),
+        26.0,
     )
     for result, per_room in samples:
         _plot(result, per_room, output / f"{_label(result)}-tohum-{result.config.seed}.png", limits)

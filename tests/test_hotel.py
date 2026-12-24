@@ -155,3 +155,14 @@ def test_constant_twelve_kw_is_three_kwh_per_window():
 def test_invalid_configuration_is_rejected(invalid):
     with pytest.raises(ValueError):
         HotelConfig(**invalid)
+
+
+def test_every_room_satisfies_thermal_energy_balance(result):
+    from tek_oda.metrics import balance_error
+
+    air, solar = weather((result.hotel.time_s.to_numpy() + 30) / 3600, result.config.room)
+    for room in result.rooms:
+        sub = result.readings[result.readings.room_id == room.room_id].copy()
+        sub["outdoor_c"] = air
+        sub["solar_kw"] = solar
+        assert balance_error(sub, room.physics) < 1e-3

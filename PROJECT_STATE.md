@@ -1,6 +1,6 @@
 # Proje durumu
 
-Aşama 1'in tek oda fizik motoru, sayısal doğrulaması ve bağımsız hakem eleştirileri sonrası bilimsel/teknik iyileştirmeleri tamamlandı (`170 passed` pytest). Aşama 2A’da 25 odalı normal otel simülasyonu ve sayısal kontroller tamamlandı (170 mevcut ve 20 yeni pytest testi geçti). [Otel deney kaydı](docs/kucuk-otel/README.md) [Çalıştırma](README.md#aşama-1--tek-oda) · [Deney kaydı](docs/tek-oda/README.md)
+Aşama 1'in tek oda fizik motoru, sayısal doğrulaması ve bağımsız hakem eleştirileri sonrası bilimsel/teknik iyileştirmeleri tamamlandı (`170 passed` pytest). Aşama 2A’da 25 odalı normal otel simülasyonu ve sayısal kontroller tamamlandı (170 mevcut ve 21 yeni pytest testi geçti). [Otel deney kaydı](docs/kucuk-otel/README.md) · [Çalıştırma](README.md#aşama-1--tek-oda) · [Deney kaydı](docs/tek-oda/README.md)
 
 ## Aşama 1 iyileştirme oturumu özeti (diğer ajanlar için devir notu)
 
@@ -30,7 +30,8 @@ Bağımsız değerlendirmedeki eleştiriler kod üzerinde sayısal olarak doğru
 
 ## Sıradaki iş ve açık kararlar
 
-Kullanıcı başlattığında küçük otelin kontrol aşaması için izin, konfor, iptal, süre ve dinlenme örnekleri tasarlanacak. Açık kararlar:
+Kullanıcı başlattığında küçük otelin kontrol aşaması (2B) için izin, konfor, iptal, süre ve dinlenme örnekleri tasarlanacak. Açık kararlar:
+- **Olay penceresi zamanlaması (2A bulgusu):** Güneş tepesi (`12.00`) + dış hava tepesi (`15.00`) birleşimi nedeniyle 25 odalı normal otelin 15 dk güç zirvesi tüm tohumlarda `12.15–13.45` arasında oluşmaktadır. Müdahale penceresinin `14.00–16.00` olarak mı korunacağı yoksa gerçek tepeyi kapsayacak şekilde (ör. `12.30–14.30` veya `13.00–15.00`) mi kaydırılacağı netleştirilmelidir.
 - Ortak bitişin yalnız süre sınırını aşmadan o ana ulaşabilen odalara uygulanıp uygulanmayacağı.
 - Puan ölçekleme sınırları, ilk seçimde geçen süre puanı, kesirli izinli oda sayısı ve sapmaların zaman dağılımı.
 - Çok odalı aşamada sentetik sinüs profiline ek olarak Antalya TMYx EPW saatlik gerçek hava verisinin eklenip eklenmeyeceği.

@@ -22,12 +22,12 @@ On tohumun tamamında tepe 15 dakika ortalaması 27–37 °C profilinde **16,85�
 
 ## Grafikler
 
-Isı haritaları ortak sıcaklık ölçeğini kullanır. Klima enerjisi grafiğinde boş odalar sıfırda kalır. Tüm paneller aynı tabloların ölçümlerinden üretilmiştir.
+Isı haritaları dolu odaların sıcaklık salınımını görünür kılmak için `21,5–26,0 °C` ortak renk ölçeğini kullanır; `26 °C` üzerindeki boş odalar (`30,6–40,2 °C`) turuncu taşma rengiyle ayrıştırılmıştır. Klima enerjisi grafiğinde boş odalar sıfırda kalır. Tüm paneller aynı tabloların ölçümlerinden üretilmiştir.
+
+Not: Güneş kazancının `12.00`'de, dış havanın `15.00`'te tepe yapması nedeniyle 20 koşunun tamamında 15 dakikalık otel güç zirvesi `12.15–13.45` arasında oluşmuştur (planlanan `14.00–16.00` müdahale penceresinden önce). Bu zamanlama Aşama 2B'de açık karar olarak ele alınacaktır.
 
 ![27–37 °C profilinde tohum 1. Toplam güç, yük bileşenleri, kompresör sayısı, oda sıcaklıkları ve günlük oda enerjisi.](27-37-tohum-1.png)
 
 ![29–40 °C profilinde tohum 1. Toplam güç, yük bileşenleri, kompresör sayısı, oda sıcaklıkları ve günlük oda enerjisi.](29-40-tohum-1.png)
 
 [Tüm kayıtları yeniden üretme komutu](../../README.md#aşama-2a--25-odalı-normal-otel)
-
-Grafik hazırlamada kullanılan beceri kaynağı. Kassis, T., Agarwal, V., He, Y., Patel, D. ve Brueckner, A. M. (2026). *Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents*. [arXiv:2609.00065](https://arxiv.org/abs/2609.00065)
