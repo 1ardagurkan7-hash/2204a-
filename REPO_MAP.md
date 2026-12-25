@@ -2,12 +2,32 @@
 
 Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damgası içermez).
 
-## src/ — 20 Python dosyası
+## src/ — 22 Python dosyası
 
 - `src/otel/__init__.py` — Bağımsız odalardan oluşan müdahalesiz otel simülasyonu.
   - Sınıf veya fonksiyon tanımı yok.
 - `src/otel/__main__.py` — 25 odalı normal otelin geliştirme deneylerini çalıştır.
   - `def main()`
+- `src/otel/ablation.py` — Aşama 2C — Altı kollu bileşen (ablasyon) deneyi. Komut: python -m otel.ablation
+  - `class CommonReturnDispatcher(Dispatcher)`
+    - `def _possible_ends(self, start)`
+    - `def _step_target(self, now, expected, target)`
+  - `class NoFairnessDispatcher(Dispatcher)`
+    - `def _select(self, options)`
+  - `def _baseline_row(a, normal_kw: dict[int, float], profile_label: str, seed: int, rate: float)`
+  - `def _command_stats(ctl: Dispatcher | None)`
+  - `def _managed_row(a, day, ctl: Dispatcher, normal_kw: dict[int, float], profile_label: str, seed: int, rate: float, arm: str)`
+  - `def _rebound_minute(a_hotel: pd.DataFrame, d_hotel: pd.DataFrame)`
+  - `def build_differences(runs: pd.DataFrame)`
+  - `def build_summary(runs: pd.DataFrame)`
+  - `def clock_str(minute: int | None)`
+  - `def make_random_dispatcher(seed: int, rate_pct: int)`
+  - `def plot_ablation(runs: pd.DataFrame, output: Path)`
+  - `def rank_no_fairness(options: list[dict])`
+  - `def run(output: Path = Path('docs/kucuk-otel/2c'), workers: int = 4)`
+  - `def run_seed_profile(args: tuple[tuple[int, int], int])`
+  - `def span_str(start_min: int)`
+  - `def validate_runs(runs: pd.DataFrame)`
 - `src/otel/config.py` — 1–100 odalı normal koşunun parametreleri. Kaynak docs/parametreler.md.
   - `class HotelConfig`
     - `def __post_init__(self)`
@@ -22,6 +42,9 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
     - `def _choose(self, now, rooms, states, completed, excluded, missing_set = ())`
     - `def _options(self, now, start, right, candidates)`
     - `def _plan(self, now, start, right, candidates, expected, target, rooms, states)`
+    - `def _possible_ends(self, start)`
+    - `def _select(self, options)`
+    - `def _step_target(self, now, expected, target)`
     - `def tick(self, now, rooms, states, completed, *, cancelled = (), missing = ())`
   - `class Projection`
   - `def possible_ends(now)`
@@ -75,6 +98,16 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def climate(times, cfg)`
   - `def measure(cfg, rooms, start, *, dispatcher = None, other = None, outdoor_offset_c: float = 0.0)`
   - `def simulate(cfg: HotelConfig)`
+- `src/otel/transformer.py` — Tek 100 odalı otelin 500 kVA sanal trafo üzerindeki yük yansıması.
+  - `def build_summary(df: pd.DataFrame)`
+  - `def evaluate_series(arm_p: np.ndarray, ref_a_p: np.ndarray, other_p: np.ndarray, bg_kw: float, threshold_kw: float, resolution: str)`
+  - `def longest_true_run(mask: np.ndarray)`
+  - `def main()`
+  - `def plot_example(example_series: dict[str, dict[str, np.ndarray]], out_path: Path)`
+  - `def profile_label(profile: tuple[float, float])`
+  - `def run_all()`
+  - `def simulate_hotel_block(args: tuple[tuple[float, float], int])`
+  - `def validate_runs(df: pd.DataFrame)`
 - `src/otel/validation.py` — Eşleştirilmiş geliştirme ve bağımsız doğrulama. python -m otel.validation
   - `def block(args, calibration_grid = ())`
   - `def calibrate(output, workers = 4, grid = CALIBRATION_GRID, previous = None)`
@@ -131,7 +164,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `tests/test_rebound.py` — 12 test fonksiyonu
 - `tests/test_validation_and_sensitivity.py` — 8 test fonksiyonu
 
-## docs/ — 18 Markdown belgesi
+## docs/ — 20 Markdown belgesi
 
 - `docs/01-proje-kapsami.md` — # Kapsam · ## Sentetik otel
 - `docs/02-literatur-ve-ozgunluk.md` — # Literatür, araştırma soruları ve özgünlük · ## Literatür özeti · ## Araştırma soruları · ## Sınanabilir hipotezler · ## Özgünlük sınırı
@@ -148,6 +181,8 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `docs/13-trafo-ve-sebeke-modeli.md` — # İkinci aşama · sanal trafo · ## Ulaşılabilir hedef ve stres senaryosu ayrımı
 - `docs/dogrulama/README.md` — # Dönüş yükü ve günlük tepe · ## Eşleştirilmiş sonuçlar · ## Hangi koşullarda tekrarlanıyor? · ## Yöntem ve yeniden üretim
 - `docs/kucuk-otel/2b/README.md` — # 25 odada normal çalışma (A) ve akıllı yönetim (D) · ## Ölçüm · ## Dönüş, konfor ve ikincil pik kök nedeni · ## Dış hava tahmin sapması (`δₐ = ±1 °C`) duyarlılığı · ## Yeniden üretim
+- `docs/kucuk-otel/2c/README.md` — # Aşama 2C — Altı Kollu Bileşen (Ablasyon) Analizi · ## 1. Deney Tasarımı ve Çalışma Sınırları · ## 2. Altı Kolun Genel Özeti (60 Eşleştirilmiş Blok) · ## 3. Dört Eşleştirilmiş Bileşen Karşılaştırması (60 Blok) · ## 4. Temel Bulgular ve Ters Örnekler · ## 5. Dosyalar
 - `docs/kucuk-otel/README.md` — # Aşama 2A · 25 odalı normal otel · ## Sonuçlar · ## Tohum 1 · dakika kayıtları · ## Grafikler
 - `docs/parametreler.md` — # Sayısal parametreler · ## Oda ve inverter · ## Fizik deneyi ve geçiş · ## Tek oda başlangıcı ve ölçüm kararları · ## Otel ve kontrol · ## Aşama 2A normal küçük otel · ## Deney ve değerlendirme · ## Sanal trafo ve örnek denetimi · ## Aşama 2B · 25 odada A ve D · ## A, D ve E ölçek doğrulaması
 - `docs/tek-oda/README.md` — # İlk tek oda deneyinin sonuçları · ## Ana deney · Enerji, ikincil pik ve konfor · ## Konfor korumalı senaryo (60 dk pencere, erken sonlandırma) · ## Analitik doğrulama ve sayısal geçiş · ## Duyarlılık analizi · ## Zaman serisi grafikleri
+- `docs/trafo/README.md` — # 100 Odalı Otelin 500 kVA Sanal Trafo Üzerindeki Yük Yansıması · ## 1. Deney Kurulumu ve Çalışma Sınırları · ## 2. Ana Senaryo (`Bₜ = 400 kW`, 20 Profil-Tohum Bloğu Ortalaması) · ## 3. Stres Senaryosu (`Bₜ = 420 kW`, 20 Profil-Tohum Bloğu Ortalaması) · ## 4. `E − D` Eşleştirilmiş Özeti (20 Blok) · ## 5. Sınırlılıklar

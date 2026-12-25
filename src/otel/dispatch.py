@@ -181,15 +181,24 @@ class Dispatcher:
                                    before_kw=initial, forecast_kw=expected,
                                    gap_kw=max(0, expected - target)))
 
+    def _step_target(self, now, expected, target):
+        # Son pencerede (14.15, 14.20, 14.25) üç dönüş grubuna pay ayır.
+        if now == STOP - W and expected > target:
+            return max(target, expected - (expected - target) / 3)
+        if now == STOP - 2 * STEP and expected > target:
+            return max(target, expected - (expected - target) / 2)
+        return target
+
+    def _possible_ends(self, start):
+        return possible_ends(start)
+
+    def _select(self, options):
+        return rank(options)
+
     def _plan(self, now, start, right, candidates, expected, target, rooms, states):
         if expected > target or now == NOTICE:
             options = self._options(now, start, right, candidates)
-            step_target = target
-            # Son pencerede (14.15, 14.20, 14.25) üç dönüş grubuna pay ayır.
-            if now == STOP - W and expected > target:
-                step_target = max(target, expected - (expected - target) / 3)
-            elif now == STOP - 2 * STEP and expected > target:
-                step_target = max(target, expected - (expected - target) / 2)
+            step_target = self._step_target(now, expected, target)
             expected = self._allocate(now, expected, step_target, options)
         else:
             for _, _, row, _ in candidates.values():
@@ -200,7 +209,7 @@ class Dispatcher:
         pool = {}
         for rid, (room, state, row, reference) in candidates.items():
             choices = {}
-            for end in possible_ends(start):
+            for end in self._possible_ends(start):
                 # Komutun tamamı, dönüş ataleti ve mevcut pencerenin kalanı.
                 stop = max(right, end + REST)
                 ac = state.ac
@@ -242,7 +251,7 @@ class Dispatcher:
                     self.decisions.append(dict(item, selection_step=step, reason="katkı yok"))
             if not options:
                 break
-            winner = rank(options)
+            winner = self._select(options)
             if now == NOTICE or expected <= target:
                 reason = "hazırlık" if now == NOTICE else "açık kapandı"
                 self.decisions.extend(

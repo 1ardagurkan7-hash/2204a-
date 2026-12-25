@@ -111,3 +111,30 @@ E için dönüş marjı 0,06 × tahmini tepe, dönüş skoru ağırlığı 0,8, 
 | En yüksek E konfor ihlali (°C·dk) | 0,000 | 0,000 |
 
 [Kalibrasyon ve doğrulama sonuçları](docs/dogrulama/README.md).
+
+## Tur 2 · Aşama 2C bileşen analizi ve 500 kVA sanal trafo
+
+Sabitlenmiş `A`, `D` ve `E` davranışları korunarak (`src/tek_oda/`, `app/` ve `E` parametrelerine dokunulmadan) iki yeni deney betiği eklendi ve çalıştırıldı. Bu turda `pytest` çalıştırılmamıştır; eksik kollar, eşleştirme uyuşmazlıkları, sonlu olmayan değerler ve eksik zaman serileri her iki betiğin çalışma zamanı doğrulamalarıyla denetlenmiştir.
+
+### 1. Aşama 2C — Altı kollu bileşen analizi (`python -m otel.ablation`)
+
+- **Kurulum:** 25 oda, %80 doluluk, dolu odalarda %100 izin, `27–37 °C` ve `29–40 °C`, geliştirme tohumları `1–10`, `%5 / %10 / %15` hedefleri → `60` eşleştirilmiş blok × `6` kol (`A`, `B-rastgele`, `D-adalet`, `D-dönüş`, `D`, `E`) = **360 koşu satırı** ([rapor](docs/kucuk-otel/2c/README.md), `docs/kucuk-otel/2c/`). Aynı 10 tohum tekrarlandığından 60 blok bağımsız örneklem değildir.
+- **Temel bulgular:**
+  - `D − B-rastgele`: Birleşik sıralama 60 bloğun 39'unda `B-rastgele`'den daha az azaltım (`−0,021 kW`), 42 blokta daha yüksek günlük 15 dk tepe (`+0,069 kW`) verdi; yalnız %5 hedefinde dönüş ek pikini (`−0,146 kW`) ve `P90−P10`'u hafifçe iyileştirdi.
+  - `D − (D-adalet)`: 43/60 blokta (`%10`'da 17/20, `%15`'te 19/20) sonuç birebir aynıdır; yüksek hedeflerde zorunlu 15 dk dinlenme zaten baskındır.
+  - `D − (D-dönüş)`: `D`'nin 14.30–14.40 arası dar kademeli dönüşü ortak 14.30 bitişine göre 51/60 blokta günlük 15 dk tepeyi artırdı (`+0,243 kW`) ve 40/60 blokta olay azaltımını düşürdü (`−0,040 kW`).
+  - `E − D` (yöntem paketi): `E` dönüş ek pikini (`4,804 → 1,202 kW`, 60/60) ve günlük 15 dk tepeyi (`21,542 → 18,325 kW`, 60/60) sertçe düşürür; ancak ortalama yalnızca `5,40` komut (`80,8 oda-dk`) verdiği için olay azaltımı `0,670 → 0,232 kW`'a düşer, `%10/%15` hedeflerinde `0 / 320` isabet alır, üst %10 yük payı `%12,67 → %37,43`'e çıkar ve 60/60 blokta günlük tepe `A`'dan yüksektir (`E − A = +0,666 kW`). Konfor ihlali tüm 360 koşuda `0,000 °C·dk`'dır.
+
+### 2. 500 kVA sanal trafo yansıması (`python -m otel.transformer`)
+
+- **Kurulum:** 100 oda, %80 doluluk, dolu odalarda %100 izin, `40,0 kW` klima dışı taban yük, `27–37 °C` ve `29–40 °C`, `101–110` tohumları, `%10` hedef, `A / D / E` → **60 otel serisi** iki dış yükle (`Bₜ = 400 kW` ana senaryo ve `Bₜ = 420 kW` stres senaryosu) değerlendirilerek **120 trafo değerlendirmesi** üretildi ([rapor](docs/trafo/README.md), `docs/trafo/`). `101–110` tohumları daha önce `docs/dogrulama/` turunda kullanıldığından yeni bağımsız doğrulama değildir.
+- **Temel bulgular:**
+  - **Ana senaryo (`400 kW`):** `A` kolunda 500 kVA (`475 kW`) anma sınırı hiç aşılmaz (`0/20`). `D` kolu dönüş piki nedeniyle **20/20 koşuda yeni anma aşımı** yaratır (15 dk ort. maks. `485,89 kW` / `%102,29`, `4,369 kWh`; dakikalık `40,50 dk`, `4,789 kWh`). `E` bunu `D`'ye göre sertçe azaltır (`E − D`: `−12,53 kW` tepe, `−4,334 kWh` 15 dk anma aşımı), ancak `A`'ya göre sıfır değildir (15 dk `5/20` koşuda `0,035 kWh`, dakikalık `10/20` koşuda `6,85 dk` / `0,114 kWh`). Plan tavanında (`451,25 kW`) günlük toplam aşım enerjisi hemen hemen değişmez (`D − A = −0,139 kWh`, `E − A = +0,030 kWh`); aşım yönetimden dönüşe taşınır.
+  - **Stres senaryosu (`420 kW`):** Plan tavanı tüm gün aşılır (`96/96` pencere, `1.440/1.440` dk); taban açığı tek başına `6,75–10,75 kW` (ort. `8,77 kW`, `210,37 kWh/gün`). Anma sınırında `D` tepeyi `505,89 kW` (`%106,50`) düzeyine çıkarırken `E` `493,35 kW`'ta (`%103,86`) tutar; günlük net aşım enerjisi her iki kolda da `A`'dan hafifçe yüksektir (`D +0,013`, `E +0,055 kWh`).
+
+### Açık kalan noktalar
+
+- `E` yönteminin dönüş pikini bastırırken olay azaltımını (`%1,32`) aşırı kısması ve `D`'nin `14.30–14.40` kademelendirmesinin yetersiz kalması, gelecek turda yeni bir algoritma veya hedef-duyarlı dönüş kontrolü gerektirir (yeni kural değişikliğinde `101–110` yerine yeni test tohumları gerekir).
+- Önceki kayıtlardaki "810 bağımsız test" ifadesi gerçekte `10` benzersiz tohumun (`101–110`) 3 ölçek × 3 profil × 3 hedef × 3 sapma çarpımıdır; raporlarda koşu sayısı ile bağımsız tohum sayısı ayrı tutulmalıdır.
+- Sabit dış yük ve sabit `PF = 0,95` varsayımı nedeniyle trafo sıcaklığı, gerilim düşümü, gerçek saha ölçümü veya kesinti önleme iddiası kapsam dışındadır.
+- `C` kolu, gerçek Antalya TMYx EPW verisi, fiziksel tablet testi ve bu tur sonrası `pytest` doğrulaması açık kalmaktadır.
