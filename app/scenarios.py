@@ -10,7 +10,7 @@ from otel.dispatch import FOLLOW, MARGIN, STOP
 from otel.paired import evaluate, managed, normal_forecast, outdoor_bias_c
 from otel.report import _summary
 from otel.simulation import measure, simulate
-from tek_oda.config import DURATIONS, MINUTE, START_S, Config
+from tek_oda.config import DURATIONS, HOUR, MINUTE, START_S, Config
 from tek_oda.experiment import run, run_guarded, warm_up
 from tek_oda.metrics import compare, energy
 
@@ -30,9 +30,15 @@ DEFAULTS = {
 CASES = {"normal": "Normal", "I": "15 dk (I)", "tf": "60 dk stres", "guard": "Korumalı"}
 PHYSICS_FIELDS = {
     "setpoint": ("Hedef sıcaklık (°C)", "Misafirin normal sıcaklık tercihidir."),
-    "delta": ("Müdahale (°C)", "Geçici sıcaklık artışı ve tek oda konfor üst sınırıdır."),
+    "delta": (
+        "Müdahale (°C)",
+        "Geçici sıcaklık artışı ve tek oda konfor üst sınırıdır.",
+    ),
     "r": ("Isıl direnç R (K/kW)", "Direnç arttıkça dışarıdan ısı geçişi azalır."),
-    "c": ("Isıl kapasite C (kWh/K)", "Kapasite arttıkça oda sıcaklığı daha yavaş değişir."),
+    "c": (
+        "Isıl kapasite C (kWh/K)",
+        "Kapasite arttıkça oda sıcaklığı daha yavaş değişir.",
+    ),
     "cop": ("COP (oran)", "Soğutma gücünün elektrik gücüne oranıdır."),
     "qi": ("İç kazanç (kW)", "İnsan ve cihazların odaya verdiği sürekli ısıdır."),
     "solar_peak": (
@@ -63,11 +69,27 @@ def validate_physics(params):
             continue
         value = params[field]
         if not isinstance(value, (int, float)) or not isfinite(value):
-            errors.append((field, f"{label} için sonlu bir sayı girin (ör. 23 veya 0,5)."))
+            errors.append(
+                (field, f"{label} için sonlu bir sayı girin (ör. 23 veya 0,5).")
+            )
         elif field in ("r", "c", "delta", "cop") and value <= 0:
             errors.append((field, f"{label} sıfırdan büyük olmalıdır."))
         elif field in ("qi", "solar_peak") and value < 0:
             errors.append((field, f"{label} negatif olamaz."))
+    r, c = params.get("r"), params.get("c")
+    # 1R1C ısı iletimi için Euler çarpanı 1 − Δt/(RC). Mutlak değeri 1'den küçük olmalı.
+    if (
+        not errors
+        and r is not None
+        and c is not None
+        and r * c <= BASE.dt_s / (2 * HOUR)
+    ):
+        errors.append(
+            (
+                "c",
+                "R × C, ısı modelinin bir dakikalık Euler adımının yarısından büyük olmalı. R veya C değerini artırın.",
+            )
+        )
     return errors
 
 
@@ -76,23 +98,21 @@ def overall_reduction_pct(win):
     if win is None or win.empty:
         return None
     mean_a = float(win["a_kw"].mean())
-    if mean_a == 0.0:
-        return None
     mean_d = float(win["d_kw"].mean())
+    if not mean_a or not (isfinite(mean_a) and isfinite(mean_d)):
+        return None
     return 100.0 * (mean_a - mean_d) / mean_a
 
 
-def zoom_interval(base, level, *, min_span=30):
+def zoom_interval(base, level, *, min_span=30, focus=None):
     """Verilen (sol, sağ) dakika aralığını merkez etrafında kademeli daralt."""
     left, right = int(base[0]), int(base[1])
     if level <= 0 or right - left <= min_span:
         return (left, right)
-    span_len = max(min_span, int(round((right - left) / (2**level))))
-    center = (left + right) / 2
-    new_left = max(left, int(round(center - span_len / 2)))
-    new_right = min(right, new_left + span_len)
-    new_left = max(left, new_right - span_len)
-    return (new_left, new_right)
+    span_len = max(min_span, round((right - left) / (2**level)))
+    center = (left + right) / 2 if focus is None else focus
+    new_left = max(left, min(right - span_len, round(center - span_len / 2)))
+    return new_left, new_left + span_len
 
 
 def laboratory(cfg):
@@ -186,7 +206,11 @@ def filter_journal(log, *, room_id=None, time_min=None, decision=None, reason=No
         ("decision", decision),
         ("reason", reason),
     ):
-        options = sorted(filtered[key].dropna().unique().tolist()) if not filtered.empty else []
+        options = (
+            sorted(filtered[key].dropna().unique().tolist())
+            if not filtered.empty
+            else []
+        )
         value = raw if raw in options else None
         resolved[key] = (value, options)
         if value is not None:
@@ -198,5 +222,12 @@ def change_label(kw):
     return "Güç artışı" if kw < 0 else "Güç azaltımı" if kw > 0 else "Değişim yok"
 
 
-def csv_bytes(data):
+def csv_bytes(data, scenario=None):
+    if scenario:
+        low, high = scenario["profile"]
+        settings = {"dış_hava_alt_c": low, "dış_hava_üst_c": high}
+        settings.update(
+            {key: value for key, value in scenario.items() if key != "profile"}
+        )
+        data = data.assign(**settings)
     return data.to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig")

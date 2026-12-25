@@ -63,6 +63,12 @@ Başlangıç sürümü `6e1f5e4` (`235 passed`) satır satır denetlendi; motor 
   - `png()` dışa aktarımında tek eksenli grafiklerde `tr.yaxis is None` hatası giderildi; adım (`hv`) güç eğrileri ve başlık/lejant uyumu doğrulandı.
 - **Gerçek tarayıcı doğrulaması (Playwright / Chromium, temiz kurulum sunucusu):** Beş boyutta (`768×1024`, `820×1180`, `1024×768`, `1180×820`, `1440×900`) üç bölüm, 8 pencere motor eşleşmesi, CSV/çevrimdışı HTML (ağ kapalı)/PNG indirmeleri, grafik üzeri dokunmatik dikey kaydırma, yakınlaştırma/sıfırlama, lejant aç/kapa, `768×1024 → 1024×768` yön dönüşü, çoklu oturum yalıtımı, tam klavye turu ve `%200` yakınlaştırma 0 taşma ve 0 konsol/sayfa/sunucu hatasıyla geçti.
 
+## Yayın sonrası panel denetimi
+
+Başlangıç `30abb8e` üzerinde 240 test geçti. Yakınlaştırma düğmelerinin durumu seçime eşitlendi. Yönetim grafiğinde seçili pencere yakınlaştırma sırasında görünür kalır. Bölüm sıfırlama varsayılan görünümü de geri yükler.
+
+Kapalı karar günlüğü artık tablo hazırlamaz. CSV çıktıları son başarılı koşunun profil ve ayarlarını içerir. Tek Oda girişinde kararsız Euler adımı, `Δt/(RC) ≥ 2` olduğunda simülasyon başlamadan bildirilir. Bu sınır sabit koşullu 1R1C denkleminin sayısal kararlılık koşuludur. Motor ve deney parametreleri aynı kalır.
+
 ## Sıradaki iş ve açık kararlar
 
 - Fiziksel tablet cihazında ve canlı Streamlit Community Cloud yayınında son elden denetim henüz yapılmadı (yerel temiz kurulum ve Playwright dokunma emülasyonuyla doğrulandı).

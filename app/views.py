@@ -38,6 +38,7 @@ from otel.dispatch import FOLLOW, RATES, START, STOP
 from tek_oda.config import DURATIONS, MINUTE, PROFILES, RETURN_S, START_S
 
 FIELDS = PHYSICS_FIELDS
+RANGE_LABELS = {ROOM: "Müdahale çevresi", CONTROL: "Olay ve dönüş"}
 TAGS = {ROOM: "tek-oda", HOTEL: "2a", CONTROL: "2b"}
 cached = st.cache_data(max_entries=8, show_spinner=False)(calculate)
 
@@ -93,35 +94,56 @@ def reset(section):
             state[wkey] = value
     state.pop("result_" + section, None)
     state["zoom_" + TAGS[section]] = 0
+    if section in RANGE_LABELS:
+        state[RANGE_LABELS[section]] = RANGE_LABELS[section]
     if section == CONTROL:
         state["2b_window"] = 0
         clear_journal_filters()
+    elif section == ROOM:
+        state["room_case"] = "I"
+        state["room_outdoor"] = False
+        state.pop("room_minute", None)
+    else:
+        state.pop("2a_room", None)
+        state.pop("2a_minute", None)
 
 
 def clear_journal_filters():
-    for key in ("journal_room_id", "journal_time_min", "journal_decision", "journal_reason"):
+    for key in (
+        "journal_room_id",
+        "journal_time_min",
+        "journal_decision",
+        "journal_reason",
+    ):
         st.session_state[key] = None
 
 
-def _zoom_bar(tag, base_interval):
-    """Dokunmatik ve klavye uyumlu eksen yakınlaştırma/sıfırlama kontrolleri."""
+def _set_zoom(key, level):
+    st.session_state[key] = level
+
+
+def _zoom_bar(tag, base_interval, *, focus=None):
+    """Yakınlaştırma düzeyi, düğmeler çizilmeden önce güncellenir."""
     zkey = f"zoom_{tag}"
     bkey = f"zoom_base_{tag}"
     if st.session_state.get(bkey) != base_interval:
         st.session_state[bkey] = base_interval
         st.session_state[zkey] = 0
-    level = int(st.session_state.get(zkey, 0))
+    level = st.session_state[zkey]
     with st.container(horizontal=True, vertical_alignment="center", gap="xsmall"):
-        if st.button("Yakınlaştır", key=f"{zkey}_in", disabled=level >= 2):
-            level = min(2, level + 1)
-            st.session_state[zkey] = level
-        if st.button("Uzaklaştır", key=f"{zkey}_out", disabled=level <= 0):
-            level = max(0, level - 1)
-            st.session_state[zkey] = level
-        if st.button("Görünümü sıfırla", key=f"{zkey}_reset", disabled=level == 0):
-            level = 0
-            st.session_state[zkey] = 0
-    return zoom_interval(base_interval, level), level
+        for suffix, label, new_level, disabled in [
+            ("in", "Yakınlaştır", level + 1, level == 2),
+            ("out", "Uzaklaştır", level - 1, level == 0),
+            ("reset", "Görünümü sıfırla", 0, level == 0),
+        ]:
+            st.button(
+                label,
+                key=f"{zkey}_{suffix}",
+                on_click=_set_zoom,
+                args=(zkey, new_level),
+                disabled=disabled,
+            )
+    return zoom_interval(base_interval, level, focus=focus), level
 
 
 def controls(section):
@@ -213,7 +235,7 @@ def controls(section):
         name += f"_tohum-{saved['seed']}"
     if section == CONTROL:
         name += f"_hedef-{round(100 * saved['rate'])}_sapma-{int(saved['bias'])}"
-    return result, name
+    return result, name, saved
 
 
 def metrics(items, columns=4, *, highlight_key=None):
@@ -233,9 +255,13 @@ def chart(fig, alt):
     st.plotly_chart(fig, theme=None, config=OPTIONS, alt=alt)
 
 
-def download(label, frame, name):
+def download(label, frame, name, scenario):
     st.download_button(
-        label, lambda: csv_bytes(frame), name + ".csv", "text/csv", on_click="ignore"
+        label,
+        lambda: csv_bytes(frame, scenario),
+        name + ".csv",
+        "text/csv",
+        on_click="ignore",
     )
 
 
@@ -256,7 +282,7 @@ def view_range(title, zoom):
     return selected == "Tüm gün"
 
 
-def dashboard(result, name):
+def dashboard(result, name, scenario):
     a, d, stats, win, burden, log = result
     change = stats["reduction_kw"]
     peak = stats["peak_min"]
@@ -270,7 +296,7 @@ def dashboard(result, name):
             (
                 "Ortalama " + change_label(change).lower(),
                 num(abs(change), 3) + " kW",
-                f"Olay geneli {signed_pct(overall_pct)} · Pencere ort. {signed_pct(window_avg_pct)} · {span(START, STOP - START)}",
+                f"Olay geneli {signed_pct(overall_pct)} · {span(START, STOP - START)}",
             ),
             (
                 "Hedefe uyan pencereler",
@@ -280,7 +306,7 @@ def dashboard(result, name):
             (
                 "Dönüşte ek pik",
                 num(stats["rebound_kw"], 3) + " kW",
-                "Artış yok · 14:30–16:30"
+                f"Artış yok · {span(STOP, FOLLOW - STOP)}"
                 if peak is None
                 else f"{clock(peak)} · dakikalık D − A",
             ),
@@ -294,7 +320,7 @@ def dashboard(result, name):
     )
 
     with st.container(key="graph", gap="xsmall"):
-        full = view_range("Normal ve yönetilen otel gücü", "Olay ve dönüş")
+        full = view_range("Normal ve yönetilen otel gücü", RANGE_LABELS[CONTROL])
         base_interval = (0, DAY) if full else (START - 30, FOLLOW + 30)
 
         with st.container(
@@ -310,10 +336,11 @@ def dashboard(result, name):
                 key="2b_window",
                 persist_state="session",
             )
-            active_interval, zoom_level = _zoom_bar("2b", base_interval)
-
-        row = win.loc[sel_idx]
-        selected_win_min = int(row["window_min"])
+            row = win.loc[sel_idx]
+            selected_win_min = int(row["window_min"])
+            active_interval, zoom_level = _zoom_bar(
+                TAGS[CONTROL], base_interval, focus=selected_win_min + W / 2
+            )
         fig = comparison(
             a,
             d,
@@ -333,8 +360,7 @@ def dashboard(result, name):
         )
         st.caption(
             f"Yönetim {span(START, STOP - START)} · Dönüş {span(STOP, FOLLOW - STOP)} · "
-            "Olay geneli yüzde 100 × (ort. A − ort. D) / ort. A; motor pencere ortalaması sekiz pencerenin ayrı yüzdelerinin ortalamasıdır."
-            + zoom_note
+            "Yakınlaştırma seçili pencereyi görünür tutar." + zoom_note
         )
 
         excess = max(0.0, float(row.d_kw - row.target_kw))
@@ -375,7 +401,9 @@ def dashboard(result, name):
                 "Günlük enerji (kWh)": num(stats[code + "_kwh"], 3),
             }
         )
-    st.dataframe(records, hide_index=True, alt="A ve D koşularının günlük, dönüş ve enerji özeti")
+    st.dataframe(
+        records, hide_index=True, alt="A ve D koşularının günlük, dönüş ve enerji özeti"
+    )
 
     with st.expander("Konfor ve adalet"):
         st.write(
@@ -410,10 +438,17 @@ def dashboard(result, name):
             alt="İzinli 20 odanın toplam müdahale yükü dağılımı",
         )
 
-    with st.expander("Karar günlüğü"):
-        journal(log, name)
+    details = st.expander("Karar günlüğü", key="journal_open", on_change="rerun")
+    if details.open:
+        with details:
+            journal(log, name, scenario)
 
     with st.expander("Dışa aktarım ve yöntem"):
+        st.write(
+            f"Olay geneli {signed_pct(overall_pct)}, olayın toplam A − D farkının "
+            f"A gücüne oranıdır. Pencere ortalaması {signed_pct(window_avg_pct)}, "
+            "sekiz pencerenin ayrı yüzdelerinin ortalamasıdır."
+        )
         st.write(
             "±1 °C seçildiğinde motor tohuma göre tek sapma üretir. Gerçek hava A ve D’de "
             f"gün boyunca {num(stats['offset'], 3)} °C kayar. Tahmin temel profili kullanır."
@@ -423,18 +458,14 @@ def dashboard(result, name):
             "Yalnız A ve D karşılaştırmasından adalet puanının veya kademeli dönüşün tek başına etkisi ayrıştırılamaz."
         )
         with st.container(horizontal=True, gap="small"):
-            download("Pencereler CSV", win, name + "_pencereler")
-            download("Koşu özeti CSV", pd.DataFrame([stats]), name + "_ozet")
+            download("Pencereler CSV", win, name + "_pencereler", scenario)
+            download("Koşu özeti CSV", pd.DataFrame([stats]), name + "_ozet", scenario)
 
 
-def journal(log, name):
+def journal(log, name, scenario):
     if log.empty:
         st.info("Karar kaydı yok.")
         return
-
-    if st.session_state.get("journal_run_id") != name:
-        clear_journal_filters()
-        st.session_state["journal_run_id"] = name
 
     labels = {
         "room_id": "Oda",
@@ -483,6 +514,8 @@ def journal(log, name):
                     "Tümü" if v is None else clock(v) if field == "time_min" else str(v)
                 ),
                 key=wkey,
+                placeholder="Tümü",
+                persist_state="session",
             )
 
     filtered, _ = filter_journal(log, **chosen)
@@ -510,12 +543,18 @@ def journal(log, name):
         )
         summary_text = (
             f"Görünür kayıt: **{len(filtered)} / {len(log)}** · Benzersiz komut: **{cmd_count}**"
-            + (f" · Aktif filtreler: {', '.join(active_filters)}" if active_filters else " · Filtre yok")
+            + (
+                f" · Aktif filtreler: {', '.join(active_filters)}"
+                if active_filters
+                else " · Filtre yok"
+            )
         )
         st.caption(summary_text)
 
     if filtered.empty:
-        st.info("Seçilen filtrelerle eşleşen kayıt bulunamadı. Filtreleri temizleyerek tüm kayıtları görebilirsiniz.")
+        st.info(
+            "Seçilen filtrelerle eşleşen kayıt bulunamadı. Filtreleri temizleyerek tüm kayıtları görebilirsiniz."
+        )
         return
 
     display = filtered.copy()
@@ -523,7 +562,9 @@ def journal(log, name):
         if key in ("time_min", "window_min", "planned_min", "start_min", "end_min"):
             display[key] = display[key].map(lambda v: clock(v) if pd.notna(v) else "—")
         elif key in ("command_id", "selection_step", "duration_min"):
-            display[key] = display[key].map(lambda v: str(int(v)) if pd.notna(v) else "—")
+            display[key] = display[key].map(
+                lambda v: str(int(v)) if pd.notna(v) else "—"
+            )
         elif pd.api.types.is_float_dtype(display[key]):
             display[key] = display[key].map(lambda v: num(v, 3) if pd.notna(v) else "—")
     display = display.rename(columns=labels)
@@ -547,7 +588,12 @@ def journal(log, name):
         hide_index=True,
         alt="Filtrelenmiş klima kontrol karar günlüğü",
     )
-    download("Filtreli kararlar CSV", filtered.rename(columns=labels), name + "_kararlar")
+    download(
+        "Filtreli kararlar CSV",
+        filtered.rename(columns=labels),
+        name + "_kararlar",
+        scenario,
+    )
 
 
 def minute_picker(start=0, end=DAY, key=None):
@@ -560,7 +606,7 @@ def minute_picker(start=0, end=DAY, key=None):
     )
 
 
-def hotel_view(result, name):
+def hotel_view(result, name, scenario):
     a, stats = result
     data, empty = temperatures(a)
     st.caption(
@@ -586,7 +632,7 @@ def hotel_view(result, name):
     )
     meter = a.hotel
     with st.container(key="graph", gap="xsmall"):
-        active_interval, _ = _zoom_bar("2a", (0, DAY))
+        active_interval, _ = _zoom_bar(TAGS[HOTEL], (0, DAY))
         for title, unit, curves in [
             (
                 "Toplam otel gücü",
@@ -610,7 +656,9 @@ def hotel_view(result, name):
             st.subheader(title, anchor=False)
             fig = go.Figure()
             for i, (label, series, step) in enumerate(curves):
-                line(fig, label, series, i, step, unit="adet" if unit == "Adet" else "kW")
+                line(
+                    fig, label, series, i, step, unit="adet" if unit == "Adet" else "kW"
+                )
             fig.update_yaxes(title=unit, dtick=2 if unit == "Adet" else None)
             chart(finish(fig, active_interval, height=300), title)
 
@@ -629,16 +677,20 @@ def hotel_view(result, name):
             t = minute_picker(key="2a_minute")
         row = meter.iloc[t]
         is_empty = rid in empty
-        temp_text = "Boş (klima kapalı)" if is_empty else f"Dolu · {num(data.loc[rid].iloc[t])} °C"
+        temp_text = (
+            "Boş (klima kapalı)"
+            if is_empty
+            else f"Dolu · {num(data.loc[rid].iloc[t])} °C"
+        )
         st.info(
             f"**Oda {rid}** ({temp_text}) · **{clock(t)}** · "
             f"Toplam {num(row.total_kw)} kW · 15 dk ort. {num(a.windows.mean_kw.iloc[t // W])} kW · "
             f"Klima {num(row.ac_kw)} kW · Klima dışı {num(row.other_kw)} kW · {int(row.running_compressors)} kompresör"
         )
-    download("2A özet CSV", pd.DataFrame([stats]), name)
+    download("2A özet CSV", pd.DataFrame([stats]), name, scenario)
 
 
-def laboratory_view(result, name):
+def laboratory_view(result, name, scenario):
     frames, rows = result
     key = st.selectbox(
         "Gösterge koşusu",
@@ -692,7 +744,7 @@ def laboratory_view(result, name):
     )
 
     with st.container(key="graph", gap="xsmall"):
-        full = view_range("Sıcaklık ve elektrik gücü", "Müdahale çevresi")
+        full = view_range("Sıcaklık ve elektrik gücü", RANGE_LABELS[ROOM])
         base_interval = (
             (0, DAY)
             if full
@@ -708,10 +760,13 @@ def laboratory_view(result, name):
             gap="small",
         ):
             outdoor = st.toggle("Dış havayı göster", key="room_outdoor")
-            active_interval, _ = _zoom_bar("tek_oda", base_interval)
+            active_interval, _ = _zoom_bar(TAGS[ROOM], base_interval)
 
         fig = room_plot(frames, rows, active_interval, outdoor)
-        chart(fig, "Dört tek oda koşusunun aynı dakikalardaki oda sıcaklığı ve elektrik gücü")
+        chart(
+            fig,
+            "Dört tek oda koşusunun aynı dakikalardaki oda sıcaklığı ve elektrik gücü",
+        )
 
         t = minute_picker(
             active_interval[0], min(DAY, active_interval[1] + 1), key="room_minute"
@@ -740,6 +795,7 @@ def laboratory_view(result, name):
                 "Dakikalar CSV",
                 pd.concat([df.assign(koşu=CASES[k]) for k, df in frames.items()]),
                 name,
+                scenario,
             )
             st.download_button(
                 "Çevrimdışı HTML",
@@ -750,7 +806,10 @@ def laboratory_view(result, name):
             )
             st.download_button(
                 "Grafik PNG",
-                lambda: png(fig, title=f"Tek Oda · {clock(active_interval[0])}–{clock(active_interval[1])}"),
+                lambda: png(
+                    fig,
+                    title=f"Tek Oda · {clock(active_interval[0])}–{clock(active_interval[1])}",
+                ),
                 name + ".png",
                 "image/png",
                 on_click="ignore",

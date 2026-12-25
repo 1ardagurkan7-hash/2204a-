@@ -22,7 +22,7 @@ Windows PowerShell’de etkinleştirme için `.venv\Scripts\Activate.ps1` kullan
 
 - **Tek Oda** normal, 15 dakikalık, 60 dakikalık stres ve 0,3 °C korumalı koşuları aynı başlangıçtan karşılaştırır. Fizik girdileri motor çağrısından önce doğrulanır; komutsuz normal koşuda yapay bitiş veya geri dönüş atanmaz. CSV tüm günü (1.440 dk), çevrimdışı HTML ve PNG ekrandaki seçili aralığı içerir.
 - **25 Odalı Otel** ölçüm günündeki tüketimi, 15 dakikalık tepeyi ve oda sıcaklıklarını gösterir. Isı haritasında boşluk bilgisi oda kaydından gelir; oda ve saat seçicisi metin karşılığını verir.
-- **Akıllı Yönetim** olayda A − D azaltımını (olay geneli yüzde ve motor pencere ortalaması ayrı etiketlerle), hedefe uyan pencere sayısını, dönüşte en yüksek pozitif dakikalık D − A farkını ve konfor ihlalini gösterir. Sekiz pencereden biri seçildiğinde ilgili 15 dakika grafikte vurgulanır; `Yakınlaştır` / `Uzaklaştır` / `Görünümü sıfırla` dokunmatik ve klavye ile eksen aralığını günceller. Karar günlüğü dört filtreyle süzülüp tek dokunuşla temizlenebilir. CSV dosyaları UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanır.
+- **Akıllı Yönetim** olayda A − D azaltımını (olay geneli yüzde ve motor pencere ortalaması ayrı etiketlerle), hedefe uyan pencere sayısını, dönüşte en yüksek pozitif dakikalık D − A farkını ve konfor ihlalini gösterir. Sekiz pencereden biri seçildiğinde ilgili 15 dakika grafikte vurgulanır; `Yakınlaştır` / `Uzaklaştır` / `Görünümü sıfırla` dokunmatik ve klavye ile eksen aralığını günceller. Karar günlüğü dört filtreyle süzülüp tek dokunuşla temizlenebilir. CSV dosyaları UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanır. Son başarılı koşunun ayarları dosyaya yazılır. Hedef oranı `rate` sütununda 0–1 aralığındadır.
 
 ### Streamlit Community Cloud
 
@@ -30,6 +30,15 @@ Windows PowerShell’de etkinleştirme için `.venv\Scripts\Activate.ps1` kullan
 2. **Create app** ekranında depo olarak `1ardagurkan7-hash/2204a-`, dal olarak `main`, giriş dosyası olarak `app/streamlit_app.py` seçin.
 3. Gelişmiş ayarlarda **Python 3.12** seçip **Deploy** ile başlatın. Kök [requirements.txt](requirements.txt) dosyası projeyi `.[ui]` grubuyla kurar; ek ortam değişkeni veya sır gerekmez.
 4. Yayından sonra Akıllı Yönetim açılışını, sekiz pencere seçimini, diğer iki bölüme geçişi ve indirmeleri kontrol edin.
+
+### Testler
+
+```bash
+python -m pip install '.[test,report,ui]'
+python -m pytest -q
+```
+
+GitHub Actions, `main` dalını hedefleyen pull request’lerde aynı testleri çalıştırır.
 
 ## Planı okuma sırası
 
