@@ -3,6 +3,7 @@
 import numpy as np
 
 from otel.dispatch import (
+    possible_ends,
     COMFORT,
     MARGIN,
     NOTICE,
@@ -18,6 +19,8 @@ from otel.dispatch import (
 
 TAIL = 3 * W
 DURATION = 2 * STEP
+MAX_DURATION = 15
+POST_STOP = 60  # 14:30-15:30
 
 
 def window_power(power, now, stop):
@@ -41,6 +44,16 @@ class ReboundDispatcher(Dispatcher):
             return "konfor payında erken kesme"
         return reason
 
+    def _possible_releases(self, start):
+        """D ile uyumlu ve STOP sonrası kademeli bitişler."""
+        ends = list(possible_ends(start))
+        # ek olarak biraz daha yay
+        extra = [STOP + k*STEP for k in range(1, 7)]
+        for e in extra:
+            if e not in ends and e <= STOP + POST_STOP:
+                ends.append(e)
+        return sorted(set(ends)) or [min(start + DURATION, STOP)]
+
     def _plan(self, now, start, right, candidates, expected, target, rooms, states):
         if now == NOTICE:
             # Bildirimde otelin ilk pencere tahmini kaydedilir, atama yapılmaz.
@@ -48,7 +61,6 @@ class ReboundDispatcher(Dispatcher):
                 dict(row, reason="hazırlık") for _, _, row, _ in candidates.values()
             )
             return expected
-        end = min(start + DURATION, STOP)
         stop = right + TAIL + W
         self.slots = list(range(right - W, stop, W))
         self.plan = np.full(len(self.slots), float(self.base_kw))
@@ -63,69 +75,110 @@ class ReboundDispatcher(Dispatcher):
             self.plan += window_power(ref.power, now, stop)
             if not active_end and rid not in candidates:
                 continue
-            release = active_end or end
-            trial = project(room, state, now, stop, self.air, self.sun, release)
-            diff = np.subtract(trial.power, ref.power)
-            delta = window_power(diff, now, stop)
-            diff[: release - now] = 0
-            tail = window_power(diff.clip(min=0), now, stop)
             if active_end:
+                release = active_end
+                trial = project(room, state, now, stop, self.air, self.sun, release)
+                diff = np.subtract(trial.power, ref.power)
+                delta = window_power(diff, now, stop)
+                diff[: release - now] = 0
+                tail = window_power(diff.clip(min=0), now, stop)
                 self.plan += delta
                 self.extra += tail
                 continue
-            row = dict(
-                candidates[rid][2],
-                planned_min=end,
-                peak_c=trial.peak_c,
-                gain_kw=-delta[0],
-                return_kw=tail.max(),
-            )
-            if trial.peak_c >= room.guest.preference_c + (COMFORT - MARGIN):
-                self.decisions.append(dict(row, reason="konfor tahmini"))
-            elif row["gain_kw"] <= 0:
-                self.decisions.append(dict(row, reason="katkı yok"))
-            else:
-                pool[rid] = (row, delta, tail)
+            # Aday için birden fazla release dene
+            variants = []
+            for release in self._possible_releases(start):
+                trial = project(room, state, now, stop, self.air, self.sun, release)
+                diff = np.subtract(trial.power, ref.power)
+                delta = window_power(diff, now, stop)
+                diff_tail = diff.copy()
+                diff_tail[: release - now] = 0
+                tail = window_power(diff_tail.clip(min=0), now, stop)
+                # Kazanç: release'e kadar olan pencerelerdeki net azaltım (dönüş event içindeyse cezalandırır)
+                rel_slot = max(0, (release - self.slots[0]) // W)
+                pre_mask = np.arange(len(delta)) < rel_slot
+                gain = -delta[pre_mask].sum() if pre_mask.any() else -delta[0]
+                row = dict(
+                    candidates[rid][2],
+                    planned_min=release,
+                    peak_c=trial.peak_c,
+                    gain_kw=gain,
+                    return_kw=float(tail.max()) if tail.size else 0.0,
+                )
+                if trial.peak_c >= room.guest.preference_c + (COMFORT - MARGIN):
+                    continue  # bu release elenir, diğerleri denenebilir
+                if gain <= 0:
+                    continue
+                variants.append((row, delta, tail))
+            if variants:
+                pool[rid] = variants
+            # aksi halde _reserve leftover "açık yok" yazar
         return self._reserve(now, expected, target, pool)
 
     def _reserve(self, now, expected, target, pool):
         self.plan[0] = expected
-        peak = max(self.normal.values())
+        peak = max(self.normal.values()) if self.normal else 0.0
         if now == START:
             self.shift = expected - self.normal[START]
-        limits = self.shift + np.minimum(
-            peak * 1.005, [self.normal[t] + peak * 0.02 for t in self.slots]
-        )
+        # Olay pencerelerinde yüksek tavan (indirimi engelleme), dönüşte kontrollü pay
+        limits_list = []
+        for t in self.slots:
+            base = self.shift + self.normal.get(t, peak)
+            if t < STOP:
+                limits_list.append(base + peak * 0.20)  # olay içi bol pay
+            else:
+                limits_list.append(base + peak * 0.18)  # dönüş ~0.6 kW pay (25 oda)
+        limits = np.array(limits_list)
         step = 0
+        end_counts = {}
         while pool and self.plan[0] > target:
             step += 1
             options = []
-            for rid, (row, delta, _) in list(pool.items()):
-                blocked = np.flatnonzero((delta > 0) & (self.plan + delta > limits))
-                if blocked.size:
-                    i = blocked[0]
+            blocked_rids = []
+            chosen_variant = {}
+            for rid, variants in list(pool.items()):
+                viable = []
+                for row, delta, tail in variants:
+                    blocked_idx = np.flatnonzero((delta > 0) & (self.plan + delta > limits))
+                    if blocked_idx.size == 0:
+                        viable.append((row, delta, tail))
+                if not viable:
+                    row, delta, tail = variants[0]
+                    blocked_idx = np.flatnonzero((delta > 0) & (self.plan + delta > limits))
+                    i = blocked_idx[0] if blocked_idx.size else 0
                     t = self.slots[i]
                     self.decisions.append(
                         dict(
                             row,
                             selection_step=step,
                             reason=f"dönüş yığılması · {t // 60:02}:{t % 60:02} tavanı aşılır",
-                            limit_kw=limits[i],
-                            projected_kw=self.plan[i] + delta[i],
+                            limit_kw=float(limits[i]),
+                            projected_kw=float(self.plan[i] + delta[i]),
                         )
                     )
-                    del pool[rid]
+                    blocked_rids.append(rid)
                 else:
-                    options.append(row)
+                    # Yayılım için düşük sayılı bitiş + yüksek gain tercih
+                    def score(v):
+                        end = v[0]["planned_min"]
+                        return v[0]["gain_kw"] - 0.8 * v[0]["return_kw"] - 2.0 * end_counts.get(end, 0)
+                    best = max(viable, key=score)
+                    options.append(best[0])
+                    chosen_variant[rid] = best
+            for rid in blocked_rids:
+                del pool[rid]
             if not options:
                 break
             winner = rank(options)
             rid = winner["room_id"]
-            _, delta, tail = pool.pop(rid)
+            row, delta, tail = chosen_variant[rid]
+            del pool[rid]
             self.plan += delta
             self.extra += tail
+            end_counts[row["planned_min"]] = end_counts.get(row["planned_min"], 0) + 1
             command = dict(
                 winner,
+                planned_min=row["planned_min"],  # seçilen release
                 selection_step=step,
                 command_id=len(self.commands) + 1,
                 start_min=now,
@@ -136,16 +189,16 @@ class ReboundDispatcher(Dispatcher):
             self.active[rid] = command
         leftover_reason = "açık kapandı" if step else "açık yok"
         self.decisions.extend(
-            dict(row, reason=leftover_reason) for row, _, _ in pool.values()
+            dict(row, reason=leftover_reason) for variants in pool.values() for row, _, _ in variants[:1]
         )
         for i, t in enumerate(self.slots):
             self.calendar.append(
                 dict(
                     time_min=now,
                     window_min=t,
-                    planned_kw=self.plan[i],
-                    return_kw=self.extra[i],
-                    limit_kw=limits[i],
+                    planned_kw=float(self.plan[i]),
+                    return_kw=float(self.extra[i]),
+                    limit_kw=float(limits[i]),
                 )
             )
         return self.plan[0]

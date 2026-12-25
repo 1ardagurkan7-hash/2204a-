@@ -80,7 +80,7 @@ def test_paired_arms_and_recovery(triple):
     assert blocked and all(r["projected_kw"] > r["limit_kw"] for r in blocked)
     for cmd in ctl.commands:
         assert cmd["peak_c"] < cmd["preference_c"] + (COMFORT - MARGIN)
-        assert cmd["end_min"] <= STOP
+        assert cmd["end_min"] <= STOP + 15  # kademeli STOP sonrası bitişlere izin
         assert cmd["elapsed_min"] is None or cmd["elapsed_min"] >= REST
         assert cmd["duration_min"] <= 15
 
