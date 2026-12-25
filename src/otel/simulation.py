@@ -72,11 +72,24 @@ def _day(rooms, initial, times, outdoor, solar, *, record: bool, dispatcher=None
     return tuple(states), rows
 
 
+def climate(times, cfg):
+    """Dakika ortasında hava ve oda güneş kazancı. Antalya sentetiktir."""
+    hours = (times + MINUTE / 2) / HOUR
+    if not cfg.antalya:
+        return weather(hours, cfg.room)
+    # VARSAYIM · docs/parametreler.md, saat başları ve ertesi gece yarısı.
+    air = [29, 28, 28, 27, 27, 26, 26, 27, 28, 30, 32, 33, 34,
+           35, 36, 36, 35, 34, 33, 32, 31, 30, 30, 29, 29]
+    gain = [0, 0, 0, 0, 0, 0, 0, .10, .32, .53, .72, .88, .97,
+            1, .92, .78, .56, .33, .14, .03, 0, 0, 0, 0, 0]
+    return np.interp(hours, range(25), air), cfg.room.solar_peak * np.interp(hours, range(25), gain)
+
+
 def simulate(cfg: HotelConfig) -> HotelResult:
     """Aynı odaları iki tam gün yürüt, yalnız ikinci günün sayaçlarını tut."""
     rooms = generate_rooms(cfg)
     times = np.arange(0, DAY_S, MINUTE)
-    air, solar = weather((times + MINUTE / 2) / HOUR, cfg.room)
+    air, solar = climate(times, cfg)
     initial = tuple(RoomState(r.initial_c, AC(age_s=r.physics.min_off_s)) for r in rooms)
     start, _ = _day(rooms, initial, times, air, solar, record=False)
     return measure(cfg, rooms, start)
@@ -87,7 +100,7 @@ def measure(
 ) -> HotelResult:
     """Ortak başlangıçtan bir ölçüm günü. Her çağrı kendi durumlarını oluşturur."""
     times = np.arange(0, DAY_S, MINUTE)
-    air, solar = weather((times + MINUTE / 2) / HOUR, cfg.room)
+    air, solar = climate(times, cfg)
     if outdoor_offset_c:
         air = air + outdoor_offset_c
     end, rows = _day(rooms, start, times, air, solar, record=True,

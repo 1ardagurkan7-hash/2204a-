@@ -127,3 +127,20 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 - **VARSAYIM** · Herhangi bir dolu oda eksik veri (`missing`) veya sonlu olmayan sıcaklık bildirirse o dakikada otel güç tahmini yapılmaz (`gap_kw = None`).
 - **VARSAYIM** · Dış hava sapması alt deneyinde (`hava-sapmasi.csv`) her tohum için bağımsız akışla (`spawn_key=(3,)`) sabit günlük `δₐ ~ U(−1, +1) °C` sapması gerçekleşen A ve D koşularına ortak uygulanır; tahmin ve kontrolcü `δₐ = 0` görür.
 - **VARSAYIM** · Gerçek mutlak sıcaklık sapması ve üst sınır aşımı dakika sonlarında toplanır. Komut sonrası artış fiilî bitiş sıcaklığına göre ilk 15 dakikadaki en yüksek pozitif artıştır. Yüzdelikler doğrusal ara değerle hesaplanır.
+
+## A, D ve E ölçek doğrulaması
+
+**VARSAYIM** · Bu karşılaştırma 2A ve 2B'nin %80 doluluk, dolularda %100 izin, doğrusal 40 kW / 100 oda, dakikalık ±%5 yük gürültüsü ve yarım yukarı yuvarlama kurallarını kullanır. Otel 1–100 oda kabul eder. Geliştirme 25 odada 1–10, bağımsız sınama 25, 50 ve 100 odada 101–110 tohumlarıyladır. İki sinüs ve Antalya, %5, %10 ve %15 hedeflerinde çalışır. Geliştirmede sapma 0 °C, bağımsız sınamada ölçüm günü sapması −1, 0 ve +1 °C'dir. Panel, sapma açıkken [2B'nin tohumlu sürekli dağılımını](#aşama-2b--25-odada-a-ve-d) korur.
+
+**VARSAYIM** · E her 5 dakikada 10 dakikalık komut değerlendirir, son komutu en geç 14.30'da bitirir. Aday ve aktif komutların tahmin ufku, içinde bulunulan sabit pencerenin sonundan itibaren 4 pencere daha sürer. Böylece bitişten sonra en az 45 dakika kapsanır. Sıcaklık tepesinin tercih + 0,7 °C'ye ulaşması adayı eler. E ölçümde de bu değere ulaşınca erken keser. İhlal hesabı tercih + 1 °C üzerinden yapılır.
+
+**VARSAYIM** · Gürültüsüz normal tahminin günlük maksimumu P, pencere tahmini Nᵢ olsun. İlk seçimde güncel durumdan hesaplanan komutsuz ilk pencere gücü ile N₁ arasındaki fark b'dir. E'nin dönüş tavanı kW cinsinden **b + min(1,005 P, Nᵢ + 0,02 P)**. Bu %0,5 ve %2 paylar geliştirme seçimidir. Tavan gerçekleşen günlük tepeyi garanti etmez. Olay hedefi tüm kollarda (1 − r) Nᵢ olarak kalır.
+
+**VARSAYIM** · Antalya, çalışma için oluşturulan çevrimdışı bir yaz günü örneğidir. Aşağıdaki değerler saha verisi, meteorolojik normal veya TMYx kaydı değildir. Her dizi 00.00'dan 24.00'a kadar saat başlarını kapsar. Dakika ortasına doğrusal ara değerleme uygulanır. Güneş çarpanı, odaya giren tepe ısıl kazançla çarpılır. Işınım ölçümü olarak yorumlanmaz.
+
+| Girdi | 00.00–12.00 | 13.00–24.00 |
+|---|---|---|
+| Dış sıcaklık (°C) | 29, 28, 28, 27, 27, 26, 26, 27, 28, 30, 32, 33, 34 | 35, 36, 36, 35, 34, 33, 32, 31, 30, 30, 29, 29 |
+| Güneş çarpanı (%) | 0, 0, 0, 0, 0, 0, 0, 10, 32, 53, 72, 88, 97 | 100, 92, 78, 56, 33, 14, 3, 0, 0, 0, 0, 0 |
+
+**VARSAYIM** · Hücre başına 10.000 eşleştirilmiş bootstrap örneği, rastgele sayı üreteci tohumu 2204. [Ölçütler](08-deney-tasarimi-ve-metrikler.md) ve [sonuçlar](dogrulama/README.md).

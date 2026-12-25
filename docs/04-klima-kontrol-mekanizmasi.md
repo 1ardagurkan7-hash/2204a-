@@ -10,6 +10,7 @@ Her seçim anında aynı pencerenin toplam gücünü mevcut komutlar sürerken t
 | B | Oda numarasına göre döngüsel | Ortak |
 | C | En yüksek tahmini kW azaltımı önce | Ortak |
 | D | Birleşik puan | Kademeli |
+| E | D puanı, öngörülen dönüş yüküyle uygunluk filtresi | [Pencere bütçesi](06-kontrollu-geri-donus.md#e-ile-dönüş-planlaması) |
 | D−adalet | Yalnız güç puanı | Kademeli |
 | D−dönüş | D ile aynı puan | Ortak |
 

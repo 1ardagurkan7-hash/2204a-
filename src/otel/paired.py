@@ -1,4 +1,4 @@
-"""A ve D için eşleştirilmiş günler ve olay ölçümleri."""
+"""A ile D veya E için eşleştirilmiş günler ve olay ölçümleri."""
 
 from dataclasses import replace
 from math import ceil
@@ -9,9 +9,8 @@ import pandas as pd
 from otel.config import HotelConfig, WINDOW_MIN as W
 from otel.dispatch import COMFORT, Dispatcher, FOLLOW, REST, RETURNS, START, STOP
 from otel.power import other_load_kw
-from otel.simulation import measure
+from otel.simulation import climate, measure
 from tek_oda.config import DAY_S, HOUR, MINUTE
-from tek_oda.physics import weather
 
 
 def outdoor_bias_c(seed: int, limit_c: float = 1.0) -> float:
@@ -34,11 +33,12 @@ def managed(
     rate,
     *,
     actual_load=None,
+    controller_cls=Dispatcher,
     outdoor_offset_c: float = 0.0,
 ):
     times = np.arange(0, DAY_S, MINUTE)
-    air, sun = weather((times + MINUTE / 2) / HOUR, cfg.room)
-    controller = Dispatcher(rate, normal_kw, cfg.base_load_kw, air, sun)
+    air, sun = climate(times, cfg)
+    controller = controller_cls(rate, normal_kw, cfg.base_load_kw, air, sun)
     if actual_load is None:
         actual_load = other_load_kw(cfg, len(times))
     if len(actual_load) != len(times) or not np.isfinite(actual_load).all():
@@ -55,6 +55,8 @@ def percent(diff, reference):
 
 
 def fairness(loads, minutes):
+    if len(loads) == 0:
+        return dict(p90_p10_c=None, top_share_pct=None, burden_c_min=0, selected_rooms=0)
     normalized = np.array(loads) / minutes
     p10, p90 = np.percentile(normalized, [10, 90])
     top = ceil(len(loads) / 10)

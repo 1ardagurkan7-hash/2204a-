@@ -16,6 +16,8 @@ __all__ = ["write_report"]
 
 
 def _label(result: HotelResult) -> str:
+    if result.config.antalya:
+        return "Antalya"
     room = result.config.room
     return f"{room.low:g}-{room.high:g}"
 
