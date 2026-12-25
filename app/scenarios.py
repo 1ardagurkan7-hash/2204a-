@@ -1,5 +1,7 @@
 """Motor çıktılarından panel verileri. Burada sunum yuvarlaması yapılmaz."""
 
+from math import isfinite
+
 import numpy as np
 import pandas as pd
 
@@ -26,6 +28,71 @@ DEFAULTS = {
     CONTROL: {"profile": (29, 40), "seed": 1, "rate": 0.10, "bias": False},
 }
 CASES = {"normal": "Normal", "I": "15 dk (I)", "tf": "60 dk stres", "guard": "Korumalı"}
+PHYSICS_FIELDS = {
+    "setpoint": ("Hedef sıcaklık (°C)", "Misafirin normal sıcaklık tercihidir."),
+    "delta": ("Müdahale (°C)", "Geçici sıcaklık artışı ve tek oda konfor üst sınırıdır."),
+    "r": ("Isıl direnç R (K/kW)", "Direnç arttıkça dışarıdan ısı geçişi azalır."),
+    "c": ("Isıl kapasite C (kWh/K)", "Kapasite arttıkça oda sıcaklığı daha yavaş değişir."),
+    "cop": ("COP (oran)", "Soğutma gücünün elektrik gücüne oranıdır."),
+    "qi": ("İç kazanç (kW)", "İnsan ve cihazların odaya verdiği sürekli ısıdır."),
+    "solar_peak": (
+        "Güneş kazancı (kW)",
+        "Güneşten gelen ısının günlük tepe değeridir.",
+    ),
+}
+
+
+def parse_number(raw):
+    """Virgül veya noktalı sayı metnini float olarak ayrıştır; geçersizse NaN döndür."""
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    text = str(raw).strip().replace(",", ".")
+    if not text:
+        return float("nan")
+    try:
+        return float(text)
+    except ValueError:
+        return float("nan")
+
+
+def validate_physics(params):
+    """Tek oda fizik girdilerini motor çağrısından önce doğrula."""
+    errors = []
+    for field, (label, _) in PHYSICS_FIELDS.items():
+        if field not in params:
+            continue
+        value = params[field]
+        if not isinstance(value, (int, float)) or not isfinite(value):
+            errors.append((field, f"{label} için sonlu bir sayı girin (ör. 23 veya 0,5)."))
+        elif field in ("r", "c", "delta", "cop") and value <= 0:
+            errors.append((field, f"{label} sıfırdan büyük olmalıdır."))
+        elif field in ("qi", "solar_peak") and value < 0:
+            errors.append((field, f"{label} negatif olamaz."))
+    return errors
+
+
+def overall_reduction_pct(win):
+    """Olay geneli toplam yüzde: 100 × (ortalama A − ortalama D) / ortalama A."""
+    if win is None or win.empty:
+        return None
+    mean_a = float(win["a_kw"].mean())
+    if mean_a == 0.0:
+        return None
+    mean_d = float(win["d_kw"].mean())
+    return 100.0 * (mean_a - mean_d) / mean_a
+
+
+def zoom_interval(base, level, *, min_span=30):
+    """Verilen (sol, sağ) dakika aralığını merkez etrafında kademeli daralt."""
+    left, right = int(base[0]), int(base[1])
+    if level <= 0 or right - left <= min_span:
+        return (left, right)
+    span_len = max(min_span, int(round((right - left) / (2**level))))
+    center = (left + right) / 2
+    new_left = max(left, int(round(center - span_len / 2)))
+    new_right = min(right, new_left + span_len)
+    new_left = max(left, new_right - span_len)
+    return (new_left, new_right)
 
 
 def laboratory(cfg):
@@ -38,12 +105,17 @@ def laboratory(cfg):
         if not np.isfinite(frame[["temp_c", "end_c", "power_kw"]].to_numpy()).all():
             raise ValueError("Fizik ayarları sonlu bir sonuç üretmedi.")
         stats = compare(frames["normal"], frame, duration, cfg)
+        release = (
+            None
+            if name == "normal" or stats["actual_command_min"] <= 0
+            else START_S // MINUTE + int(stats["actual_command_min"])
+        )
         rows[name] = dict(
             **stats,
             low=min(frame.temp_c.min(), frame.end_c.min()),
             high=max(frame.temp_c.max(), frame.end_c.max()),
             kwh=energy(frame.power_kw, cfg.dt_s),
-            release=START_S // MINUTE + int(stats["actual_command_min"]),
+            release=release,
         )
     return frames, rows
 
@@ -85,6 +157,7 @@ def calculate(section, profile, seed=1, rate=0.1, bias=False, **physics):
     stats, windows = evaluate(a, d, ctl, forecast)
     stats["peak_min"] = rebound_minute(a.hotel, d.hotel)
     stats["offset"] = offset
+    stats["overall_hotel_pct"] = overall_reduction_pct(windows)
     burden = {
         r.room_id: ctl.burden[r.room_id]
         for r in a.rooms
@@ -101,6 +174,24 @@ def decision_log(entries):
         {"seçildi": "Seçildi", "hazırlık": "Hazırlık"}
     ).fillna("Seçilmedi")
     return frame
+
+
+def filter_journal(log, *, room_id=None, time_min=None, decision=None, reason=None):
+    """Karar günlüğünü bağımlı filtre sırasıyla süz; geçersiz kalan seçimleri None döndür."""
+    filtered = log
+    resolved = {}
+    for key, raw in (
+        ("room_id", room_id),
+        ("time_min", time_min),
+        ("decision", decision),
+        ("reason", reason),
+    ):
+        options = sorted(filtered[key].dropna().unique().tolist()) if not filtered.empty else []
+        value = raw if raw in options else None
+        resolved[key] = (value, options)
+        if value is not None:
+            filtered = filtered[filtered[key] == value]
+    return filtered, resolved
 
 
 def change_label(kw):

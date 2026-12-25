@@ -6,29 +6,30 @@ Turistik bölgelerde yaz talebi aynı saatlerde yoğunlaşabilir. Bu araştırma
 
 ## Jüri paneli
 
-Python 3.11 veya üzeriyle depo kökünde çalıştırın.
+Python 3.11 veya üzeri gerekir; temiz kurulum ve beş ekran boyutlu tarayıcı doğrulaması **Python 3.12.16** (`pip 25.0.1`, `streamlit 1.69.0`, `plotly 6.9.0`, `matplotlib 3.11.2`, `numpy 2.5.5`, `pandas 3.1.2`) ile depo kökünde yapılmıştır.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip check
 python -m streamlit run app/streamlit_app.py
 ```
 
-Windows PowerShell’de etkinleştirme için `.venv\Scripts\Activate.ps1` kullanın. Tarayıcıda `http://localhost:8501` adresini açın.
+Windows PowerShell’de etkinleştirme için `.venv\Scripts\Activate.ps1` kullanın. Tarayıcıda `http://localhost:8501` adresini açın. Sunucu başlatma için elle `PYTHONPATH`, eski CSV, haricî yazı tipi veya Chrome/Kaleido gerekmez.
 
-**Akıllı Yönetim** ilk açılışta 29–40 °C, tohum 1, %10 hedef ve kapalı tahmin sapmasıyla çalışır. “Simülasyonu çalıştır” seçilen ayarları uygular. Son başarılı koşunun bilgileri göstergelerin üstünde yer alır. “Varsayılanlara dön” yalnız açık bölümün senaryosunu sıfırlar.
+**Akıllı Yönetim** ilk açılışta 29–40 °C, tohum 1, %10 hedef ve kapalı tahmin sapmasıyla çalışır. “Simülasyonu çalıştır” seçilen ayarları uygular; taslak değişiklik varken uyarı gösterilir ve son başarılı koşu korunur. “Varsayılanlara dön” yalnız açık bölümün girdilerini ve görünümünü sıfırlar.
 
-- **Tek Oda** normal, 15 dakikalık, stres ve korumalı koşuları karşılaştırır. Tek oda konfor sınırı motorun varsayılanı olan tercih + Δu değeridir. Güç farkı müdahaleli eksi normaldir. CSV tüm günü, çevrimdışı HTML ve PNG seçilen grafik aralığını içerir.
-- **25 Odalı Otel** ölçüm günündeki tüketimi, tepeyi ve oda sıcaklıklarını gösterir. Isı haritasında boşluk bilgisi oda kaydından gelir.
-- **Akıllı Yönetim** olayda A − D azaltımını ve dönüşte en yüksek pozitif dakikalık D − A farkını gösterir. Pencere seçerek tavanı ve aşımı inceleyin. Karar günlüğünü filtreleyip CSV olarak indirin. CSV dosyaları UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanır.
+- **Tek Oda** normal, 15 dakikalık, 60 dakikalık stres ve 0,3 °C korumalı koşuları aynı başlangıçtan karşılaştırır. Fizik girdileri motor çağrısından önce doğrulanır; komutsuz normal koşuda yapay bitiş veya geri dönüş atanmaz. CSV tüm günü (1.440 dk), çevrimdışı HTML ve PNG ekrandaki seçili aralığı içerir.
+- **25 Odalı Otel** ölçüm günündeki tüketimi, 15 dakikalık tepeyi ve oda sıcaklıklarını gösterir. Isı haritasında boşluk bilgisi oda kaydından gelir; oda ve saat seçicisi metin karşılığını verir.
+- **Akıllı Yönetim** olayda A − D azaltımını (olay geneli yüzde ve motor pencere ortalaması ayrı etiketlerle), hedefe uyan pencere sayısını, dönüşte en yüksek pozitif dakikalık D − A farkını ve konfor ihlalini gösterir. Sekiz pencereden biri seçildiğinde ilgili 15 dakika grafikte vurgulanır; `Yakınlaştır` / `Uzaklaştır` / `Görünümü sıfırla` dokunmatik ve klavye ile eksen aralığını günceller. Karar günlüğü dört filtreyle süzülüp tek dokunuşla temizlenebilir. CSV dosyaları UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanır.
 
 ### Streamlit Community Cloud
 
-1. Community Cloud’da GitHub hesabınızı bağlayıp özel depo için erişim verin.
-2. **Create app** üzerinden `1ardagurkan7-hash/2204a-` deposunu, `main` dalını ve `app/streamlit_app.py` girişini seçin.
-3. Gelişmiş ayarlarda Python 3.12 seçip **Deploy** ile başlatın. Kök [requirements.txt](requirements.txt) dosyası projeyi `.[ui]` grubuyla kurar.
-4. Açılışta Akıllı Yönetim için sekiz pencereyi ve diğer bölümlere geçişi kontrol edin.
+1. Community Cloud’da GitHub hesabınızı bağlayın ve **özel depo** (`1ardagurkan7-hash/2204a-`) için okuma erişimi verin.
+2. **Create app** ekranında depo olarak `1ardagurkan7-hash/2204a-`, dal olarak `main`, giriş dosyası olarak `app/streamlit_app.py` seçin.
+3. Gelişmiş ayarlarda **Python 3.12** seçip **Deploy** ile başlatın. Kök [requirements.txt](requirements.txt) dosyası projeyi `.[ui]` grubuyla kurar; ek ortam değişkeni veya sır gerekmez.
+4. Yayından sonra Akıllı Yönetim açılışını, sekiz pencere seçimini, diğer iki bölüme geçişi ve indirmeleri kontrol edin.
 
 ## Planı okuma sırası
 

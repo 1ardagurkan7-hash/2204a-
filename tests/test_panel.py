@@ -14,11 +14,16 @@ from scenarios import (
     change_label,
     csv_bytes,
     decision_log,
+    filter_journal,
+    overall_reduction_pct,
+    parse_number,
     rebound_minute,
     temperatures,
+    validate_physics,
+    zoom_interval,
 )
 from streamlit.testing.v1 import AppTest
-from views import pct
+from views import pct, signed_pct
 
 from otel.config import HotelConfig
 from otel.dispatch import FOLLOW, STOP
@@ -31,7 +36,7 @@ from otel.paired import (
     recovery,
 )
 from otel.simulation import measure, simulate
-from tek_oda.config import DURATIONS, Config
+from tek_oda.config import DURATIONS, START_S, Config
 from tek_oda.metrics import compare, energy
 
 
@@ -47,11 +52,19 @@ def test_room_metrics_and_exports():
             "comfort_violation_k_min",
         ):
             assert rows[name][key] == expected[key]
+    assert rows["normal"]["release"] is None
     assert rows["guard"]["release"] < rows["tf"]["release"]
     assert csv_bytes(frames["I"]).startswith(b"\xef\xbb\xbf")
     fig = room_plot(frames, rows, (810, 1020), True)
-    assert png(fig).startswith(b"\x89PNG")
+    assert png(fig, title="Tek Oda").startswith(b"\x89PNG")
     assert "plotly.js" in fig.to_html(include_plotlyjs=True).lower()
+    # Komutsuz Normal için yapay bitiş çizgisi eklenmemeli; başlangıç + komutlu bitişler çizilmeli.
+    vlines = sorted({s.x0 for s in fig.layout.shapes if s.type == "line"})
+    expected_lines = sorted(
+        {START_S // 60}
+        | {rows[k]["release"] for k in ("I", "guard", "tf") if rows[k]["release"]}
+    )
+    assert vlines == expected_lines
 
 
 def test_hot_hotel_peak_before_event_and_vacancy():
@@ -81,6 +94,9 @@ def test_paired_engine_and_fixed_intervals(bias):
     expected, windows = evaluate(a, d, ctl, forecast)
     pd.testing.assert_frame_equal(win, windows)
     assert all(stats[k] == v for k, v in expected.items())
+    assert stats["overall_hotel_pct"] == pytest.approx(
+        100.0 * (win.a_kw.mean() - win.d_kw.mean()) / win.a_kw.mean()
+    )
     assert (
         stats["peak_min"]
         == (d.hotel.total_kw - a.hotel.total_kw).iloc[870:990].idxmax()
@@ -108,8 +124,115 @@ def test_positive_rebound_half_open():
 
 def test_undefined_negative_and_empty():
     assert pct(percent(1, 0)) == "Hesaplanamadı"
+    assert signed_pct(None) == "Hesaplanamadı"
+    assert signed_pct(-4.25) == "−%4,2"
+    assert signed_pct(4.25) == "%4,2"
     assert change_label(-0.1) == "Güç artışı"
     assert decision_log([]).empty
+
+
+def test_overall_vs_window_mean_percentage_and_zero_denominator():
+    # İki farklı tabanlı pencerede pencere ortalaması %20,0 iken olay geneli %23,33... olur.
+    win = pd.DataFrame({"a_kw": [100.0, 200.0], "d_kw": [90.0, 140.0]})
+    window_mean_pct = float((100.0 * (win.a_kw - win.d_kw) / win.a_kw).mean())
+    overall = overall_reduction_pct(win)
+    assert window_mean_pct == pytest.approx(20.0)
+    assert overall == pytest.approx(100.0 * 70.0 / 300.0)
+    assert overall != pytest.approx(window_mean_pct)
+
+    zero_win = pd.DataFrame({"a_kw": [0.0, 0.0], "d_kw": [0.0, 1.0]})
+    assert overall_reduction_pct(zero_win) is None
+    assert signed_pct(overall_reduction_pct(zero_win)) == "Hesaplanamadı"
+
+    increase_win = pd.DataFrame({"a_kw": [100.0, 100.0], "d_kw": [105.0, 105.0]})
+    assert overall_reduction_pct(increase_win) == pytest.approx(-5.0)
+    assert signed_pct(overall_reduction_pct(increase_win)) == "−%5,0"
+
+
+def test_physics_validation_and_recovery_in_app():
+    assert parse_number("0,5") == pytest.approx(0.5)
+    assert parse_number("2.25") == pytest.approx(2.25)
+    assert pd.isna(parse_number(""))
+    assert pd.isna(parse_number("abc"))
+
+    bad = dict(
+        setpoint=float("nan"),
+        delta=0.0,
+        r=-1.0,
+        c=0.0,
+        cop=-2.0,
+        qi=-0.1,
+        solar_peak=float("inf"),
+    )
+    errs = dict(validate_physics(bad))
+    assert set(errs) == {"setpoint", "delta", "r", "c", "cop", "qi", "solar_peak"}
+    assert validate_physics(DEFAULTS[ROOM]) == []
+
+    path = Path(__file__).parents[1] / "app/streamlit_app.py"
+    app = AppTest.from_file(str(path), default_timeout=25).run()
+    app.segmented_control[0].set_value(ROOM).run()
+    before_metrics = [m.value for m in app.metric]
+
+    # Normal koşuda yapay geri dönüş/komut gösterilmemeli
+    app.selectbox(key="room_case").select("normal").run()
+    assert app.metric[2].value == "Komut yok"
+    assert app.metric[3].value == "Komut yok"
+    assert app.metric[5].value == "0 dk"
+
+    # Fiziksel olarak geçersiz girdi motor çağrısını engellemeli ve son başarılı koşuyu korumalı
+    app.selectbox(key="room_case").select("I").run()
+    app.text_input(key="tek-oda_r").set_value("0").run()
+    app.text_input(key="tek-oda_c").set_value("abc").run()
+    app.button[0].click().run()
+    assert app.error and app.warning
+    assert [m.value for m in app.metric] == before_metrics
+
+    # Geçerli girdiye dönülünce hata kalkmalı ve yeni koşu çalışmalı
+    app.text_input(key="tek-oda_r").set_value("6,0").run()
+    app.text_input(key="tek-oda_c").set_value("0,6").run()
+    app.button[0].click().run()
+    assert not app.error
+    assert app.session_state["result_" + ROOM][0]["c"] == pytest.approx(0.6)
+
+
+def test_journal_filters_unique_commands_and_reset():
+    _, _, _, _, _, log = calculate(CONTROL, **DEFAULTS[CONTROL])
+    chosen_rows = log[log["decision"] == "Seçildi"]
+    assert not chosen_rows.empty
+    # Her seçilen komut tek command_id taşır ve iki kez sayılmaz
+    assert chosen_rows["command_id"].nunique() == len(chosen_rows)
+    assert set(log["decision"].unique()) <= {"Seçildi", "Hazırlık", "Seçilmedi"}
+
+    # Bağımlı filtrelerde geçersizleşen alt seçim None'a döner
+    first_room = int(chosen_rows["room_id"].iloc[0])
+    filtered, resolved = filter_journal(
+        log, room_id=first_room, time_min=9999, decision="Seçildi"
+    )
+    assert resolved["time_min"][0] is None
+    assert not filtered.empty and (filtered["room_id"] == first_room).all()
+    assert (filtered["decision"] == "Seçildi").all()
+
+    # Boş günlük güvenle işlenir
+    empty_df, empty_res = filter_journal(decision_log([]), room_id=1)
+    assert empty_df.empty and empty_res["room_id"] == (None, [])
+
+
+def test_zoom_interval_and_window_highlight():
+    assert zoom_interval((720, 1020), 0) == (720, 1020)
+    z1 = zoom_interval((720, 1020), 1)
+    z2 = zoom_interval((720, 1020), 2)
+    assert z1[1] - z1[0] == 150
+    assert z2[1] - z2[0] == 75
+    assert zoom_interval((750, 770), 2, min_span=30) == (750, 770)
+
+    aw, dw, _, win, _, _ = calculate(CONTROL, **DEFAULTS[CONTROL])
+    fig = comparison(aw, dw, win, False, interval=z1, selected_window=765)
+    assert list(fig.layout.xaxis.range) == [z1[0], z1[1]]
+    assert any(
+        s.type == "rect" and s.x0 == 765 and s.x1 == 780 for s in fig.layout.shapes
+    )
+    assert any("12:45–13:00" in (a.text or "") for a in fig.layout.annotations)
+    assert png(fig).startswith(b"\x89PNG")
 
 
 def test_session_draft_navigation_cache_and_reset():
@@ -148,3 +271,46 @@ def test_cache_isolation_and_key():
     modified, _ = cached(ROOM, **dict(options, setpoint=24.0))
     assert modified["normal"].setpoint_c.iloc[0] == 24
     assert again["normal"].setpoint_c.iloc[0] == 23
+
+
+def test_simulation_call_count_not_retriggered_by_ui_interactions(monkeypatch):
+    import streamlit as st
+    import views
+
+    calls = []
+
+    def counted_calculate(*args, **kwargs):
+        calls.append((args, kwargs))
+        return calculate(*args, **kwargs)
+
+    wrapped = st.cache_data(max_entries=8, show_spinner=False)(counted_calculate)
+    monkeypatch.setattr(views, "cached", wrapped)
+
+    path = Path(__file__).parents[1] / "app/streamlit_app.py"
+    app = AppTest.from_file(str(path), default_timeout=25).run()
+    assert len(calls) == 1
+
+    # Taslak değişikliği, pencere seçimi, yakınlaştırma, aralık değişimi ve günlük filtresi hesabı yeniden başlatmamalı
+    app.selectbox(key="2b_seed").select(7).run()
+    assert len(calls) == 1
+    app.selectbox(key="2b_window").select(2).run()
+    assert len(calls) == 1
+    app.button(key="zoom_2b_in").click().run()
+    assert len(calls) == 1
+    app.button(key="zoom_2b_reset").click().run()
+    assert len(calls) == 1
+    app.segmented_control(key="Olay ve dönüş").set_value("Tüm gün").run()
+    assert len(calls) == 1
+    app.selectbox(key="journal_decision").select("Seçildi").run()
+    assert len(calls) == 1
+    app.button(key="journal_clear").click().run()
+    assert len(calls) == 1
+
+    # Yeni koşu başlatılınca tam 1 kez hesaplanır ve günlük filtresi temizlenir
+    app.button[0].click().run()
+    assert len(calls) == 2
+
+    # Önbellekteki ilk koşuya geri dönünce tekrar hesaplanmaz
+    app.selectbox(key="2b_seed").select(1).run()
+    app.button[0].click().run()
+    assert len(calls) == 2

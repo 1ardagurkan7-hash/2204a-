@@ -6,15 +6,18 @@ import streamlit as st
 from scenarios import CONTROL, DEFAULTS, HOTEL, ROOM
 from views import controls, dashboard, hotel_view, laboratory_view
 
-st.set_page_config(page_title="Otel Klima Yükü Yönetimi", layout="wide")
+st.set_page_config(page_title="Otel Klima Yükü Yönetimi · TÜBİTAK 2204-A", layout="wide")
 st.html(Path(__file__).with_name("panel.css"))
-with st.container(gap="xxsmall"):
-    st.caption("TÜBİTAK 2204-A")
+
+with st.container(key="topbar", gap="xxsmall"):
     with st.container(
-        horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"
+        horizontal=True,
+        vertical_alignment="center",
+        horizontal_alignment="distribute",
+        gap="small",
     ):
         st.title("Otel Klima Yükü Yönetimi", anchor=False)
-        st.markdown("**Simülasyon verisi**")
+        st.markdown("**TÜBİTAK 2204-A · Simülasyon verisi**")
     section = st.segmented_control(
         "Bölüm",
         list(DEFAULTS),
@@ -24,11 +27,11 @@ with st.container(gap="xxsmall"):
         label_visibility="collapsed",
         width="stretch",
     )
-title, view = {
-    ROOM: ("Tek Oda Laboratuvarı", laboratory_view),
-    HOTEL: ("25 Odalı Normal Otel (2A)", hotel_view),
-    CONTROL: ("Akıllı Yönetim (A ve D, 2B)", dashboard),
+
+view = {
+    ROOM: laboratory_view,
+    HOTEL: hotel_view,
+    CONTROL: dashboard,
 }[section]
-st.subheader(title, anchor=False)
 result, filename = controls(section)
 view(result, filename)

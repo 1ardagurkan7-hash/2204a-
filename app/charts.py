@@ -11,15 +11,15 @@ from scenarios import CASES
 
 from otel.config import WINDOW_MIN as W
 from otel.dispatch import FOLLOW, START, STOP
-from tek_oda.config import DAY_S, MINUTE
+from tek_oda.config import DAY_S, MINUTE, START_S
 
-NAVY, TEAL, AMBER = "#17324D", "#00766F", "#B45309"
-STYLES = [(NAVY, "dash"), (TEAL, "solid"), (AMBER, "dot"), ("#67449A", "dashdot")]
+NAVY, TEAL, AMBER, PURPLE = "#17324D", "#00766F", "#B45309", "#67449A"
+STYLES = [(NAVY, "dash"), (TEAL, "solid"), (AMBER, "dot"), (PURPLE, "dashdot")]
 DAY = DAY_S // MINUTE
 OPTIONS = {
     "scrollZoom": False,
     "displaylogo": False,
-    "displayModeBar": True,
+    "displayModeBar": False,
     "doubleClick": "reset",
     "modeBarButtonsToRemove": ["select2d", "lasso2d", "autoScale2d", "pan2d"],
 }
@@ -33,32 +33,58 @@ def span(t, duration=W):
     return f"{clock(t)}–{clock(t + duration)}"
 
 
-def finish(fig, interval=(0, DAY), height=340):
-    left, right = interval
-    ticks = list(range(left, right + 1, 180 if right - left > 480 else 30))
+def _tick_step(width_min):
+    if width_min > 600:
+        return 180
+    if width_min > 240:
+        return 60
+    if width_min > 90:
+        return 30
+    return 15
+
+
+def finish(fig, interval=(0, DAY), height=360):
+    left, right = int(interval[0]), int(interval[1])
+    step = _tick_step(right - left)
+    first_tick = ((left + step - 1) // step) * step
+    ticks = list(range(first_tick, right + 1, step))
+    if not ticks or ticks[0] != left:
+        ticks = [left, *ticks]
+    if ticks[-1] != right and right - ticks[-1] >= step // 2:
+        ticks.append(right)
     fig.update_layout(
         template="plotly_white",
         height=height,
         dragmode=False,
         separators=",.",
         font={"color": NAVY, "size": 13},
-        margin={"l": 8, "r": 12, "b": 8, "t": 44},
-        legend={"orientation": "h", "y": 1.02, "yanchor": "bottom"},
+        margin={"l": 58, "r": 14, "b": 10, "t": 44},
+        legend={
+            "orientation": "h",
+            "x": 0,
+            "xanchor": "left",
+            "y": 1.03,
+            "yanchor": "bottom",
+            "bgcolor": "rgba(255,255,255,0.85)",
+        },
         showlegend=True,
         hovermode="closest",
+        paper_bgcolor="white",
+        plot_bgcolor="white",
     )
     fig.update_xaxes(
-        range=interval,
+        range=[left, right],
         tickvals=ticks,
         ticktext=[clock(t) for t in ticks],
         showgrid=False,
         title_text="Saat",
+        automargin=True,
     )
-    fig.update_yaxes(gridcolor="#DFE6EA")
+    fig.update_yaxes(gridcolor="#DFE6EA", automargin=True)
     return fig
 
 
-def line(fig, name, y, style=0, step=0, start=0, **position):
+def line(fig, name, y, style=0, step=0, start=0, unit="", **position):
     x = np.arange(len(y)) * (step or 1) + start
     labels = [span(t, step) if step else clock(t) for t in x]
     if step:
@@ -66,6 +92,7 @@ def line(fig, name, y, style=0, step=0, start=0, **position):
         y = np.append(y, np.asarray(y)[-1])
         labels.append(labels[-1])
     color, dash = STYLES[style]
+    suffix = f" {unit}" if unit else ""
     fig.add_trace(
         go.Scatter(
             x=x,
@@ -73,7 +100,7 @@ def line(fig, name, y, style=0, step=0, start=0, **position):
             name=name,
             mode="lines",
             customdata=labels,
-            hovertemplate="%{customdata} · %{y:.3f}<extra>%{fullData.name}</extra>",
+            hovertemplate=f"%{{customdata}} · %{{y:.3f}}{suffix}<extra>%{{fullData.name}}</extra>",
             line={
                 "shape": "hv" if step else "linear",
                 "color": color,
@@ -86,115 +113,204 @@ def line(fig, name, y, style=0, step=0, start=0, **position):
     )
 
 
-def comparison(a, d, win, full):
+def comparison(a, d, win, full, *, interval=None, selected_window=None):
     fig = go.Figure()
-    line(fig, "A · Normal", a.mean_kw, step=W)
-    line(fig, "D · Yönetilen", d.mean_kw, 1, W)
-    line(fig, "Hedef tavanı", win.target_kw, 2, W, START)
+    line(fig, "A · Normal", a.mean_kw, 0, W, unit="kW")
+    line(fig, "D · Yönetilen", d.mean_kw, 1, W, unit="kW")
+    line(fig, "Hedef tavanı", win.target_kw, 2, W, START, unit="kW")
     for left, right, color, name in [
-        (START, STOP, TEAL, "Yönetim"),
-        (STOP, FOLLOW, AMBER, "Dönüş"),
+        (START, STOP, TEAL, "Yönetim (12:30–14:30)"),
+        (STOP, FOLLOW, AMBER, "Dönüş (14:30–16:30)"),
     ]:
         fig.add_vrect(
             x0=left,
             x1=right,
             fillcolor=color,
-            opacity=0.09,
+            opacity=0.08,
             line_width=0,
             layer="below",
         )
-        fig.add_vline(x=left, line_color=color, line_width=1, line_dash="dot")
+        fig.add_vline(x=left, line_color=color, line_width=1.2, line_dash="dot")
         if not full:
             fig.add_annotation(
                 x=(left + right) / 2,
                 y=0.02,
                 yref="paper",
                 text=name,
+                font={"size": 11, "color": NAVY},
                 showarrow=False,
-                bgcolor="white",
+                bgcolor="rgba(255,255,255,0.92)",
+                bordercolor=color,
+                borderwidth=1,
+                borderpad=3,
             )
+    if selected_window is not None:
+        sel = int(selected_window)
+        fig.add_vrect(
+            x0=sel,
+            x1=sel + W,
+            fillcolor=NAVY,
+            opacity=0.14,
+            line={"color": NAVY, "width": 1.6},
+            layer="below",
+        )
+        fig.add_annotation(
+            x=sel + W / 2,
+            y=0.98,
+            yref="paper",
+            yanchor="top",
+            text=f"Seçili · {span(sel)}",
+            font={"size": 11, "color": "white"},
+            showarrow=False,
+            bgcolor=NAVY,
+            borderpad=3,
+        )
     fig.update_yaxes(title="15 dk ortalama güç (kW)")
-    return finish(fig, (0, DAY) if full else (START - 30, FOLLOW + 30), 380)
+    view = interval if interval is not None else ((0, DAY) if full else (START - 30, FOLLOW + 30))
+    return finish(fig, view, 370)
 
 
-def heatmap(data, empty):
+def heatmap(data, empty, *, interval=(0, DAY)):
+    clocks = np.array([clock(m) for m in range(DAY)])
+    custom = np.broadcast_to(clocks[None, :], data.shape)
     fig = go.Figure(
         go.Heatmap(
             z=data.to_numpy(),
             y=data.index,
             x=np.arange(DAY),
+            customdata=custom,
             zmin=21.5,
-            zmax=26,
+            zmax=26.0,
             colorscale=["#EDF7FA", "#43A79E", NAVY],
             hoverongaps=False,
-            colorbar={"title": "°C", "thickness": 12},
-            hovertemplate="Oda %{y} · %{z:.2f} °C<extra></extra>",
+            colorbar={"title": "°C", "thickness": 14, "len": 0.92},
+            hovertemplate="Oda %{y} · %{customdata} · %{z:.2f} °C<extra></extra>",
         )
     )
     for rid in empty:
         fig.add_hrect(y0=rid - 0.45, y1=rid + 0.45, line_width=0, fillcolor="#FCEAD9")
         fig.add_annotation(
-            x=0.04,
+            x=0.015,
             xref="paper",
+            xanchor="left",
             y=rid,
             text="◆ Boş",
-            font={"color": AMBER},
+            font={"color": AMBER, "size": 11},
             showarrow=False,
         )
     fig.update_yaxes(title="Oda", dtick=1, autorange="reversed")
-    return finish(fig, height=640).update_layout(hovermode="closest")
+    return finish(fig, interval, height=620).update_layout(
+        hovermode="closest", margin={"l": 44, "r": 14, "b": 12, "t": 18}
+    )
 
 
 def room_plot(frames, rows, interval, outdoor):
-    fields = [("temp_c", "Oda (°C)"), ("power_kw", "Güç (kW)")]
+    fields = [("temp_c", "Oda sıcaklığı (°C)", "°C", 0), ("power_kw", "Elektrik gücü (kW)", "kW", 1)]
     if outdoor:
-        fields.append(("outdoor_c", "Dış hava (°C)"))
-    fig = make_subplots(rows=len(fields), cols=1, shared_xaxes=True)
-    for i, (field, title) in enumerate(fields, 1):
+        fields.append(("outdoor_c", "Dış hava (°C)", "°C", 0))
+    fig = make_subplots(
+        rows=len(fields),
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.06,
+    )
+    for i, (field, title, unit, step) in enumerate(fields, 1):
         for j, (key, name) in enumerate(CASES.items()):
             if i == 3 and j:
                 break
             line(
-                fig, name if i < 3 else "Dış hava", frames[key][field], j, row=i, col=1
+                fig,
+                name if i < 3 else "Dış hava",
+                frames[key][field],
+                j,
+                step=step,
+                unit=unit,
+                row=i,
+                col=1,
             )
             fig.data[-1].update(
                 legendgroup=name if i < 3 else "hava", showlegend=i != 2
             )
         fig.update_yaxes(title=title, row=i, col=1)
-    for minute in {row["release"] for row in rows.values()}:
-        fig.add_vline(x=minute, line_color=AMBER, line_dash="dot", line_width=1)
-    finish(fig, interval, 270 * len(fields))
+
+    start_min = START_S // MINUTE
+    fig.add_vline(x=start_min, line_color=NAVY, line_dash="dash", line_width=1.4)
+    fig.add_annotation(
+        x=start_min,
+        y=1.0,
+        yref="paper",
+        yanchor="top",
+        xanchor="right",
+        xshift=-4,
+        text=f"Başlangıç {clock(start_min)}",
+        font={"size": 10.5, "color": NAVY},
+        showarrow=False,
+        bgcolor="rgba(255,255,255,0.88)",
+    )
+    end_labels = {}
+    for key in ("I", "guard", "tf"):
+        rel = rows[key].get("release")
+        if rel is not None and rel > start_min:
+            end_labels.setdefault(rel, []).append(CASES[key])
+    for idx, (minute, names) in enumerate(sorted(end_labels.items())):
+        fig.add_vline(x=minute, line_color=AMBER, line_dash="dot", line_width=1.3)
+        fig.add_annotation(
+            x=minute,
+            y=0.98 - (idx % 2) * 0.08,
+            yref="paper",
+            yanchor="top",
+            xanchor="left",
+            xshift=4,
+            text=f"{' / '.join(names)} bitiş · {clock(minute)}",
+            font={"size": 10, "color": AMBER},
+            showarrow=False,
+            bgcolor="rgba(255,255,255,0.88)",
+        )
+    finish(fig, interval, 260 * len(fields))
     for i in range(1, len(fields)):
         fig.update_xaxes(title=None, row=i, col=1)
     return fig
 
 
-def png(fig):
-    """Plotly ile aynı dizileri ve zaman aralığını çevrimdışı çiz."""
-    count = len({tr.yaxis for tr in fig.data})
-    image = Figure(figsize=(12, count * 3.5), layout="constrained")
-    axes = image.subplots(count, 1, sharex=True)
+def png(fig, title=None):
+    """Plotly ile aynı dizileri, zaman aralığını ve dikey işaretleri çevrimdışı çiz."""
+    count = max(1, len({tr.yaxis or "y" for tr in fig.data}))
+    image = Figure(figsize=(12, count * 3.4), layout="constrained")
+    axes = np.atleast_1d(image.subplots(count, 1, sharex=True))
+    if title:
+        image.suptitle(title, fontsize=13, fontweight="bold", color=NAVY)
     for tr in fig.data:
-        ax = axes[int(tr.yaxis[1:] or 1) - 1]
-        ax.plot(
-            tr.x,
-            tr.y,
-            label=tr.name,
-            color=tr.line.color,
-            ls={"dash": "--", "solid": "-", "dot": ":", "dashdot": "-."}[tr.line.dash],
-        )
+        axis_id = tr.yaxis or "y"
+        idx = int(axis_id[1:] or 1) - 1
+        ax = axes[idx]
+        ls = {"dash": "--", "solid": "-", "dot": ":", "dashdot": "-."}.get(tr.line.dash, "-")
+        if tr.line.shape == "hv":
+            ax.step(tr.x, tr.y, where="post", label=tr.name, color=tr.line.color, ls=ls, lw=1.9)
+        else:
+            ax.plot(tr.x, tr.y, label=tr.name, color=tr.line.color, ls=ls, lw=1.9)
+    x_range = fig.layout.xaxis.range
     for i, ax in enumerate(axes):
-        ax.set_ylabel(fig.layout["yaxis" + (str(i + 1) if i else "")].title.text)
-        ax.set_xlim(fig.layout.xaxis.range)
+        y_key = "yaxis" + (str(i + 1) if i else "")
+        ax.set_ylabel(fig.layout[y_key].title.text or "")
+        if x_range:
+            ax.set_xlim(x_range)
         ax.yaxis.set_major_formatter(
             FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
         )
-        ax.grid(alpha=0.2)
-        for x in {s.x0 for s in fig.layout.shapes}:
-            ax.axvline(x, ls=":", color=AMBER)
-    axes[0].legend(ncols=4)
-    axes[-1].set_xticks(fig.layout.xaxis.tickvals, fig.layout.xaxis.ticktext)
+        ax.grid(alpha=0.22)
+        for s in fig.layout.shapes:
+            if s.type == "rect" and s.x0 is not None and s.x1 is not None:
+                ax.axvspan(s.x0, s.x1, color=s.fillcolor or TEAL, alpha=float(s.opacity or 0.08))
+            elif s.type == "line" and s.x0 is not None and s.x0 == s.x1:
+                ls = {"dash": "--", "dot": ":"}.get(getattr(s.line, "dash", "dot"), ":")
+                col = getattr(s.line, "color", AMBER) or AMBER
+                ax.axvline(s.x0, ls=ls, color=col, lw=1.1)
+    axes[0].legend(ncols=min(4, max(1, len(axes[0].get_legend_handles_labels()[0]))), frameon=False)
+    if count >= 3 and axes[2].get_legend_handles_labels()[0]:
+        axes[2].legend(frameon=False, loc="upper left")
+    if fig.layout.xaxis.tickvals is not None:
+        axes[-1].set_xticks(fig.layout.xaxis.tickvals, fig.layout.xaxis.ticktext)
     axes[-1].set_xlabel("Saat")
     buffer = BytesIO()
-    image.savefig(buffer, format="png", dpi=150)
+    image.savefig(buffer, format="png", dpi=150, facecolor="white")
     return buffer.getvalue()

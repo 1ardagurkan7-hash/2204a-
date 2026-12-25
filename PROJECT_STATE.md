@@ -49,10 +49,23 @@ Başlangıç `6602e70` üzerinde 191 test geçti; 2B ve sonrasındaki denetim d�
 - A ve D aynı başlangıçtan çalışır. Sapma açıksa outdoor_bias_c ile iki ölçüm gününe aynı sapma eklenir. evaluate sabit pencereleri, yüzdeleri, konfor ve adaleti hesaplar. Ek pik saati 14.30 dahil, 16.30 hariç ilk maksimumdur.
 - Arayüz tercihi olarak 2B sıcak profilde tohum 1, %10 hedef ve kapalı sapma ile açılır. 2A ve Tek Oda varsayılan motor profilini kullanır. Son başarılı sonuç ve taslak bölüm bazında saklanır.
 
+## Arayüz adım 2 (denetim, 5A tasarım turu ve tarayıcı doğrulaması)
+
+Başlangıç sürümü `6e1f5e4` (`235 passed`) satır satır denetlendi; motor dosyalarına (`src/tek_oda/`, `src/otel/`) ve bilimsel eşiklere dokunulmadan arayüz ve görsel tasarım güncellendi, 5 kalıcı regresyon testi eklendi (**`240 passed`**, 0 başarısız, 0 atlanan).
+
+- **Temiz kurulum:** Depo dışı temiz sanal ortamda `Python 3.12.16` ve `pip 25.0.1` ile `pip install -r requirements.txt` ve `pip check` hatasız geçti (`streamlit 1.69.0`, `plotly 6.9.0`, `matplotlib 3.11.2`, `numpy 2.5.5`, `pandas 3.1.2`).
+- **Düzeltilen bulgular:**
+  - `2B` ana kartında `Olay geneli` (`100 × (ort. A − ort. D) / ort. A`) ile motorun pencere ortalaması (`hotel_pct`) ayrı etiketlendi ve işaret (`signed_pct`) korundu.
+  - `Tek Oda` Normal koşusundaki yapay geri dönüş/komut bitişi kaldırıldı (`release=None`, `"Komut yok"` / `"Geri dönüş yok"`); fizik girdileri motor çağrısından önce doğrulanarak geçersiz girişte son başarılı koşu korundu.
+  - `Karar günlüğü` dört bağımlı filtre, tek dokunuşla `"Filtreleri temizle"`, görünür kayıt/benzersiz komut sayacı, aktif filtre özeti, yeni koşuda otomatik filtre sıfırlama ve yaşam döngüsü sütunlarıyla (`Komut`, `Planlanan bitiş`, `Gerçek bitiş`, `Fiilî süre (dk)`, `Sonlandırma nedeni`) güçlendirildi; Streamlit tablo araç çubuğunun temizle düğmesini örtmesi giderildi.
+  - `Streamlit 1.69` React Aria `combobox` yapısında `"Varsayılanlara dön"` sonrası tarayıcı açılır listesinin eski değerde kalması `session_state` tek doğruluk kaynağı yapılarak giderildi.
+  - `5A tasarım turu`: kompakt üst kontrol satırı, belirgin birincil KPI, seçili 15 dk pencere vurgusu + altında hizalı 5 değer şeridi, dokunmatik/klavye uyumlu `Yakınlaştır` / `Uzaklaştır` / `Görünümü sıfırla` kontrolleri, `opacity: 1` ile `>= 4,5:1` altyazı kontrastı (`8,64:1`) ve `>= 44×44` CSS px birincil dokunma alanları uygulandı.
+  - `png()` dışa aktarımında tek eksenli grafiklerde `tr.yaxis is None` hatası giderildi; adım (`hv`) güç eğrileri ve başlık/lejant uyumu doğrulandı.
+- **Gerçek tarayıcı doğrulaması (Playwright / Chromium, temiz kurulum sunucusu):** Beş boyutta (`768×1024`, `820×1180`, `1024×768`, `1180×820`, `1440×900`) üç bölüm, 8 pencere motor eşleşmesi, CSV/çevrimdışı HTML (ağ kapalı)/PNG indirmeleri, grafik üzeri dokunmatik dikey kaydırma, yakınlaştırma/sıfırlama, lejant aç/kapa, `768×1024 → 1024×768` yön dönüşü, çoklu oturum yalıtımı, tam klavye turu ve `%200` yakınlaştırma 0 taşma ve 0 konsol/sayfa/sunucu hatasıyla geçti.
+
 ## Sıradaki iş ve açık kararlar
 
-Arayüz adım 2 için Playwright ile tablet yönleri, dokunma, grafik yakınlaştırma, indirme ve klavye etkileşimleri doğrulanacak.
-
-Kullanıcı başlattığında 2C’de adalet ve kademeli dönüşün ayrı etkileri (`D`, `D−adalet`, `D−dönüş`, `B`, `C`) karşılaştırılacak. 2B bulgusuna göre 5 dk kademelendirme 45 dk toparlanma kuyruğuna yetmediğinden, 2C öncesinde dönüş kademe aralığının / toparlanma kontrolünün genişletilip genişletilmeyeceği karar altına alınmalıdır. Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
+- Fiziksel tablet cihazında ve canlı Streamlit Community Cloud yayınında son elden denetim henüz yapılmadı (yerel temiz kurulum ve Playwright dokunma emülasyonuyla doğrulandı).
+- Kullanıcı başlattığında 2C’de adalet ve kademeli dönüşün ayrı etkileri (`D`, `D−adalet`, `D−dönüş`, `B`, `C`) karşılaştırılacak. 2B bulgusuna göre 5 dk kademelendirme 45 dk toparlanma kuyruğuna yetmediğinden, 2C öncesinde dönüş kademe aralığının / toparlanma kontrolünün genişletilip genişletilmeyeceği karar altına alınmalıdır. Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
 
 [Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [HARITA.md](HARITA.md) · [AGENTS.md](AGENTS.md)
