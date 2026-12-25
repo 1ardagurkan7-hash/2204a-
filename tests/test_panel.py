@@ -363,6 +363,12 @@ def test_csv_keeps_successful_scenario_values_and_source():
         "power_kw": 1.25,
         "dış_hava_alt_c": 27,
         "dış_hava_üst_c": 37,
-        **{k: v for k, v in params.items() if k != "profile"},
+        "hedef_sıcaklık_c": 23.0,
+        "müdahale_c": 1.0,
+        "r_k_kw": 25.0,
+        "c_kwh_k": 0.65,
+        "cop": 4.0,
+        "iç_kazanç_kw": 0.15,
+        "güneş_kazancı_kw": 0.4,
     }
     assert data.columns.tolist() == ["power_kw"]

@@ -222,12 +222,27 @@ def change_label(kw):
     return "Güç artışı" if kw < 0 else "Güç azaltımı" if kw > 0 else "Değişim yok"
 
 
+CSV_SCENARIO_COLUMNS = {
+    "seed": "tohum",
+    "rate": "hedef_oranı",
+    "bias": "tahmin_sapması",
+    "setpoint": "hedef_sıcaklık_c",
+    "delta": "müdahale_c",
+    "r": "r_k_kw",
+    "c": "c_kwh_k",
+    "cop": "cop",
+    "qi": "iç_kazanç_kw",
+    "solar_peak": "güneş_kazancı_kw",
+}
+
+
 def csv_bytes(data, scenario=None):
     if scenario:
         low, high = scenario["profile"]
         settings = {"dış_hava_alt_c": low, "dış_hava_üst_c": high}
-        settings.update(
-            {key: value for key, value in scenario.items() if key != "profile"}
-        )
+        for key, value in scenario.items():
+            if key == "profile":
+                continue
+            settings[CSV_SCENARIO_COLUMNS.get(key, key)] = value
         data = data.assign(**settings)
     return data.to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig")

@@ -30,11 +30,10 @@ with st.container(key="topbar", gap="xxsmall"):
         width="stretch",
     )
 
-title, view = {
-    ROOM: ("Tek Oda Laboratuvarı", laboratory_view),
-    HOTEL: ("25 Odalı Normal Otel (2A)", hotel_view),
-    CONTROL: ("Akıllı Yönetim (A ve D, 2B)", dashboard),
+view = {
+    ROOM: laboratory_view,
+    HOTEL: hotel_view,
+    CONTROL: dashboard,
 }[section]
-st.subheader(title, anchor=False)
 result, filename, scenario = controls(section)
 view(result, filename, scenario)

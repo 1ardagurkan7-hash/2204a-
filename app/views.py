@@ -102,10 +102,10 @@ def reset(section):
     elif section == ROOM:
         state["room_case"] = "I"
         state["room_outdoor"] = False
-        state.pop("room_minute", None)
+        state["room_minute"] = START_S // MINUTE - 30
     else:
-        state.pop("2a_room", None)
-        state.pop("2a_minute", None)
+        state["2a_room"] = 1
+        state["2a_minute"] = 0
 
 
 def clear_journal_filters():
@@ -467,6 +467,10 @@ def journal(log, name, scenario):
         st.info("Karar kaydı yok.")
         return
 
+    if st.session_state.get("journal_run_id") != name:
+        clear_journal_filters()
+        st.session_state["journal_run_id"] = name
+
     labels = {
         "room_id": "Oda",
         "time_min": "Zaman",
@@ -514,7 +518,6 @@ def journal(log, name, scenario):
                     "Tümü" if v is None else clock(v) if field == "time_min" else str(v)
                 ),
                 key=wkey,
-                placeholder="Tümü",
                 persist_state="session",
             )
 
@@ -597,13 +600,12 @@ def journal(log, name, scenario):
 
 
 def minute_picker(start=0, end=DAY, key=None):
-    return st.selectbox(
-        "Saat",
-        range(start, end),
-        format_func=clock,
-        index=0,
-        key=key,
-    )
+    options = range(start, end)
+    if key is not None:
+        if st.session_state.get(key) not in options:
+            st.session_state[key] = start
+        return st.selectbox("Saat", options, format_func=clock, key=key)
+    return st.selectbox("Saat", options, format_func=clock, index=0)
 
 
 def hotel_view(result, name, scenario):
@@ -672,8 +674,11 @@ def hotel_view(result, name, scenario):
             "Renk ölçeği dolu odalar için 21,5–26,0 °C sabittir · Turuncu (◆ Boş) şeritler klima beslemesi kapalı boş odalardır. "
             "Ölçek dışındaki dolu odaların kesin sıcaklığı aşağıdaki oda ve saat seçicisinde okunur."
         )
+        room_ids = data.index.tolist()
+        if st.session_state.get("2a_room") not in room_ids:
+            st.session_state["2a_room"] = room_ids[0]
         with st.grid(2, gap="small"):
-            rid = st.selectbox("Oda", data.index.tolist(), key="2a_room")
+            rid = st.selectbox("Oda", room_ids, key="2a_room")
             t = minute_picker(key="2a_minute")
         row = meter.iloc[t]
         is_empty = rid in empty
@@ -692,10 +697,11 @@ def hotel_view(result, name, scenario):
 
 def laboratory_view(result, name, scenario):
     frames, rows = result
+    if st.session_state.get("room_case") not in CASES:
+        st.session_state["room_case"] = "I"
     key = st.selectbox(
         "Gösterge koşusu",
         list(CASES),
-        index=1,
         format_func=CASES.get,
         key="room_case",
         persist_state="session",
