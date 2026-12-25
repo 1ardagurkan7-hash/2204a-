@@ -1,8 +1,23 @@
 # Proje durumu
 
-**Aşama 2B tamamlandı.** [A ve D deney raporu](docs/kucuk-otel/2b/README.md) · [Çalıştırma](README.md#aşama-2b--25-odada-normal-ve-yönetilen-çalışma)
+## Yeni ajan / yeni oturum için tek seferlik devir özeti
 
-Aşama 1'in tek oda fizik motoru, sayısal doğrulaması ve bağımsız hakem eleştirileri sonrası bilimsel/teknik iyileştirmeleri tamamlandı (`170 passed` pytest). Aşama 2A’da 25 odalı normal otel simülasyonu ve sayısal kontroller tamamlandı (170 mevcut ve 21 yeni pytest testi geçti). [Otel deney kaydı](docs/kucuk-otel/README.md) · [Çalıştırma](README.md#aşama-1--tek-oda) · [Deney kaydı](docs/tek-oda/README.md)
+- **Proje:** TÜBİTAK 2204-A · **Otel Klima Yükü Yönetimi** (`https://github.com/1ardagurkan7-hash/2204a-`, dal `main`).
+- **Ana bilimsel amaç:** Yaz pik saatlerinde dolu otel odalarına uygulanan geçici klima müdahalelerinin (`+1 °C`) otelin **15 dakikalık sabit pencere ortalama elektrik gücünü (kW)** ne kadar düşürebildiğini, geri dönüşte (rebound) oluşan ek piki ve müdahalenin misafirler arasında **adaletli** dağılımını sentetik simülasyonla ölçmek. İzin, konfor (`tercih + 1 °C` üst sınırı, `0,3 °C` planlama payı) ve kompresör kilit kısıtları zorunludur; enerji tasarrufu ikincil ölçüttür.
+- **Tamamlanan aşamalar:**
+  1. **Aşama 1 — Tek Oda (`src/tek_oda/`, `docs/tek-oda/`):** 1R1C fizik modeli, inverter/PI klima, 60 dk stres vs `0,3 °C` korumalı erken kesme, analitik doğrulama, duyarlılık analizi ve akademik kaynakça tamamlandı (`170` test).
+  2. **Aşama 2A — 25 Odalı Normal Otel (`src/otel/`, `docs/kucuk-otel/`):** 25 oda (%80 dolu / 20 dolu / 5 boş), 24 saat dengeleme + 24 saat müdahalesiz ölçüm, 2 hava profili (`27–37 °C`, `29–40 °C`), 10 tohum tamamlandı (`191` test).
+  3. **Aşama 2B — 25 Odada Akıllı Yönetim A vs D (`src/otel/dispatch.py`, `src/otel/paired.py`, `docs/kucuk-otel/2b/`):** 12:15 bildirim, 12:30–14:30 yönetim, 14:30–16:30 dönüş takibi, `±1 °C` dış hava tahmin sapması alt deneyi. Tüm gruplarda olay ortalaması düştü ve konfor ihlali `0 °C·dk` kaldı; ancak 5 dk kademeli dönüş ~45 dk toparlanma kuyruğunu tek başına bastıramadığı için dönüşte günlük zirve yükseldi (`227` test).
+  4. **Jüri Paneli — Arayüz Adım 1 & 2 + PR #3 (`app/streamlit_app.py`, `tests/test_panel.py`):** Üç bölümlü (`Akıllı Yönetim`, `25 Odalı Otel`, `Tek Oda`) Streamlit 1.69 + Plotly 6.9 paneli, 5A görsel tasarım turu, 5 ekran boyutunda (`768×1024`–`1440×900`) Playwright doğrulaması, Türkçe senaryo meta sütunlu CSV/HTML/PNG dışa aktarım, Euler kararlılık kontrolü ve GitHub Actions CI (`.github/workflows/tests.yml`) tamamlandı (`554f27c`, **`244 passed`**).
+- **Sıradaki hedefler (henüz başlanmadı):**
+  1. **Aşama 2C — Ablasyon ve karşılaştırma kolları:** Adalet puanı ve kademeli dönüşün tekil etkilerini ayırmak (`D`, `D−adalet`, `D−dönüş`, `B`, `C`); öncesinde 5 dk dönüş kademesinin / toparlanma kontrolünün genişletilip genişletilmeyeceğine karar verilecek.
+  2. **Ölçekleme ve sanal trafo (Aşama 3–4):** 100+ oda ölçeklemesi ve [trafo senaryosu](docs/13-trafo-ve-sebeke-modeli.md) (ulaşılabilir `Bₜ = 400 kW` vs stres `Bₜ = 420 kW`).
+  3. **Canlı yayın / gerçek veri (opsiyonel ileri adımlar):** Fiziksel tablet ve canlı Streamlit Community Cloud kontrolü; ileride Antalya TMYx EPW gerçek saatlik hava verisi.
+- **Değişmez çalışma kuralları:** Tüm sayısal girdiler yalnız [parametre tablosundan](docs/parametreler.md) alınır; kaynaksız değerler `VARSAYIM` etiketlidir. Çalıştırılmamış deney sonucu yazılmaz; bulgular sentetik simülasyon olarak sunulur (gerçek saha ölçümü veya kesinti önleme iddiası yok). Yeni oturumda önce yalnız `PROJECT_STATE.md` ve `REPO_MAP.md` okunur ([AGENTS.md](AGENTS.md)).
+
+---
+
+**Güncel durum:** Aşama 2B ve Jüri Paneli (Arayüz Adım 1–2 + PR #3) tamamlandı (**`244 passed`**, GitHub Actions CI aktif). [A ve D deney raporu](docs/kucuk-otel/2b/README.md) · [Jüri paneli](README.md#jüri-paneli) · [Otel deney kaydı](docs/kucuk-otel/README.md) · [Tek oda deney kaydı](docs/tek-oda/README.md)
 
 ## Aşama 1 iyileştirme oturumu özeti (diğer ajanlar için devir notu)
 
@@ -63,15 +78,19 @@ Başlangıç sürümü `6e1f5e4` (`235 passed`) satır satır denetlendi; motor 
   - `png()` dışa aktarımında tek eksenli grafiklerde `tr.yaxis is None` hatası giderildi; adım (`hv`) güç eğrileri ve başlık/lejant uyumu doğrulandı.
 - **Gerçek tarayıcı doğrulaması (Playwright / Chromium, temiz kurulum sunucusu):** Beş boyutta (`768×1024`, `820×1180`, `1024×768`, `1180×820`, `1440×900`) üç bölüm, 8 pencere motor eşleşmesi, CSV/çevrimdışı HTML (ağ kapalı)/PNG indirmeleri, grafik üzeri dokunmatik dikey kaydırma, yakınlaştırma/sıfırlama, lejant aç/kapa, `768×1024 → 1024×768` yön dönüşü, çoklu oturum yalıtımı, tam klavye turu ve `%200` yakınlaştırma 0 taşma ve 0 konsol/sayfa/sunucu hatasıyla geçti.
 
-## Yayın sonrası panel denetimi
+## Yayın sonrası panel denetimi (PR #3 · `554f27c`)
 
-Başlangıç `30abb8e` üzerinde 240 test geçti. Yakınlaştırma düğmelerinin durumu seçime eşitlendi. Yönetim grafiğinde seçili pencere yakınlaştırma sırasında görünür kalır. Bölüm sıfırlama varsayılan görünümü de geri yükler.
+Başlangıç `30abb8e` (`240 passed`) üzerine PR #3 inceleme düzeltmeleriyle birlikte `main`'e birleştirildi (**`244 passed`**, GitHub Actions `.github/workflows/tests.yml` eklendi):
 
-Kapalı karar günlüğü artık tablo hazırlamaz. CSV çıktıları son başarılı koşunun profil ve ayarlarını içerir. Tek Oda girişinde kararsız Euler adımı, `Δt/(RC) ≥ 2` olduğunda simülasyon başlamadan bildirilir. Bu sınır sabit koşullu 1R1C denkleminin sayısal kararlılık koşuludur. Motor ve deney parametreleri aynı kalır.
+- Yakınlaştırma düğmelerinin `disabled` durumu `on_click` ile seçime eşitlendi; `Tek Oda` yakınlaştırma sıfırlama anahtar uyuşmazlığı giderildi. Yönetim grafiğinde yakınlaştırma artık seçili 15 dk pencereyi görünür tutar (`focus`).
+- Bölüm sıfırlama varsayılan görünüm ve seçicileri (`2a_room`, `2a_minute`, `room_minute`, `room_case`) açık varsayılan değerlerle geri yükler.
+- Kapalı karar günlüğü artık tablo hazırlamaz (`on_change="rerun"`). CSV çıktıları son başarılı koşunun profil ve ayarlarını tutarlı Türkçe sütunlarla (`dış_hava_alt_c`, `dış_hava_üst_c`, `tohum`, `hedef_oranı`, `tahmin_sapması`, vb.) içerir.
+- Tek Oda girişinde kararsız ileri Euler adımı (`Δt/(RC) ≥ 2`) simülasyon başlamadan bildirilir. Tekrarlı sekme üst başlığı kaldırıldı. Motor ve deney parametreleri değişmedi.
 
 ## Sıradaki iş ve açık kararlar
 
 - Fiziksel tablet cihazında ve canlı Streamlit Community Cloud yayınında son elden denetim henüz yapılmadı (yerel temiz kurulum ve Playwright dokunma emülasyonuyla doğrulandı).
-- Kullanıcı başlattığında 2C’de adalet ve kademeli dönüşün ayrı etkileri (`D`, `D−adalet`, `D−dönüş`, `B`, `C`) karşılaştırılacak. 2B bulgusuna göre 5 dk kademelendirme 45 dk toparlanma kuyruğuna yetmediğinden, 2C öncesinde dönüş kademe aralığının / toparlanma kontrolünün genişletilip genişletilmeyeceği karar altına alınmalıdır. Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
+- Kullanıcı başlattığında **Aşama 2C**’de adalet ve kademeli dönüşün ayrı etkileri (`D`, `D−adalet`, `D−dönüş`, `B`, `C`) karşılaştırılacak. 2B bulgusuna göre 5 dk kademelendirme 45 dk toparlanma kuyruğuna yetmediğinden, 2C öncesinde dönüş kademe aralığının / toparlanma kontrolünün genişletilip genişletilmeyeceği karar altına alınmalıdır.
+- 100+ oda ölçeklemesi, sanal trafo aşaması ve Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
 
 [Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [HARITA.md](HARITA.md) · [AGENTS.md](AGENTS.md)
