@@ -23,7 +23,7 @@ from scenarios import (
     PHYSICS_FIELDS,
     ROOM,
     calculate,
-    change_label,
+    comparison_frames,
     csv_bytes,
     filter_journal,
     parse_number,
@@ -32,7 +32,7 @@ from scenarios import (
     zoom_interval,
 )
 
-from otel.config import DEVELOPMENT_SEEDS
+from otel.config import ANTALYA, DEVELOPMENT_SEEDS, TEST_SEEDS, WEATHERS
 from otel.config import WINDOW_MIN as W
 from otel.dispatch import FOLLOW, RATES, START, STOP
 from tek_oda.config import DURATIONS, MINUTE, PROFILES, RETURN_S, START_S
@@ -62,12 +62,17 @@ def signed_pct(value):
 
 
 def profile_name(pair):
+    if pair == ANTALYA:
+        return ANTALYA
     return f"{pair[0]}–{pair[1]} °C"
 
 
 def describe(params):
     parts = [profile_name(params["profile"])]
     if "seed" in params:
+        parts.insert(0, f"{params['room_count']} odalı otel")
+        if params["profile"] == ANTALYA:
+            parts.append("VARSAYIM")
         parts.append(f"Tohum {params['seed']}")
     if "rate" in params:
         parts.extend(
@@ -178,16 +183,22 @@ def controls(section):
 
     with st.container(key="scenario", gap="xxsmall"):
         with st.grid(
-            4 if section == CONTROL else 3 if section == ROOM else 2,
+            5 if section == CONTROL else 3,
             key="inputs",
             gap="small",
         ):
-            select("profile", "Hava profili", PROFILES, profile_name)
+            select(
+                "profile",
+                "Hava profili",
+                PROFILES if section == ROOM else WEATHERS,
+                profile_name,
+            )
             if section == ROOM:
                 number("setpoint")
                 number("delta")
             else:
-                select("seed", "Tohum", DEVELOPMENT_SEEDS)
+                select("room_count", "Oda sayısı", range(1, 101))
+                select("seed", "Tohum", DEVELOPMENT_SEEDS + TEST_SEEDS)
                 if section == CONTROL:
                     select("rate", "Hedef", RATES, lambda r: f"%{round(100 * r)}")
                     select(
@@ -213,8 +224,12 @@ def controls(section):
 
     if not invalid and (run_clicked or key not in st.session_state):
         try:
-            with st.spinner("Simülasyon hesaplanıyor…"):
-                result = cached(section, **params)
+            with st.spinner(
+                "Simülasyon hesaplanıyor…"
+                if section != CONTROL
+                else f"{params['room_count']} oda için A, D ve E hesaplanıyor…"
+            ):
+                result = cached(section, include_e=section == CONTROL, **params)
             st.session_state[key] = params, result
             if run_clicked and section == CONTROL:
                 clear_journal_filters()
@@ -228,11 +243,13 @@ def controls(section):
     if invalid or params != saved:
         st.warning("Yeni ayarlar henüz çalıştırılmadı. Son başarılı koşu gösteriliyor.")
 
-    name = prefix + "-".join(map(str, saved["profile"]))
+    name = prefix + (
+        ANTALYA if saved["profile"] == ANTALYA else "-".join(map(str, saved["profile"]))
+    )
     if section == ROOM:
         name += f"_hedef-{saved['setpoint']}_delta-{saved['delta']}"
     else:
-        name += f"_tohum-{saved['seed']}"
+        name += f"_{saved['room_count']}-oda_tohum-{saved['seed']}"
     if section == CONTROL:
         name += f"_hedef-{round(100 * saved['rate'])}_sapma-{int(saved['bias'])}"
     return result, name, saved
@@ -258,7 +275,7 @@ def chart(fig, alt):
 def download(label, frame, name, scenario):
     st.download_button(
         label,
-        lambda: csv_bytes(frame, scenario),
+        csv_bytes(frame, scenario),
         name + ".csv",
         "text/csv",
         on_click="ignore",
@@ -269,7 +286,7 @@ def view_range(title, zoom):
     with st.container(
         horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"
     ):
-        st.subheader(title, anchor=False)
+        st.header(title, anchor=False)
         selected = st.segmented_control(
             "Zaman aralığı",
             [zoom, "Tüm gün"],
@@ -283,44 +300,34 @@ def view_range(title, zoom):
 
 
 def dashboard(result, name, scenario):
-    a, d, stats, win, burden, log = result
-    change = stats["reduction_kw"]
-    peak = stats["peak_min"]
-    overall_pct = stats.get("overall_hotel_pct")
-    window_avg_pct = stats.get("hotel_pct")
-    if stats["d_violation_c_min"] > 0 or stats["a_violation_c_min"] > 0:
+    a, d, e = result
+    win, summary = comparison_frames(a, d, e)
+    if summary.violation_c_min.max() > 0:
         st.error("Ölçüm gününde konfor üst sınırı aşıldı.")
+
+    def kpi(label, field, unit=" kW"):
+        values = [
+            str(int(x)) + " / 8" if field == "hits" else num(x, 3)
+            for x in summary[field]
+        ]
+        return label, f"E  {values[2]}{unit}", f"A  {values[0]}  ·  D  {values[1]}"
 
     metrics(
         [
-            (
-                "Ortalama " + change_label(change).lower(),
-                num(abs(change), 3) + " kW",
-                f"Olay geneli {signed_pct(overall_pct)} · {span(START, STOP - START)}",
-            ),
-            (
-                "Hedefe uyan pencereler",
-                f"{stats['hits']} / {len(win)}",
-                f"{pct(100 * stats['hits'] / len(win))} · tavanla eşitlik dahil",
-            ),
-            (
-                "Dönüşte ek pik",
-                num(stats["rebound_kw"], 3) + " kW",
-                f"Artış yok · {span(STOP, FOLLOW - STOP)}"
-                if peak is None
-                else f"{clock(peak)} · dakikalık D − A",
-            ),
-            (
-                "Konfor ihlali",
-                num(stats["d_violation_c_min"]) + " °C·dk",
-                f"00:00–24:00 · A normal {num(stats['a_violation_c_min'])} °C·dk",
-            ),
+            kpi("Olayda azaltım", "reduction_kw"),
+            kpi("Hedefe uyan pencere", "hits", ""),
+            kpi("Dönüşte ek pik", "rebound_kw"),
+            kpi("Günlük 15 dk tepe", "day_kw"),
         ],
-        highlight_key="kpi_primary_increase" if change < 0 else "kpi_primary",
+        highlight_key="kpi_primary"
+        if e.stats["reduction_kw"] >= 0
+        else "kpi_primary_increase",
     )
 
     with st.container(key="graph", gap="xsmall"):
-        full = view_range("Normal ve yönetilen otel gücü", RANGE_LABELS[CONTROL])
+        full = view_range(
+            f"{scenario['room_count']} odalı otel · Güç", RANGE_LABELS[CONTROL]
+        )
         base_interval = (0, DAY) if full else (START - 30, FOLLOW + 30)
 
         with st.container(
@@ -343,15 +350,16 @@ def dashboard(result, name, scenario):
             )
         fig = comparison(
             a,
-            d,
+            d.power,
             win,
             full,
+            e=e.power,
             interval=active_interval,
             selected_window=selected_win_min,
         )
         chart(
             fig,
-            f"Normal A, yönetilen D ve hedef tavanı; seçili pencere {span(selected_win_min)}",
+            f"Normal A, mevcut D, dönüşü planlayan E ve hedef tavanı, seçili pencere {span(selected_win_min)}",
         )
         zoom_note = (
             f" · Yakınlaştırma {clock(active_interval[0])}–{clock(active_interval[1])}"
@@ -363,103 +371,147 @@ def dashboard(result, name, scenario):
             "Yakınlaştırma seçili pencereyi görünür tutar." + zoom_note
         )
 
-        excess = max(0.0, float(row.d_kw - row.target_kw))
         with st.container(key="window_detail", gap="xsmall"):
             st.caption(
-                f"**{span(selected_win_min)}** · "
-                + (
-                    "Bu pencerede yönetilen güç hedefi karşıladı."
-                    if row.hit
-                    else f"Bu pencerede yönetilen güç tavanı {num(excess, 3)} kW aştı."
+                f"**{span(selected_win_min)}** · Hedefe uyan kollar · "
+                + (", ".join(c.upper() for c in "ade" if row[c + "_hit"]) or "Yok")
+            )
+            with st.grid(4, key="win_cells", gap="xsmall") as wgrid:
+                for label, value in (
+                    ("A · Normal", row.a_kw),
+                    ("D · Mevcut", row.d_kw),
+                    ("E · Yeni", row.e_kw),
+                    ("Hedef tavanı", row.target_kw),
+                ):
+                    with wgrid.cell():
+                        st.caption(label)
+                        st.markdown(f"**{num(value, 3)} kW**")
+            st.caption(
+                "Tavan aşımı · "
+                + "  ·  ".join(
+                    f"{code.upper()} {num(max(0, row[code + '_kw'] - row.target_kw), 3)} kW"
+                    for code in "de"
                 )
             )
-            with st.grid(5, key="win_cells", gap="small") as wgrid:
-                for w_label, w_val in [
-                    ("Normal (A)", f"{num(row.a_kw, 3)} kW"),
-                    ("Yönetilen (D)", f"{num(row.d_kw, 3)} kW"),
-                    ("Hedef tavanı", f"{num(row.target_kw, 3)} kW"),
-                    ("Fark (A − D)", f"{num(row.reduction_kw, 3)} kW"),
-                    ("Aşım", f"{num(excess, 3)} kW ({num(row.excess_kwh, 3)} kWh)"),
-                ]:
-                    with wgrid.cell():
-                        st.caption(w_label)
-                        st.markdown(f"**{w_val}**")
 
-    records = []
-    for label, frame in [("A · Normal", a), ("D · Yönetilen", d)]:
-        peak_row = frame.loc[frame.mean_kw.idxmax()]
-        code = "a" if label.startswith("A") else "d"
-        records.append(
-            {
-                "Koşu": label,
-                "Günlük 15 dk tepe (kW)": num(peak_row.mean_kw, 3),
-                "Tepe saati": span(peak_row.start_s // MINUTE),
-                "Dönüş 15 dk tepe (kW)": num(stats[code + "_return_kw"], 3),
-                "Dakikalık ek pik (kW)": (
-                    "—" if code == "a" else num(stats["rebound_kw"], 3)
-                ),
-                "Günlük enerji (kWh)": num(stats[code + "_kwh"], 3),
-            }
-        )
-    st.dataframe(
-        records, hide_index=True, alt="A ve D koşularının günlük, dönüş ve enerji özeti"
+    labels = {
+        "mean_kw": "Olay ortalaması (kW)",
+        "reduction_kw": "A’ya göre azaltım (kW)",
+        "hits": "Hedefe uyan pencere",
+        "rebound_kw": "Dakikalık ek pik (kW)",
+        "day_kw": "Günlük 15 dk tepe (kW)",
+        "peak_start_s": "Tepe aralığı",
+        "return_kw": "Dönüşte 15 dk tepe (kW)",
+        "violation_c_min": "Konfor ihlali (°C·dk)",
+        "p90_p10_c": "Adalet · P90−P10 (°C)",
+        "energy_kwh": "Günlük enerji (kWh)",
+    }
+    table = summary.set_index("kol")[list(labels)].T.astype(object)
+    for field in table.index:
+        formatter = lambda v, key=field: num(v, 4 if key == "p90_p10_c" else 3)
+        if field == "hits":
+            formatter = lambda v: f"{int(v)} / 8"
+        elif field == "peak_start_s":
+            formatter = lambda v: span(v // MINUTE)
+        table.loc[field] = table.loc[field].map(formatter)
+    table.columns = ["A · Normal", "D · Mevcut", "E · Yeni"]
+    st.table(
+        table.rename(index=labels).rename_axis("Ölçüt").reset_index(),
+        hide_index=True,
+        border="horizontal",
+        alt="Normal, mevcut ve yeni yönetimin olay, dönüş, konfor ve adalet ölçümleri",
+    )
+    st.caption(
+        "E, komut bitiminden sonraki en az 45 dakikayı öngörür. Dönüş yükü tavana sığmazsa "
+        "odayı o turda seçmez. Bu yüzden olay içi azaltım sınırlı kalabilir."
     )
 
     with st.expander("Konfor ve adalet"):
         st.write(
-            "Günlük mutlak sıcaklık sapması (00:00–24:00) · A "
-            + num(stats["a_deviation_c_min"])
-            + " °C·dk · D "
-            + num(stats["d_deviation_c_min"])
-            + " °C·dk"
+            "İhlal, tercih + 1 °C üzerindeki sıcaklık farkının süreyle toplamıdır. "
+            "E, 0,3 °C planlama payına ulaşıldığında komutu erken keser. "
+            "P90−P10, izinli dakika başına müdahale yükünün yüzdelik farkıdır. "
+            "Fark büyüdükçe dağılım daha eşitsizdir."
         )
         st.write(
-            "Gerçek ihlal, tercihin 1 °C üzerindeki sınırı aşan sıcaklığın süreyle toplamıdır. "
-            "0,3 °C planlama payı yalnızca aday seçiminde kullanılır, ihlal hesabına katılmaz."
+            f"Günlük mutlak sapma (°C·dk) · A {num(d.stats['a_deviation_c_min'])} · "
+            f"D {num(d.stats['d_deviation_c_min'])} · E {num(e.stats['d_deviation_c_min'])}"
         )
-        st.write(
-            f"**P90−P10** {num(stats['p90_p10_c'], 4)} °C · İzinli dakika başına müdahale yükünün "
-            "90. ve 10. yüzdelikleri arasındaki farktır; değer büyüdükçe müdahale odalar arasında daha eşitsiz dağılır."
-        )
-        st.write(
-            "En çok yük alan %10’un payı · "
-            + (pct(stats["top_share_pct"]) if stats["burden_c_min"] else "Müdahale yok")
-        )
+        for code, arm in (("D", d), ("E", e)):
+            share = (
+                pct(arm.stats["top_share_pct"])
+                if arm.stats["burden_c_min"]
+                else "Müdahale yok"
+            )
+            st.write(f"{code} · En çok yük alan %10’un payı · {share}")
         st.dataframe(
             [
-                {
-                    "Oda": rid,
-                    "Müdahale yükü (°C·dk)": num(load),
-                    "Durum": "Seçildi" if load else "Müdahale yok",
-                }
-                for rid, load in burden.items()
+                {"Oda": rid, "D (°C·dk)": num(load), "E (°C·dk)": num(e.burden[rid])}
+                for rid, load in d.burden.items()
             ],
             hide_index=True,
-            alt="İzinli 20 odanın toplam müdahale yükü dağılımı",
+            alt="İzinli odaların toplam müdahale yükü dağılımı",
         )
 
     details = st.expander("Karar günlüğü", key="journal_open", on_change="rerun")
     if details.open:
         with details:
-            journal(log, name, scenario)
+            code = st.segmented_control(
+                "Yönetim kolu",
+                ["D", "E"],
+                default="E",
+                required=True,
+                key="journal_arm",
+                persist_state="session",
+            )
+            journal(
+                (d if code == "D" else e).log.assign(kol=code),
+                name + "_" + code,
+                scenario,
+            )
 
     with st.expander("Dışa aktarım ve yöntem"):
         st.write(
-            f"Olay geneli {signed_pct(overall_pct)}, olayın toplam A − D farkının "
-            f"A gücüne oranıdır. Pencere ortalaması {signed_pct(window_avg_pct)}, "
-            "sekiz pencerenin ayrı yüzdelerinin ortalamasıdır."
+            "Olay geneli, ortalama azaltımın A ortalamasına oranıdır. "
+            "Pencere yüzdesi sekiz ayrı oranın ortalamasıdır."
         )
+        for code, arm in (("D", d), ("E", e)):
+            t = arm.stats["peak_min"]
+            st.write(
+                f"{code} · Olay geneli {signed_pct(arm.stats['overall_hotel_pct'])} · "
+                f"Pencere yüzdesi {signed_pct(arm.stats['hotel_pct'])} · "
+                f"Ek pik {clock(t) if t is not None else 'yok'}"
+            )
         st.write(
-            "±1 °C seçildiğinde motor tohuma göre tek sapma üretir. Gerçek hava A ve D’de "
-            f"gün boyunca {num(stats['offset'], 3)} °C kayar. Tahmin temel profili kullanır."
-        )
-        st.write(
-            "Bu sonuçlar sentetik simülasyon çıktısıdır; gerçek saha ölçümü veya şebeke kesintisi önleme iddiası taşımaz. "
-            "Yalnız A ve D karşılaştırmasından adalet puanının veya kademeli dönüşün tek başına etkisi ayrıştırılamaz."
+            "Dönüş ek piki 14:30–16:30 arasındaki en yüksek pozitif dakikalık farktır. "
+            f"Üç koşuda da dış hava sapması {num(d.stats['offset'], 3)} °C. "
+            "Tahmin temel profili kullanır. Sonuçlar sentetik simülasyona aittir."
         )
         with st.container(horizontal=True, gap="small"):
             download("Pencereler CSV", win, name + "_pencereler", scenario)
-            download("Koşu özeti CSV", pd.DataFrame([stats]), name + "_ozet", scenario)
+            download("Koşu özeti CSV", summary, name + "_ozet", scenario)
+            download(
+                "Günlük güç CSV",
+                a.rename(columns={"mean_kw": "a_kw"}).assign(
+                    d_kw=d.power.mean_kw, e_kw=e.power.mean_kw
+                ),
+                name + "_gun",
+                scenario,
+            )
+            st.download_button(
+                "Çevrimdışı HTML",
+                lambda: fig.to_html(include_plotlyjs=True, config=OPTIONS),
+                name + ".html",
+                "text/html",
+                on_click="ignore",
+            )
+            st.download_button(
+                "Grafik PNG",
+                lambda: png(fig, title=describe(scenario)),
+                name + ".png",
+                "image/png",
+                on_click="ignore",
+            )
 
 
 def journal(log, name, scenario):
@@ -472,6 +524,9 @@ def journal(log, name, scenario):
         st.session_state["journal_run_id"] = name
 
     labels = {
+        "return_kw": "Tahmini ek dönüş (kW)",
+        "limit_kw": "Dönüş tavanı (kW)",
+        "projected_kw": "Adayla tahmin (kW)",
         "room_id": "Oda",
         "time_min": "Zaman",
         "decision": "Karar",
@@ -592,7 +647,7 @@ def journal(log, name, scenario):
         alt="Filtrelenmiş klima kontrol karar günlüğü",
     )
     download(
-        "Filtreli kararlar CSV",
+        f"{log['kol'].iat[0]} · Filtreli kararlar CSV",
         filtered.rename(columns=labels),
         name + "_kararlar",
         scenario,
@@ -610,6 +665,7 @@ def minute_picker(start=0, end=DAY, key=None):
 
 def hotel_view(result, name, scenario):
     a, stats = result
+    st.header(f"{len(a.rooms)} Odalı Otel", anchor=False)
     data, empty = temperatures(a)
     st.caption(
         f"Ölçüm günü (00:00–24:00, 1.440 dk, 96 pencere; 24 saatlik dengeleme hariç) · "

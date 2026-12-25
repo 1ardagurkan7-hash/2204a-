@@ -115,6 +115,8 @@ class Dispatcher:
         self.commands = []
         self.estimates = []
 
+    _termination = staticmethod(termination)
+
     def tick(self, now, rooms, states, completed, *, cancelled=(), missing=()):
         """Önce koru, sonra seç. İptal veya veri kaybı o dakikadaki seçimi de önler."""
         missing_set = set(missing)
@@ -123,7 +125,7 @@ class Dispatcher:
             rid = room.room_id
             if rid in self.active:
                 cmd = self.active[rid]
-                reason = termination(now, room, state, cmd, rid in cancelled, rid in missing_set)
+                reason = self._termination(now, room, state, cmd, rid in cancelled, rid in missing_set)
                 if reason:
                     cmd.update(end_min=now, duration_min=now - cmd["start_min"],
                                end_reason=reason, release_c=state.temp_c)
@@ -174,6 +176,12 @@ class Dispatcher:
                 candidates[rid] = (room, state, row, sum(future))
         expected = window_mean(completed, remaining)
         initial = expected
+        expected = self._plan(now, start, right, candidates, expected, target, rooms, states)
+        self.estimates.append(dict(time_min=now, window_min=left, target_kw=target,
+                                   before_kw=initial, forecast_kw=expected,
+                                   gap_kw=max(0, expected - target)))
+
+    def _plan(self, now, start, right, candidates, expected, target, rooms, states):
         if expected > target or now == NOTICE:
             options = self._options(now, start, right, candidates)
             step_target = target
@@ -186,9 +194,7 @@ class Dispatcher:
         else:
             for _, _, row, _ in candidates.values():
                 self.decisions.append(dict(row, reason="açık yok"))
-        self.estimates.append(dict(time_min=now, window_min=left, target_kw=target,
-                                   before_kw=initial, forecast_kw=expected,
-                                   gap_kw=max(0, expected - target)))
+        return expected
 
     def _options(self, now, start, right, candidates):
         pool = {}

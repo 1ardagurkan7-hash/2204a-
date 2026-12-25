@@ -1,13 +1,16 @@
-"""25 odalı normal koşunun parametreleri. Kaynak docs/parametreler.md."""
+"""1–100 odalı normal koşunun parametreleri. Kaynak docs/parametreler.md."""
 
 from dataclasses import dataclass, field
 from math import floor, isfinite
 
-from tek_oda.config import MINUTE, Config
+from tek_oda.config import MINUTE, PROFILES, Config
 
 __all__ = ["HotelConfig", "DEVELOPMENT_SEEDS", "WINDOW_MIN"]
 
 DEVELOPMENT_SEEDS = tuple(range(1, 11))
+TEST_SEEDS = tuple(range(101, 111))
+ANTALYA = "Antalya"
+WEATHERS = (*PROFILES, ANTALYA)
 WINDOW_MIN = 15
 
 
@@ -25,6 +28,7 @@ class HotelConfig:
     reference_load_kw: float = 40.0
     load_noise: float = 0.05
     room: Config = field(default_factory=Config)
+    antalya: bool = False
 
     def __post_init__(self) -> None:
         for field_name in ("room_count", "reference_rooms", "seed"):
@@ -32,6 +36,10 @@ class HotelConfig:
             minimum = 0 if field_name == "seed" else 1
             if type(value) is not int or value < minimum:
                 raise ValueError(f"{field_name} en az {minimum} olan bir tam sayı olmalı")
+        if not isinstance(self.antalya, bool):
+            raise ValueError("antalya mantıksal değer olmalı")
+        if self.room_count > 100:
+            raise ValueError("room_count 1–100 arasında olmalı")
         for field_name in ("occupancy", "participation", "rc_variation", "load_noise"):
             value = getattr(self, field_name)
             if type(value) not in (int, float) or not 0 <= value <= 1:
@@ -66,3 +74,10 @@ class HotelConfig:
     def base_load_kw(self) -> float:
         # Oda sayılarının oranı boyutsuzdur.
         return self.reference_load_kw * (self.room_count / self.reference_rooms)
+
+
+def scenario(profile, count, seed):
+    if profile == ANTALYA:
+        return HotelConfig(room_count=count, seed=seed, antalya=True)
+    low, high = profile
+    return HotelConfig(room_count=count, seed=seed, room=Config(low=low, high=high))

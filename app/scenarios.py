@@ -1,13 +1,16 @@
 """Motor çıktılarından panel verileri. Burada sunum yuvarlaması yapılmaz."""
 
 from math import isfinite
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
 
-from otel.config import HotelConfig
-from otel.dispatch import FOLLOW, MARGIN, STOP
+from otel.config import ANTALYA, scenario
+from otel.dispatch import FOLLOW, MARGIN, STOP, Dispatcher
 from otel.paired import evaluate, managed, normal_forecast, outdoor_bias_c
+from otel.power import other_load_kw
+from otel.rebound import ReboundDispatcher
 from otel.report import _summary
 from otel.simulation import measure, simulate
 from tek_oda.config import DURATIONS, HOUR, MINUTE, START_S, Config
@@ -24,8 +27,14 @@ DEFAULTS = {
             for field in ("setpoint", "delta", "r", "c", "cop", "qi", "solar_peak")
         },
     },
-    HOTEL: {"profile": (BASE.low, BASE.high), "seed": 1},
-    CONTROL: {"profile": (29, 40), "seed": 1, "rate": 0.10, "bias": False},
+    HOTEL: {"profile": (BASE.low, BASE.high), "seed": 1, "room_count": 25},
+    CONTROL: {
+        "profile": (29, 40),
+        "seed": 1,
+        "room_count": 25,
+        "rate": 0.10,
+        "bias": False,
+    },
 }
 CASES = {"normal": "Normal", "I": "15 dk (I)", "tf": "60 dk stres", "guard": "Korumalı"}
 PHYSICS_FIELDS = {
@@ -152,38 +161,95 @@ def temperatures(result):
     return data, empty
 
 
-def calculate(section, profile, seed=1, rate=0.1, bias=False, **physics):
-    cfg = Config(low=profile[0], high=profile[1], **physics)
+class Arm(NamedTuple):
+    power: pd.DataFrame
+    stats: dict
+    windows: pd.DataFrame
+    burden: dict
+    log: pd.DataFrame
+
+
+def calculate(
+    section,
+    profile,
+    seed=1,
+    rate=0.1,
+    bias=False,
+    room_count=25,
+    include_e=False,
+    **physics,
+):
     if section == ROOM:
-        return laboratory(cfg)
-    hotel = HotelConfig(seed=seed, room=cfg)
+        return laboratory(Config(low=profile[0], high=profile[1], **physics))
+    hotel = scenario(profile, room_count, seed)
     a = simulate(hotel)
     if section == HOTEL:
         return a, _summary(a)
     forecast = normal_forecast(hotel, a.rooms, a.start_states)
     offset = outdoor_bias_c(seed) if bias else 0.0
-    load = a.hotel.other_kw.to_numpy()
+    load = other_load_kw(hotel, len(a.hotel))
     if bias:
         a = measure(hotel, a.rooms, a.start_states, other=load, outdoor_offset_c=offset)
-    d, ctl = managed(
-        hotel,
-        a.rooms,
-        a.start_states,
-        forecast,
-        rate,
-        actual_load=load,
-        outdoor_offset_c=offset,
-    )
-    stats, windows = evaluate(a, d, ctl, forecast)
-    stats["peak_min"] = rebound_minute(a.hotel, d.hotel)
-    stats["offset"] = offset
-    stats["overall_hotel_pct"] = overall_reduction_pct(windows)
-    burden = {
-        r.room_id: ctl.burden[r.room_id]
-        for r in a.rooms
-        if r.guest and r.guest.permitted
-    }
-    return a.windows, d.windows, stats, windows, burden, decision_log(ctl.decisions)
+
+    def arm(cls):
+        day, ctl = managed(
+            hotel,
+            a.rooms,
+            a.start_states,
+            forecast,
+            rate,
+            controller_cls=cls,
+            actual_load=load,
+            outdoor_offset_c=offset,
+        )
+        stats, windows = evaluate(a, day, ctl, forecast)
+        stats["peak_min"] = rebound_minute(a.hotel, day.hotel)
+        stats["offset"] = offset
+        stats["overall_hotel_pct"] = overall_reduction_pct(windows)
+        burden = {
+            r.room_id: ctl.burden[r.room_id]
+            for r in a.rooms
+            if r.guest and r.guest.permitted
+        }
+        return Arm(day.windows, stats, windows, burden, decision_log(ctl.decisions))
+
+    d = arm(Dispatcher)
+    if not include_e:  # 2B analiz arayüzü
+        return a.windows, *d
+    return a.windows, d, arm(ReboundDispatcher)
+
+
+def comparison_frames(a, d, e):
+    """Sayılar hem karşılaştırma tablosu hem indirmeler için aynı kaynaktan gelir."""
+    fields = ("forecast_kw", "gap_kw", "reduction_kw", "hotel_pct", "ac_pct", "hit", "excess_kwh")
+    win = d.windows.rename(columns={k: "d_" + k for k in fields}).copy()
+    for key in fields:
+        win["e_" + key] = e.windows[key]
+    win["e_kw"] = e.windows.d_kw
+    win["a_hit"] = win.a_kw <= win.target_kw
+    records = []
+    for code, arm in (("A", None), ("D", d), ("E", e)):
+        stats = arm.stats if arm else d.stats
+        prefix = "d_" if arm else "a_"
+        power = arm.power if arm else a
+        peak = power.loc[power.mean_kw.idxmax()]
+        records.append(
+            dict(
+                kol=code,
+                mean_kw=win[code.lower() + "_kw"].mean(),
+                reduction_kw=stats["reduction_kw"] if arm else 0.0,
+                hits=stats["hits"] if arm else int(win.a_hit.sum()),
+                rebound_kw=stats["rebound_kw"] if arm else 0.0,
+                day_kw=peak.mean_kw,
+                peak_start_s=int(peak.start_s),
+                return_kw=stats[prefix + "return_kw"],
+                energy_kwh=stats[prefix + "kwh"],
+                violation_c_min=stats[prefix + "violation_c_min"],
+                p90_p10_c=stats["p90_p10_c"] if arm else 0.0,
+                offset_c=stats["offset"],
+            )
+        )
+    return win, pd.DataFrame(records)
 
 
 def decision_log(entries):
@@ -223,6 +289,7 @@ def change_label(kw):
 
 
 CSV_SCENARIO_COLUMNS = {
+    "room_count": "oda_sayısı",
     "seed": "tohum",
     "rate": "hedef_oranı",
     "bias": "tahmin_sapması",
@@ -238,8 +305,11 @@ CSV_SCENARIO_COLUMNS = {
 
 def csv_bytes(data, scenario=None):
     if scenario:
-        low, high = scenario["profile"]
-        settings = {"dış_hava_alt_c": low, "dış_hava_üst_c": high}
+        if scenario["profile"] == ANTALYA:
+            settings = {"hava_profili": "Antalya (VARSAYIM)"}
+        else:
+            low, high = scenario["profile"]
+            settings = {"dış_hava_alt_c": low, "dış_hava_üst_c": high}
         for key, value in scenario.items():
             if key == "profile":
                 continue

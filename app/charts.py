@@ -112,11 +112,16 @@ def line(fig, name, y, style=0, step=0, start=0, unit="", **position):
     )
 
 
-def comparison(a, d, win, full, *, interval=None, selected_window=None):
+def comparison(a, d, win, full, *, e=None, interval=None, selected_window=None):
     fig = go.Figure()
     line(fig, "A · Normal", a.mean_kw, 0, W, unit="kW")
-    line(fig, "D · Yönetilen", d.mean_kw, 1, W, unit="kW")
-    line(fig, "Hedef tavanı", win.target_kw, 2, W, START, unit="kW")
+    fig.data[-1].line.width = 3.6
+    line(fig, "D · Mevcut", d.mean_kw, 2, W, unit="kW")
+    fig.data[-1].line.dash = "dashdot"
+    if e is not None:
+        line(fig, "E · Yeni", e.mean_kw, 1, W, unit="kW")
+    line(fig, "Hedef tavanı", win.target_kw, 3, W, START, unit="kW")
+    fig.data[-1].line.dash = "dot"
     for left, right, color, name in [
         (START, STOP, TEAL, "Yönetim"),
         (STOP, FOLLOW, AMBER, "Dönüş"),
@@ -166,7 +171,14 @@ def comparison(a, d, win, full, *, interval=None, selected_window=None):
         )
     fig.update_yaxes(title="15 dk ortalama güç (kW)")
     view = interval if interval is not None else ((0, DAY) if full else (START - 30, FOLLOW + 30))
-    return finish(fig, view, 370)
+    # Tam günün gece yükü, olay yakınlaştırmasında küçük farkları gizlemesin.
+    if not full:
+        visible = [v for tr in fig.data for x, v in zip(tr.x, tr.y, strict=True)
+                   if x < view[1] and x + W > view[0]]
+        if visible:
+            pad = max(.01, (max(visible)-min(visible)) * .2)
+            fig.update_yaxes(range=[max(0, min(visible)-pad), max(visible)+pad])
+    return finish(fig, view, 370).update_layout(margin_t=52)
 
 
 def heatmap(data, empty, *, interval=(0, DAY)):
@@ -198,7 +210,7 @@ def heatmap(data, empty, *, interval=(0, DAY)):
             showarrow=False,
         )
     fig.update_yaxes(title="Oda", dtick=1, autorange="reversed")
-    return finish(fig, interval, height=620).update_layout(
+    return finish(fig, interval, height=max(620, 19 * len(data) + 90)).update_layout(
         hovermode="closest", margin={"l": 44, "r": 14, "b": 12, "t": 18}
     )
 
@@ -304,6 +316,8 @@ def png(fig, title=None):
                 ls = {"dash": "--", "dot": ":"}.get(getattr(s.line, "dash", "dot"), ":")
                 col = getattr(s.line, "color", AMBER) or AMBER
                 ax.axvline(s.x0, ls=ls, color=col, lw=1.1)
+    if fig.layout.yaxis.range is not None:
+        axes[0].set_ylim(fig.layout.yaxis.range)
     axes[0].legend(ncols=min(4, max(1, len(axes[0].get_legend_handles_labels()[0]))), frameon=False)
     if count >= 3 and axes[2].get_legend_handles_labels()[0]:
         axes[2].legend(frameon=False, loc="upper left")

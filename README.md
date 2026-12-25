@@ -1,12 +1,12 @@
 # TÜBİTAK 2204-A · Otel klima yükü yönetimi
 
-Turistik bölgelerde yaz talebi aynı saatlerde yoğunlaşabilir. Bu araştırma, dolu odalarda geçici klima ayarlarının otelin elektrik yükünü ne kadar düşürebildiğini ve müdahalenin misafirlere nasıl dağıldığını inceleyecek. Enerji tüketimi ikincil ölçüttür.
+Turistik bölgelerde yaz talebi aynı saatlerde yoğunlaşabilir. Bu araştırma, dolu odalarda geçici klima ayarlarının otelin elektrik yükünü ne kadar düşürebildiğini ve müdahalenin misafirlere nasıl dağıldığını sentetik simülasyonla inceler. Enerji tüketimi ikincil ölçüttür.
 
 **Ana ölçüt** toplam otel gücünün [W süreli](docs/parametreler.md#fizik-deneyi-ve-geçiş) sabit pencerelerdeki ortalamasıdır (kW). İzin, konfor ve cihaz kısıtları zorunludur.
 
 ## Jüri paneli
 
-Python 3.11 veya üzeri gerekir; temiz kurulum ve beş ekran boyutlu tarayıcı doğrulaması **Python 3.12.16** (`pip 25.0.1`, `streamlit 1.69.0`, `plotly 6.9.0`, `matplotlib 3.11.2`, `numpy 2.5.5`, `pandas 3.1.2`) ile depo kökünde yapılmıştır.
+Python 3.11 veya üzeri gerekir; üç kollu panelin temiz kurulumu ve üç ekran boyutlu tarayıcı doğrulaması **Python 3.12.14** (`pip 25.0.1`, `streamlit 1.69.0`, `plotly 6.9.0`, `matplotlib 3.11.2`, `numpy 2.5.5`, `pandas 3.1.2`) ile depo kökünde yapılmıştır.
 
 ```bash
 python -m venv .venv
@@ -18,11 +18,15 @@ python -m streamlit run app/streamlit_app.py
 
 Windows PowerShell’de etkinleştirme için `.venv\Scripts\Activate.ps1` kullanın. Tarayıcıda `http://localhost:8501` adresini açın. Sunucu başlatma için elle `PYTHONPATH`, eski CSV, haricî yazı tipi veya Chrome/Kaleido gerekmez.
 
-**Akıllı Yönetim** ilk açılışta 29–40 °C, tohum 1, %10 hedef ve kapalı tahmin sapmasıyla çalışır. “Simülasyonu çalıştır” seçilen ayarları uygular; taslak değişiklik varken uyarı gösterilir ve son başarılı koşu korunur. “Varsayılanlara dön” yalnız açık bölümün girdilerini ve görünümünü sıfırlar.
+**Akıllı Yönetim** ilk açılışta 25 oda, 29–40 °C, tohum 1, %10 hedef ve kapalı tahmin sapmasıyla çalışır. “Simülasyonu çalıştır” seçilen ayarları uygular; taslak değişiklik varken uyarı gösterilir ve son başarılı koşu korunur. “Varsayılanlara dön” yalnız açık bölümün girdilerini ve görünümünü sıfırlar.
 
 - **Tek Oda** normal, 15 dakikalık, 60 dakikalık stres ve 0,3 °C korumalı koşuları aynı başlangıçtan karşılaştırır. Fizik girdileri motor çağrısından önce doğrulanır; komutsuz normal koşuda yapay bitiş veya geri dönüş atanmaz. CSV tüm günü (1.440 dk), çevrimdışı HTML ve PNG ekrandaki seçili aralığı içerir.
-- **25 Odalı Otel** ölçüm günündeki tüketimi, 15 dakikalık tepeyi ve oda sıcaklıklarını gösterir. Isı haritasında boşluk bilgisi oda kaydından gelir; oda ve saat seçicisi metin karşılığını verir.
-- **Akıllı Yönetim** olayda A − D azaltımını (olay geneli yüzde ve motor pencere ortalaması ayrı etiketlerle), hedefe uyan pencere sayısını, dönüşte en yüksek pozitif dakikalık D − A farkını ve konfor ihlalini gösterir. Sekiz pencereden biri seçildiğinde ilgili 15 dakika grafikte vurgulanır; `Yakınlaştır` / `Uzaklaştır` / `Görünümü sıfırla` dokunmatik ve klavye ile eksen aralığını günceller. Karar günlüğü dört filtreyle süzülüp tek dokunuşla temizlenebilir. CSV dosyaları UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanır. Son başarılı koşunun ayarları dosyaya Türkçe sütunlarla yazılır. Hedef oranı `hedef_oranı` sütununda 0–1 aralığındadır.
+- **Normal otel** (varsayılan 25 oda) ölçüm günündeki tüketimi, 15 dakikalık tepeyi ve oda sıcaklıklarını gösterir. Isı haritasında boşluk bilgisi oda kaydından gelir; oda ve saat seçicisi metin karşılığını verir.
+- **Akıllı Yönetim** aynı otelde normal çalışma (A), mevcut yönetim (D) ve dönüş yükünü planlayan yeni kontrolü (E) karşılaştırır. Üç çizgi ve hedef tavanı lejanttan açılıp kapanır. Sekiz olay penceresinden birini seçin. Yakınlaştırma ve sıfırlama düğmeleri seçili pencereyi görünür tutar. D ve E günlükleri ayrı süzülür. E günlüğünde elenen adayın hangi saatte tavanı aşacağı görülebilir.
+
+İki otel bölümünde 1–100 oda ve iki sinüs profiline ek olarak çevrimdışı **Antalya (VARSAYIM)** seçilebilir. 1–10 geliştirme, 101–110 bağımsız test tohumlarıdır. Panelde ±1 °C seçeneği bu aralıktan tohumlu bir sapma çeker. [Toplu doğrulama](docs/dogrulama/README.md) iki uç değeri ayrı sınar.
+
+**İndirmeler** son çalıştırılan ayarları kullanır. Akıllı Yönetim'de günlük güç (96 sabit pencere), olay (8 pencere), kol özeti ve filtreli günlük CSV olarak indirilebilir. CSV dosyaları UTF-8 BOM, noktalı virgül ve ondalık virgül kullanır. Hedef oranı 0–1 aralığındadır. Çevrimdışı HTML ve PNG seçili zaman aralığındaki tüm serileri içerir.
 
 ### Streamlit Community Cloud
 
@@ -81,4 +85,12 @@ Komut 20 koşunun özetini ve oda enerjilerini, ayrıca tohum 1’in iki profild
 python -m otel.experiment_2b --output sonuclar/2b
 ```
 
-Komut 20 normal ve 60 yönetilen günün karşılaştırmasını üretir. Tüm karar kayıtları için `--full` ekle. [Deney raporu ve grafik](docs/kucuk-otel/2b/README.md) olay ortalamasındaki düşüşü ve dönüşte yükselen günlük zirveyi birlikte gösterir. Sıradaki karşılaştırma 2C’dir.
+Komut 20 normal ve 60 yönetilen günün karşılaştırmasını üretir. Tüm karar kayıtları için `--full` ekle. [Deney raporu ve grafik](docs/kucuk-otel/2b/README.md) olay ortalamasındaki düşüşü ve dönüşte yükselen günlük zirveyi birlikte gösterir. D'nin değişmeyen 2B koşuları yeni karşılaştırmada referans olarak kullanılır.
+
+## Dönüş yükünü planlama ve ölçek doğrulaması
+
+```bash
+python -m otel.validation
+```
+
+Komut [doğrulama klasöründeki](docs/dogrulama/README.md) koşu tablosunu, eşleştirilmiş özetleri ve üç ölçeğin grafiklerini üretir. Dört işlem kullanır. Panel bu dosyalara ihtiyaç duymaz. E, adayın bitişinden sonraki en az 45 dakikayı tahmin eder. Dönüş yükünü sınırlamak olay azaltımını da kısıtlayabilir. Günlük 15 dakikalık zirve ile dakikalık ek pik farklı ölçütlerdir.

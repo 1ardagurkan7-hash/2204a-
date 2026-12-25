@@ -23,6 +23,11 @@ with st.container(key="topbar", gap="xxsmall"):
     section = st.segmented_control(
         "Bölüm",
         list(DEFAULTS),
+        format_func=lambda key: (
+            f"{st.session_state.get('2a_room_count', 25)} Odalı Otel"
+            if key == HOTEL
+            else key
+        ),
         default=CONTROL,
         required=True,
         key="section",
