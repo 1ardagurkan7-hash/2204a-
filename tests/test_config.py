@@ -25,6 +25,8 @@ from tek_oda.experiment import run
         pytest.param({"low": 37, "high": 27}, id="weather-range-reversed"),
         pytest.param({"q_min": 0}, id="zero-on-capacity"),
         pytest.param({"q_min": 3, "q_max": 0.6}, id="capacity-range-reversed"),
+        pytest.param({"r": 1.0, "c": 1 / 120}, id="euler-boundary-unstable"),
+        pytest.param({"r": 0.5, "c": 0.01}, id="euler-divergent-rc"),
     ],
 )
 def test_config_rejects_invalid_ranges_types_and_timing(updates):

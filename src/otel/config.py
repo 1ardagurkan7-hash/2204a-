@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from math import floor, isfinite
 
-from tek_oda.config import MINUTE, PROFILES, Config
+from tek_oda.config import HOUR, MINUTE, PROFILES, Config
 
 __all__ = ["HotelConfig", "DEVELOPMENT_SEEDS", "WINDOW_MIN"]
 
@@ -61,6 +61,9 @@ class HotelConfig:
             raise ValueError("Tercih aralığı iki sıralı sonlu sıcaklıktan oluşmalı")
         if not isinstance(self.room, Config) or self.room.dt_s != MINUTE:
             raise ValueError("Otel koşusunun oda fiziği 1 dakika adımlı olmalı")
+        min_rc = self.room.r * self.room.c * (1 - self.rc_variation) ** 2
+        if 2 * min_rc <= self.room.dt_s / HOUR:
+            raise ValueError("En düşük R·C odası ileri Euler kararlılık sınırını aşıyor")
 
     @property
     def occupied_count(self) -> int:

@@ -91,8 +91,8 @@ def test_calendar_against_direct_projection():
     (room,) = generate_rooms(cfg)
     state = RoomState(room.guest.preference_c, AC(20, True, 600, 1.0, 1.0))
     air, sun = climate(np.arange(0, DAY_S, MINUTE), cfg)
-    forecast = dict.fromkeys(range(0, 1440, W), 0.7)
-    forecast[0] = 100
+    forecast = dict.fromkeys(range(0, 1440, W), 2.0)
+    forecast[START] = 0.7
     ctl = ReboundDispatcher(0.5, forecast, cfg.base_load_kw, air, sun)
     ctl.tick(START, [room], [state], ())
     (cmd,) = ctl.commands

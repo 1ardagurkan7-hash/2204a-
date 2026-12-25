@@ -63,3 +63,5 @@ class Config:
             raise ValueError("Isıl ve kontrol katsayıları pozitif olmalı")
         if min(self.qi, self.solar_peak, self.standby) < 0:
             raise ValueError("Kazanç ve bekleme gücü negatif olamaz")
+        if 2 * self.r * self.c <= self.dt_s / HOUR:
+            raise ValueError("İleri Euler kararlılığı için 2·R·C > dt_s/saat olmalı")

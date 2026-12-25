@@ -270,6 +270,8 @@ def hotel_results(result, params):
             f"{signed_pct(e.stats['overall_hotel_pct'])} · Klasik {num(d.stats['reduction_kw'], 3)} kW",
             border=True,
             height="stretch",
+            delta_color="off",
+            delta_arrow="off",
             help="Yönetim sırasında güç azaltımı. Dönüş korumalı (E) ve klasik yönetim (D) olay ortalaması.",
         )
         st.metric(
@@ -526,7 +528,7 @@ def room_results(result, params):
         )
 
     details = st.expander(
-        "Bilimsel detaylar, karar günlüğü ve indirme",
+        "Bilimsel detaylar ve indirme",
         key="science_open",
         on_change="rerun",
     )

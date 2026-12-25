@@ -36,7 +36,11 @@ def _warming(event: pd.DataFrame, cfg: Config) -> float | None:
     if hits.empty:
         return None
     row = hits.iloc[0]
-    fraction = (target - row.temp_c) / (row.end_c - row.temp_c)
+    fraction = (
+        0.0
+        if row.temp_c >= target
+        else (target - row.temp_c) / (row.end_c - row.temp_c)
+    )
     return float((row.time_s - START_S + fraction * cfg.dt_s) / MINUTE)
 
 

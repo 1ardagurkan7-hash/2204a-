@@ -241,6 +241,9 @@ def test_opening_screen_has_no_results_until_start():
     app.button(key="start_run").click().run()
     assert not app.exception
     assert len(app.metric) == 4
+    assert all(
+        m.proto.direction == m.proto.MetricDirection.NONE for m in app.metric
+    )
     assert len(app.get("echarts_chart")) == 2
     original = [m.value for m in app.metric]
     app.slider(key="room_count").set_value(30).run()

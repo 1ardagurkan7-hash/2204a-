@@ -151,6 +151,7 @@ def test_constant_twelve_kw_is_three_kwh_per_window():
     {"room_count": 0}, {"seed": -1}, {"participation": 1.1}, {"occupancy": np.nan},
     {"rc_variation": 1}, {"load_noise": -0.05}, {"reference_load_kw": -1},
     {"preference_c": (25, 22)}, {"room": Config(dt_s=10)},
+    {"rc_variation": 0.6, "room": Config(r=1.0, c=0.05)},
 ])
 def test_invalid_configuration_is_rejected(invalid):
     with pytest.raises(ValueError):
