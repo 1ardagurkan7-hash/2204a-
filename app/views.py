@@ -265,12 +265,12 @@ def hotel_results(result, params):
 
     with st.grid(4, gap="small"):
         st.metric(
-            "Güç azaltımı",
+            "Güç azaltımı (E)",
             f"{num(e_red, 3)} kW",
-            signed_pct(e.stats["overall_hotel_pct"]),
+            f"{signed_pct(e.stats['overall_hotel_pct'])} · Klasik {num(d.stats['reduction_kw'], 3)} kW",
             border=True,
             height="stretch",
-            help="Yönetim sırasında güç azaltımı. Dönüş korumalı yönetimin olay ortalaması.",
+            help="Yönetim sırasında güç azaltımı. Dönüş korumalı (E) ve klasik yönetim (D) olay ortalaması.",
         )
         st.metric(
             "Dönüş ek yükü",

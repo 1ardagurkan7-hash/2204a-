@@ -81,16 +81,26 @@ def power_spec(frame):
         }
         if column == "donus_korumali_kw":
             item["markArea"] = {
+                "silent": True,
+                "label": {"position": "insideTop", "color": NAVY, "fontSize": 11},
                 "data": [
                     [
-                        {"name": "Yönetim", "xAxis": clock(START)},
+                        {
+                            "name": "Yönetim (12:30–14:30)",
+                            "xAxis": clock(START),
+                            "itemStyle": {"color": "rgba(0, 118, 111, 0.08)"},
+                        },
                         {"xAxis": clock(STOP)},
                     ],
                     [
-                        {"name": "Dönüş", "xAxis": clock(STOP)},
+                        {
+                            "name": "Dönüş (14:30–16:30)",
+                            "xAxis": clock(STOP),
+                            "itemStyle": {"color": "rgba(180, 83, 9, 0.08)"},
+                        },
                         {"xAxis": clock(FOLLOW)},
                     ],
-                ]
+                ],
             }
         series.append(item)
     return {
@@ -100,10 +110,10 @@ def power_spec(frame):
             "axisPointer": {"type": "cross"},
             "valueFormatter": "%.3f kW",
         },
-        "grid": {"left": 52, "right": 18, "top": 42, "bottom": 64},
+        "grid": {"left": 56, "right": 18, "top": 42, "bottom": 64},
         "dataset": {"source": frame.drop(columns=["dakika"])},
         "xAxis": {"type": "category", "name": "Saat", "boundaryGap": False},
-        "yAxis": {"type": "value", "name": "kW", "scale": False},
+        "yAxis": {"type": "value", "name": "kW", "scale": True},
         "dataZoom": _zoom(),
         "series": series,
     }
@@ -195,7 +205,7 @@ def room_spec(frame, ylabel, columns, value_format="%.2f"):
         "grid": {"left": 52, "right": 18, "top": 42, "bottom": 64},
         "dataset": {"source": frame.drop(columns=["dakika"])},
         "xAxis": {"type": "category", "name": "Saat", "boundaryGap": False},
-        "yAxis": {"type": "value", "name": ylabel},
+        "yAxis": {"type": "value", "name": ylabel, "scale": ylabel == "°C"},
         "dataZoom": _zoom(),
         "series": series,
     }
