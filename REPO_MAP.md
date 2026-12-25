@@ -51,6 +51,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `class ReboundDispatcher(Dispatcher)`
     - `def __init__(self, rate, normal_kw, base_kw, air, sun)`
     - `def _plan(self, now, start, right, candidates, expected, target, rooms, states)`
+    - `def _possible_releases(self, start)`
     - `def _reserve(self, now, expected, target, pool)`
     - `def _termination(now, room, state, command, cancelled, missing)`
   - `def window_power(power, now, stop)`
