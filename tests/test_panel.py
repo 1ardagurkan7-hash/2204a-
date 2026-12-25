@@ -5,23 +5,26 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-from charts import comparison, png, room_plot
+from charts import comfort_spec, png_from_frame, power_frame, power_spec, room_frame
 from scenarios import (
     CONTROL,
     DEFAULTS,
     HOTEL,
+    PANEL_DEFAULTS,
     ROOM,
     calculate,
     change_label,
+    comfort_gaps,
+    comparison_frames,
     csv_bytes,
     decision_log,
     filter_journal,
+    jury_run,
     overall_reduction_pct,
     parse_number,
     rebound_minute,
     temperatures,
     validate_physics,
-    zoom_interval,
 )
 from streamlit.testing.v1 import AppTest
 from views import pct, signed_pct
@@ -37,8 +40,10 @@ from otel.paired import (
     recovery,
 )
 from otel.simulation import measure, simulate
-from tek_oda.config import DURATIONS, START_S, Config
+from tek_oda.config import DURATIONS, Config
 from tek_oda.metrics import compare, energy
+
+APP = Path(__file__).parents[1] / "app/streamlit_app.py"
 
 
 def test_room_metrics_and_exports():
@@ -56,16 +61,10 @@ def test_room_metrics_and_exports():
     assert rows["normal"]["release"] is None
     assert rows["guard"]["release"] < rows["tf"]["release"]
     assert csv_bytes(frames["I"]).startswith(b"\xef\xbb\xbf")
-    fig = room_plot(frames, rows, (810, 1020), True)
-    assert png(fig, title="Tek Oda").startswith(b"\x89PNG")
-    assert "plotly.js" in fig.to_html(include_plotlyjs=True).lower()
-    # Komutsuz Normal için yapay bitiş çizgisi eklenmemeli; başlangıç + komutlu bitişler çizilmeli.
-    vlines = sorted({s.x0 for s in fig.layout.shapes if s.type == "line"})
-    expected_lines = sorted(
-        {START_S // 60}
-        | {rows[k]["release"] for k in ("I", "guard", "tf") if rows[k]["release"]}
-    )
-    assert vlines == expected_lines
+    temp = room_frame(frames, "temp_c")
+    assert png_from_frame(
+        temp, ["Normal", "15 dk müdahale", "60 dk stres", "Korumalı"], "Tek Oda", "°C"
+    ).startswith(b"\x89PNG")
 
 
 def test_hot_hotel_peak_before_event_and_vacancy():
@@ -108,8 +107,20 @@ def test_paired_engine_and_fixed_intervals(bias):
     assert stats["reduction_kw"] == pytest.approx(
         (a.hotel.total_kw - d.hotel.total_kw).iloc[750:870].mean()
     )
-    target = comparison(aw, dw, win, False).data[2]
-    assert target.line.shape == "hv" and list(target.x) == list(range(750, 871, 15))
+    packed = jury_run(25, (29, 40), seed=1, rate=0.1, bias=bias)
+    frame = power_frame(
+        packed["a"].windows, packed["d_arm"].power, packed["e_arm"].power, packed["d_arm"].windows
+    )
+    spec = power_spec(frame)
+    assert spec["tooltip"]["trigger"] == "axis"
+    assert spec["dataZoom"]
+    names = [series["name"] for series in spec["series"]]
+    assert names == [
+        "Müdahalesiz (Normal)",
+        "Klasik Yönetim (D)",
+        "Dönüş Korumalı Yönetim (E)",
+        "Hedef Tavanı",
+    ]
 
 
 def test_positive_rebound_half_open():
@@ -133,7 +144,6 @@ def test_undefined_negative_and_empty():
 
 
 def test_overall_vs_window_mean_percentage_and_zero_denominator():
-    # İki farklı tabanlı pencerede pencere ortalaması %20,0 iken olay geneli %23,33... olur.
     win = pd.DataFrame({"a_kw": [100.0, 200.0], "d_kw": [90.0, 140.0]})
     window_mean_pct = float((100.0 * (win.a_kw - win.d_kw) / win.a_kw).mean())
     overall = overall_reduction_pct(win)
@@ -169,42 +179,31 @@ def test_physics_validation_and_recovery_in_app():
     assert set(errs) == {"setpoint", "delta", "r", "c", "cop", "qi", "solar_peak"}
     assert validate_physics(DEFAULTS[ROOM]) == []
 
-    path = Path(__file__).parents[1] / "app/streamlit_app.py"
-    app = AppTest.from_file(str(path), default_timeout=25).run()
-    app.segmented_control[0].set_value(ROOM).run()
-    before_metrics = [m.value for m in app.metric]
-
-    # Normal koşuda yapay geri dönüş/komut gösterilmemeli
-    app.selectbox(key="room_case").select("normal").run()
-    assert app.metric[2].value == "Komut yok"
-    assert app.metric[3].value == "Komut yok"
-    assert app.metric[5].value == "0 dk"
-
-    # Fiziksel olarak geçersiz girdi motor çağrısını engellemeli ve son başarılı koşuyu korumalı
-    app.selectbox(key="room_case").select("I").run()
-    app.text_input(key="tek-oda_r").set_value("0").run()
-    app.text_input(key="tek-oda_c").set_value("abc").run()
-    app.button[0].click().run()
+    app = AppTest.from_file(str(APP), default_timeout=40).run()
+    assert not app.metric
+    app.slider(key="room_count").set_value(1).run()
+    app.button(key="start_run").click().run()
+    assert not app.exception and len(app.metric) == 4
+    before = [m.value for m in app.metric]
+    app.text_input(key="phys_r").set_value("0").run()
+    app.text_input(key="phys_c").set_value("abc").run()
+    app.button(key="start_run").click().run()
     assert app.error and app.warning
-    assert [m.value for m in app.metric] == before_metrics
-
-    # Geçerli girdiye dönülünce hata kalkmalı ve yeni koşu çalışmalı
-    app.text_input(key="tek-oda_r").set_value("6,0").run()
-    app.text_input(key="tek-oda_c").set_value("0,6").run()
-    app.button[0].click().run()
+    assert [m.value for m in app.metric] == before
+    app.text_input(key="phys_r").set_value("25").run()
+    app.text_input(key="phys_c").set_value("0,5").run()
+    app.button(key="start_run").click().run()
     assert not app.error
-    assert app.session_state["result_" + ROOM][0]["c"] == pytest.approx(0.6)
+    assert app.session_state["last_success"][0]["c"] == pytest.approx(0.5)
 
 
 def test_journal_filters_unique_commands_and_reset():
     _, _, _, _, _, log = calculate(CONTROL, **DEFAULTS[CONTROL])
     chosen_rows = log[log["decision"] == "Seçildi"]
     assert not chosen_rows.empty
-    # Her seçilen komut tek command_id taşır ve iki kez sayılmaz
     assert chosen_rows["command_id"].nunique() == len(chosen_rows)
     assert set(log["decision"].unique()) <= {"Seçildi", "Hazırlık", "Seçilmedi"}
 
-    # Bağımlı filtrelerde geçersizleşen alt seçim None'a döner
     first_room = int(chosen_rows["room_id"].iloc[0])
     filtered, resolved = filter_journal(
         log, room_id=first_room, time_min=9999, decision="Seçildi"
@@ -213,65 +212,64 @@ def test_journal_filters_unique_commands_and_reset():
     assert not filtered.empty and (filtered["room_id"] == first_room).all()
     assert (filtered["decision"] == "Seçildi").all()
 
-    # Boş günlük güvenle işlenir
     empty_df, empty_res = filter_journal(decision_log([]), room_id=1)
     assert empty_df.empty and empty_res["room_id"] == (None, [])
 
 
-def test_zoom_interval_and_window_highlight():
-    assert zoom_interval((720, 1020), 0) == (720, 1020)
-    z1 = zoom_interval((720, 1020), 1)
-    z2 = zoom_interval((720, 1020), 2)
-    assert z1[1] - z1[0] == 150
-    assert z2[1] - z2[0] == 75
-    assert zoom_interval((750, 770), 2, min_span=30) == (750, 770)
-
-    aw, dw, _, win, _, _ = calculate(CONTROL, **DEFAULTS[CONTROL])
-    fig = comparison(aw, dw, win, False, interval=z1, selected_window=765)
-    assert list(fig.layout.xaxis.range) == [z1[0], z1[1]]
-    assert any(
-        s.type == "rect" and s.x0 == 765 and s.x1 == 780 for s in fig.layout.shapes
+def test_comfort_chart_and_offline_png():
+    packed = jury_run(25, (29, 40), seed=1, rate=0.1, bias=False)
+    gaps = comfort_gaps(packed["e"])
+    pd.testing.assert_frame_equal(gaps, packed["comfort"])
+    spec = comfort_spec(gaps)
+    assert spec["series"][2]["name"] == "Konfor üst sınırı (+1,0 °C)"
+    assert gaps["konfor_siniri_c"].eq(1.0).all()
+    png = png_from_frame(
+        gaps,
+        ["ortalama_fark_c", "en_yuksek_fark_c", "konfor_siniri_c"],
+        "Konfor",
+        "°C",
     )
-    assert any("12:45–13:00" in (a.text or "") for a in fig.layout.annotations)
-    assert png(fig).startswith(b"\x89PNG")
+    assert png.startswith(b"\x89PNG")
 
 
-def test_session_draft_navigation_cache_and_reset():
-    path = Path(__file__).parents[1] / "app/streamlit_app.py"
-    app = AppTest.from_file(str(path), default_timeout=25).run()
-    assert not app.exception and len(app.metric) == 4
-    assert "result_" + ROOM not in app.session_state
+def test_opening_screen_has_no_results_until_start():
+    app = AppTest.from_file(str(APP), default_timeout=40).run()
+    assert not app.exception
+    assert not app.metric
+    assert not app.get("echarts_chart")
+    assert app.slider(key="room_count").value == 25
+    app.button(key="start_run").click().run()
+    assert not app.exception
+    assert len(app.metric) == 4
+    assert len(app.get("echarts_chart")) == 2
     original = [m.value for m in app.metric]
-    app.selectbox(key="2b_seed").select(7).run()
+    app.slider(key="room_count").set_value(30).run()
     assert app.warning and [m.value for m in app.metric] == original
-    app.button[0].click().run()
-    assert app.session_state["result_" + CONTROL][0]["seed"] == 7
-    app.segmented_control[0].set_value(ROOM).run()
-    assert not app.exception and len(app.metric) == 6
-    app.text_input(key="tek-oda_c").set_value("0,8").run()
-    app.segmented_control[0].set_value(CONTROL).run()
-    assert app.selectbox(key="2b_seed").value == 7
-    app.button[1].click().run()
-    assert app.selectbox(key="2b_seed").value == 1
-    assert [m.value for m in app.metric] == original
-    app.segmented_control[0].set_value(ROOM).run()
-    assert app.text_input(key="tek-oda_c").value == "0,8"
-    app.segmented_control[0].set_value(HOTEL).run()
-    assert not app.exception and len(app.metric) == 4
+    app.button(key="start_run").click().run()
+    assert app.session_state["last_success"][0]["room_count"] == 30
+
+
+def test_one_room_uses_laboratory_and_hides_hotel_target():
+    app = AppTest.from_file(str(APP), default_timeout=40).run()
+    app.slider(key="room_count").set_value(1).run()
+    assert not any(getattr(w, "key", None) == "rate" for w in app.segmented_control)
+    app.button(key="start_run").click().run()
+    assert not app.exception
+    assert app.session_state["last_success"][1]["kind"] == "room"
+    assert len(app.metric) == 4
+    assert len(app.get("echarts_chart")) == 2
 
 
 def test_cache_isolation_and_key():
     from views import cached
 
     cached.clear()
-    options = DEFAULTS[ROOM]
-    frames, _ = cached(ROOM, **options)
-    frames["normal"].loc[0, "temp_c"] = -999
-    again, _ = cached(ROOM, **options)
-    assert again["normal"].temp_c.iloc[0] != -999
-    modified, _ = cached(ROOM, **dict(options, setpoint=24.0))
-    assert modified["normal"].setpoint_c.iloc[0] == 24
-    assert again["normal"].setpoint_c.iloc[0] == 23
+    first = cached(25, (29, 40), seed=1, rate=0.1, bias=False)
+    first["comfort"].loc[0, "ortalama_fark_c"] = -999
+    again = cached(25, (29, 40), seed=1, rate=0.1, bias=False)
+    assert again["comfort"].ortalama_fark_c.iloc[0] != -999
+    changed = cached(25, (29, 40), seed=2, rate=0.1, bias=False)
+    assert changed["a"].config.seed == 2
 
 
 def test_simulation_call_count_not_retriggered_by_ui_interactions(monkeypatch):
@@ -280,75 +278,32 @@ def test_simulation_call_count_not_retriggered_by_ui_interactions(monkeypatch):
 
     calls = []
 
-    def counted_calculate(*args, **kwargs):
+    def counted(*args, **kwargs):
         calls.append((args, kwargs))
-        return calculate(*args, **kwargs)
+        return jury_run(*args, **kwargs)
 
-    wrapped = st.cache_data(max_entries=8, show_spinner=False)(counted_calculate)
+    wrapped = st.cache_data(max_entries=8, show_spinner=False)(counted)
     monkeypatch.setattr(views, "cached", wrapped)
 
-    path = Path(__file__).parents[1] / "app/streamlit_app.py"
-    app = AppTest.from_file(str(path), default_timeout=25).run()
+    app = AppTest.from_file(str(APP), default_timeout=40).run()
+    assert len(calls) == 0
+    app.button(key="start_run").click().run()
     assert len(calls) == 1
-
-    # Taslak değişikliği, pencere seçimi, yakınlaştırma, aralık değişimi ve günlük filtresi hesabı yeniden başlatmamalı
-    app.selectbox(key="2b_seed").select(7).run()
+    app.slider(key="room_count").set_value(20).run()
     assert len(calls) == 1
-    app.selectbox(key="2b_window").select(2).run()
+    app.segmented_control(key="power_range").set_value("24 saat").run()
     assert len(calls) == 1
-    app.button(key="zoom_2b_in").click().run()
-    assert len(calls) == 1
-    app.button(key="zoom_2b_reset").click().run()
-    assert len(calls) == 1
-    app.segmented_control(key="Olay ve dönüş").set_value("Tüm gün").run()
-    assert len(calls) == 1
-    assert not any(select.key == "journal_decision" for select in app.selectbox)
-    app.session_state["journal_open"] = True
+    app.session_state["science_open"] = True
     app.run()
     app.selectbox(key="journal_decision").select("Seçildi").run()
     assert len(calls) == 1
     app.button(key="journal_clear").click().run()
     assert len(calls) == 1
-
-    # Yeni koşu başlatılınca tam 1 kez hesaplanır ve günlük filtresi temizlenir
-    app.button[0].click().run()
+    app.button(key="start_run").click().run()
     assert len(calls) == 2
-
-    # Önbellekteki ilk koşuya geri dönünce tekrar hesaplanmaz
-    app.selectbox(key="2b_seed").select(1).run()
-    app.button[0].click().run()
-    assert len(calls) == 2
-
-
-def test_zoom_buttons_reflect_limits_and_room_reset():
-    path = Path(__file__).parents[1] / "app/streamlit_app.py"
-    app = AppTest.from_file(str(path), default_timeout=25).run()
-    assert app.button(key="zoom_2b_out").disabled
-    assert app.button(key="zoom_2b_reset").disabled
-    app.button(key="zoom_2b_in").click().run()
-    app.button(key="zoom_2b_in").click().run()
-    assert app.button(key="zoom_2b_in").disabled
-    app.button(key="zoom_2b_reset").click().run()
-    assert app.button(key="zoom_2b_out").disabled
-    assert app.button(key="zoom_2b_reset").disabled
-    app.segmented_control[0].set_value(ROOM).run()
-    app.segmented_control(key="Müdahale çevresi").set_value("Tüm gün").run()
-    app.button(key="zoom_tek-oda_in").click().run()
-    app.button[1].click().run()
-    assert app.segmented_control(key="Müdahale çevresi").value == "Müdahale çevresi"
-    assert app.button(key="zoom_tek-oda_out").disabled
-
-
-def test_focused_zoom_keeps_edge_of_event_visible():
-    for focus in (757.5, 862.5):
-        left, right = zoom_interval((720, 1020), 2, focus=focus)
-        assert 720 <= left <= focus - 7.5
-        assert focus + 7.5 <= right <= 1020
-        assert right - left == 75
 
 
 def test_unstable_room_parameters_are_rejected():
-    # Δt/RC = 2, açık Euler kararlılık bölgesinin dışında.
     params = {**DEFAULTS[ROOM], "r": 1.0, "c": 1 / 120}
     assert "c" in dict(validate_physics(params))
 
@@ -372,3 +327,4 @@ def test_csv_keeps_successful_scenario_values_and_source():
         "güneş_kazancı_kw": 0.4,
     }
     assert data.columns.tolist() == ["power_kw"]
+    assert PANEL_DEFAULTS["room_count"] == 25

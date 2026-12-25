@@ -8,14 +8,15 @@
   1. **Aşama 1 — Tek Oda (`src/tek_oda/`, `docs/tek-oda/`):** 1R1C fizik modeli, inverter/PI klima, 60 dk stres vs `0,3 °C` korumalı erken kesme, analitik doğrulama, duyarlılık analizi ve akademik kaynakça tamamlandı (`170` test).
   2. **Aşama 2A — 25 Odalı Normal Otel (`src/otel/`, `docs/kucuk-otel/`):** 25 oda (%80 dolu / 20 dolu / 5 boş), 24 saat dengeleme + 24 saat müdahalesiz ölçüm, 2 hava profili (`27–37 °C`, `29–40 °C`), 10 tohum tamamlandı (`191` test).
   3. **Aşama 2B — 25 Odada Akıllı Yönetim A vs D (`src/otel/dispatch.py`, `src/otel/paired.py`, `docs/kucuk-otel/2b/`):** 12:15 bildirim, 12:30–14:30 yönetim, 14:30–16:30 dönüş takibi, `±1 °C` dış hava tahmin sapması alt deneyi. Tüm gruplarda olay ortalaması düştü ve konfor ihlali `0 °C·dk` kaldı; ancak 5 dk kademeli dönüş ~45 dk toparlanma kuyruğunu tek başına bastıramadığı için dönüşte günlük zirve yükseldi (`227` test).
-  4. **Jüri Paneli — Arayüz Adım 1 & 2 + PR #3 (`app/streamlit_app.py`, `tests/test_panel.py`):** Üç bölümlü (`Akıllı Yönetim`, `25 Odalı Otel`, `Tek Oda`) Streamlit 1.69 + Plotly 6.9 paneli, 5A görsel tasarım turu, 5 ekran boyutunda (`768×1024`–`1440×900`) Playwright doğrulaması, Türkçe senaryo meta sütunlu CSV/HTML/PNG dışa aktarım, Euler kararlılık kontrolü ve GitHub Actions CI (`.github/workflows/tests.yml`) tamamlandı (`554f27c`, **`244 passed`**).
+  4. **Jüri Paneli — Arayüz Adım 1 & 2 + PR #3 (`app/streamlit_app.py`, `tests/test_panel.py`):** Üç bölümlü (`Akıllı Yönetim`, `25 Odalı Otel`, `Tek Oda`) Streamlit 1.69 + Plotly 6.9 paneli, 5A görsel tasarım turu, 5 ekran boyutunda (`768×1024`–`1440×900`) Playwright doğrulaması, Türkçe senaryo meta sütunlu CSV/HTML/PNG dışa aktarım, Euler kararlılık kontrolü ve GitHub Actions CI (`.github/workflows/tests.yml`) tamamlandı (`554f27c`, **`244 passed`**). Bu üç sekme akışı sonraki tek ekran turunda kaldırıldı.
   5. **Üç kollu panel ve ölçek doğrulaması** · [E](src/otel/rebound.py) her seçimde 15 dakikalık otel takvimini yeniden kurar. [Çalışma kuralları](docs/parametreler.md#a-d-ve-e-ölçek-doğrulaması) 25 odada 1–10 tohumlarıyla geliştirildi. [Raporda](docs/dogrulama/README.md) 101–110 tohumları, 25/50/100 oda, iki sinüs ve sentetik Antalya profili, %5/10/15 hedef ve −1/0/+1 °C sapma ayrı izlenir. Her iki otel ekranında 1–100 oda seçilebilir. 810 test karşılaştırmasının tamamında dönüş ek piki D’den düşük, 666’sında olay gücü A’dan düşük ve hepsinde konfor ihlali sıfırdır. E hedefe uyan pencere üretmedi. Günlük tepe A’ya göre 126 koşulda düştü, 252 koşulda aynı kaldı ve 432 koşulda yükseldi.
+  6. **Jüri paneli tek ekran akışı** · Sekmeler kalktı. Açılışta yalnız kurulum kartı vardır. 1 oda laboratuvar analizine, 2–100 oda A/D/E karşılaştırmasına gider. Grafikler Streamlit 1.69 `st.echarts_chart` (`axis` tooltip + `dataZoom`) kullanır. Motor paketlerine dokunulmadı.
 - **Açık sorular** · E'nin daha düşük dönüş yüküne karşılık kaybettiği olay azaltımı ve günlük tepe artışları değerlendirilmelidir. Kurallar değişirse 101–110 artık görülmüş veri sayılır. Yeni doğrulama için ayrı tohumlar gerekir. D−adalet, D−dönüş, B, C ablasyonları ve sanal trafo deneyi bekliyor. Antalya senaryosu ölçüm değildir. Canlı saha ve fiziksel tablet doğrulaması yapılmadı.
 - **Değişmez çalışma kuralları:** Tüm sayısal girdiler yalnız [parametre tablosundan](docs/parametreler.md) alınır; kaynaksız değerler `VARSAYIM` etiketlidir. Çalıştırılmamış deney sonucu yazılmaz; bulgular sentetik simülasyon olarak sunulur (gerçek saha ölçümü veya kesinti önleme iddiası yok). Yeni oturumda önce yalnız `PROJECT_STATE.md` ve `REPO_MAP.md` okunur ([AGENTS.md](AGENTS.md)).
 
 ---
 
-**Güncel durum** · [A/D/E sonuçları](docs/dogrulama/README.md) · [Jüri paneli](README.md#jüri-paneli) · [Önceki A/D raporu](docs/kucuk-otel/2b/README.md)
+**Güncel durum** · [A/D/E sonuçları](docs/dogrulama/README.md) · [Jüri paneli](README.md#jüri-paneli) · [Önceki A/D raporu](docs/kucuk-otel/2b/README.md) · Tek ekran jüri paneli
 
 ## Aşama 1 iyileştirme oturumu özeti (diğer ajanlar için devir notu)
 
@@ -138,3 +139,14 @@ Sabitlenmiş `A`, `D` ve `E` davranışları korunarak (`src/tek_oda/`, `app/` v
 - Önceki kayıtlardaki "810 bağımsız test" ifadesi gerçekte `10` benzersiz tohumun (`101–110`) 3 ölçek × 3 profil × 3 hedef × 3 sapma çarpımıdır; raporlarda koşu sayısı ile bağımsız tohum sayısı ayrı tutulmalıdır.
 - Sabit dış yük ve sabit `PF = 0,95` varsayımı nedeniyle trafo sıcaklığı, gerilim düşümü, gerçek saha ölçümü veya kesinti önleme iddiası kapsam dışındadır.
 - `C` kolu, gerçek Antalya TMYx EPW verisi, fiziksel tablet testi ve bu tur sonrası `pytest` doğrulaması açık kalmaktadır.
+
+## Jüri paneli tek ekran yeniden tasarımı
+
+Başlangıç `a09ddfb` üzerinde tam paket `261 passed`, `1 failed` idi. Başarısız test `tests/test_rebound.py::test_calendar_against_direct_projection` motor tarafındadır (`ReboundDispatcher` komut üretmedi); bu turda motor ve o test değiştirilmedi.
+
+Panel `app/` içinde tek ekrana alındı. `src/tek_oda/` ve `src/otel/` aynı kaldı. `calculate()` eski motor eşleşme testleri için duruyor; panel `jury_run()` çağırır. Kurulu Streamlit `1.69.0` içinde `st.card` ve `st.echarts_chart` vardır; yedek bileşen gerekmedi. Özel CSS yaması kaldırıldı; tema `.streamlit/config.toml` içindedir.
+
+- Açılışta grafik/tablo yoktur. **Simülasyonu başlat** 1 odada laboratuvarı, 2–100 odada A/D/E karşılaştırmasını çalıştırır. Taslak ayar son başarılı koşuyu silmez.
+- Dört özet kartı, güç karşılaştırması, 300 px konfor grafiği ve kapalı bilimsel çekmece vardır. CSV UTF-8 BOM / `;` / `,` kullanır. PNG Matplotlib ile çevrimdışıdır.
+- AppTest açılış, 1 oda, taslak uyarı, önbellek ve günlük kolunu kapsar. Playwright ile `768×1024`, `1024×768` ve `1440×900` boyutlarında 1 / 25 / 100 oda koşuları 0 yatay taşma ve 0 konsol hatası verdi.
+- Bu turun sonunda tam paket `260 passed`, aynı `1 failed` (`test_calendar_against_direct_projection`). Geçen test sayısındaki düşüş, eski üç sekmeli arayüz testlerinin yeni akış testleriyle değişmesindendir; motor testi silinmedi veya gevşetilmedi.

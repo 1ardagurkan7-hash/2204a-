@@ -6,6 +6,9 @@ secondaryBackgroundColor = "#FFFFFF"
 textColor = "#17324D"
 borderColor = "#CBD6DD"
 baseRadius = "medium"
+paddingTop = "1.1rem"
+paddingBottom = "2rem"
+chartCategoricalColors = ["#17324D", "#00766F", "#B45309", "#67449A", "#5B6B7A"]
 
 [client]
 showErrorDetails = "none"
