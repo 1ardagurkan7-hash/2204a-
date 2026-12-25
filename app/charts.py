@@ -21,7 +21,6 @@ OPTIONS = {
     "displaylogo": False,
     "displayModeBar": False,
     "doubleClick": "reset",
-    "modeBarButtonsToRemove": ["select2d", "lasso2d", "autoScale2d", "pan2d"],
 }
 
 
@@ -119,8 +118,8 @@ def comparison(a, d, win, full, *, interval=None, selected_window=None):
     line(fig, "D · Yönetilen", d.mean_kw, 1, W, unit="kW")
     line(fig, "Hedef tavanı", win.target_kw, 2, W, START, unit="kW")
     for left, right, color, name in [
-        (START, STOP, TEAL, "Yönetim (12:30–14:30)"),
-        (STOP, FOLLOW, AMBER, "Dönüş (14:30–16:30)"),
+        (START, STOP, TEAL, "Yönetim"),
+        (STOP, FOLLOW, AMBER, "Dönüş"),
     ]:
         fig.add_vrect(
             x0=left,
@@ -136,7 +135,7 @@ def comparison(a, d, win, full, *, interval=None, selected_window=None):
                 x=(left + right) / 2,
                 y=0.02,
                 yref="paper",
-                text=name,
+                text=f"{name} ({span(left, right - left)})",
                 font={"size": 11, "color": NAVY},
                 showarrow=False,
                 bgcolor="rgba(255,255,255,0.92)",

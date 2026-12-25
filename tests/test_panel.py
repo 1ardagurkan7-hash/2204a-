@@ -1,5 +1,6 @@
 """Arayüzün gösterdiği işaretler, zaman sınırları ve oturum davranışı."""
 
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
@@ -155,15 +156,15 @@ def test_physics_validation_and_recovery_in_app():
     assert pd.isna(parse_number(""))
     assert pd.isna(parse_number("abc"))
 
-    bad = dict(
-        setpoint=float("nan"),
-        delta=0.0,
-        r=-1.0,
-        c=0.0,
-        cop=-2.0,
-        qi=-0.1,
-        solar_peak=float("inf"),
-    )
+    bad = {
+        "setpoint": float("nan"),
+        "delta": 0.0,
+        "r": -1.0,
+        "c": 0.0,
+        "cop": -2.0,
+        "qi": -0.1,
+        "solar_peak": float("inf"),
+    }
     errs = dict(validate_physics(bad))
     assert set(errs) == {"setpoint", "delta", "r", "c", "cop", "qi", "solar_peak"}
     assert validate_physics(DEFAULTS[ROOM]) == []
@@ -301,6 +302,9 @@ def test_simulation_call_count_not_retriggered_by_ui_interactions(monkeypatch):
     assert len(calls) == 1
     app.segmented_control(key="Olay ve dönüş").set_value("Tüm gün").run()
     assert len(calls) == 1
+    assert not any(select.key == "journal_decision" for select in app.selectbox)
+    app.session_state["journal_open"] = True
+    app.run()
     app.selectbox(key="journal_decision").select("Seçildi").run()
     assert len(calls) == 1
     app.button(key="journal_clear").click().run()
@@ -314,3 +318,57 @@ def test_simulation_call_count_not_retriggered_by_ui_interactions(monkeypatch):
     app.selectbox(key="2b_seed").select(1).run()
     app.button[0].click().run()
     assert len(calls) == 2
+
+
+def test_zoom_buttons_reflect_limits_and_room_reset():
+    path = Path(__file__).parents[1] / "app/streamlit_app.py"
+    app = AppTest.from_file(str(path), default_timeout=25).run()
+    assert app.button(key="zoom_2b_out").disabled
+    assert app.button(key="zoom_2b_reset").disabled
+    app.button(key="zoom_2b_in").click().run()
+    app.button(key="zoom_2b_in").click().run()
+    assert app.button(key="zoom_2b_in").disabled
+    app.button(key="zoom_2b_reset").click().run()
+    assert app.button(key="zoom_2b_out").disabled
+    assert app.button(key="zoom_2b_reset").disabled
+    app.segmented_control[0].set_value(ROOM).run()
+    app.segmented_control(key="Müdahale çevresi").set_value("Tüm gün").run()
+    app.button(key="zoom_tek-oda_in").click().run()
+    app.button[1].click().run()
+    assert app.segmented_control(key="Müdahale çevresi").value == "Müdahale çevresi"
+    assert app.button(key="zoom_tek-oda_out").disabled
+
+
+def test_focused_zoom_keeps_edge_of_event_visible():
+    for focus in (757.5, 862.5):
+        left, right = zoom_interval((720, 1020), 2, focus=focus)
+        assert 720 <= left <= focus - 7.5
+        assert focus + 7.5 <= right <= 1020
+        assert right - left == 75
+
+
+def test_unstable_room_parameters_are_rejected():
+    # Δt/RC = 2, açık Euler kararlılık bölgesinin dışında.
+    params = {**DEFAULTS[ROOM], "r": 1.0, "c": 1 / 120}
+    assert "c" in dict(validate_physics(params))
+
+
+def test_csv_keeps_successful_scenario_values_and_source():
+    data = pd.DataFrame({"power_kw": [1.25]})
+    params = {**DEFAULTS[ROOM], "c": 0.65, "cop": 4.0}
+    exported = csv_bytes(data, params)
+    assert exported.startswith(b"\xef\xbb\xbf")
+    read_back = pd.read_csv(BytesIO(exported), sep=";", decimal=",")
+    assert read_back.loc[0].to_dict() == {
+        "power_kw": 1.25,
+        "dış_hava_alt_c": 27,
+        "dış_hava_üst_c": 37,
+        "hedef_sıcaklık_c": 23.0,
+        "müdahale_c": 1.0,
+        "r_k_kw": 25.0,
+        "c_kwh_k": 0.65,
+        "cop": 4.0,
+        "iç_kazanç_kw": 0.15,
+        "güneş_kazancı_kw": 0.4,
+    }
+    assert data.columns.tolist() == ["power_kw"]
