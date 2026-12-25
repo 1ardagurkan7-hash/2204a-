@@ -92,3 +92,22 @@ Başlangıç `30abb8e` (`240 passed`) üzerine PR #3 inceleme düzeltmeleriyle b
 - 100+ oda ölçeklemesi, sanal trafo aşaması ve Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
 
 [Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [HARITA.md](HARITA.md) · [AGENTS.md](AGENTS.md)
+
+
+## E kalibrasyonu ve 810 bağımsız test koşulu
+
+E için dönüş marjı 0,06 × tahmini tepe, dönüş skoru ağırlığı 0,8, eşzamanlı bitiş cezası 2,0 ve olay içi pay -0,015 × tahmini tepe seçildi. Seçim yalnız 25 odalı 60 geliştirme koşuluyla yapıldı. Sabit E ile test kümesinde 810, geliştirme kümesinde 90 karşılaştırma yeniden üretildi.
+
+| 810 test koşulu | Eski E | Kalibre E |
+|---|---:|---:|
+| Hedefe uyan pencere (E) | 0 / 6480 | 356 / 6480 |
+| Olay azaltımı A−E, ortalama (kW) | 0,117 | 0,537 |
+| Dönüş ek piki E, ortalama (kW) | 0,893 | 2,763 |
+| Dönüş ek piki D, ortalama (kW) | 11,239 | 11,239 |
+| Günlük 15 dk tepe E, ortalama (kW) | 40,837 | 42,361 |
+| Günlük 15 dk tepe A, ortalama (kW) | 40,675 | 40,675 |
+| Günlük tepe E−A, ortalama (kW) | 0,162 | 1,687 |
+| Günlük tepe E−A, düştü / aynı / arttı | 126 / 252 / 432 | 0 / 0 / 810 |
+| En yüksek E konfor ihlali (°C·dk) | 0,000 | 0,000 |
+
+[Kalibrasyon ve doğrulama sonuçları](docs/dogrulama/README.md).

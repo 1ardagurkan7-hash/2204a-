@@ -1,6 +1,9 @@
 """Eşleştirilmiş geliştirme ve bağımsız doğrulama. python -m otel.validation"""
 
+from argparse import ArgumentParser
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict
+from functools import partial
 from itertools import product
 from pathlib import Path
 
@@ -10,11 +13,31 @@ import pandas as pd
 from otel.config import ANTALYA, DEVELOPMENT_SEEDS, TEST_SEEDS, WEATHERS, scenario
 from otel.dispatch import RATES, Dispatcher
 from otel.paired import evaluate, managed, normal_forecast
-from otel.rebound import ReboundDispatcher
+from otel.rebound import ReboundDispatcher, ReboundParameters
 from otel.simulation import measure, simulate
 
 
-def block(args):
+CALIBRATION_GRID = (
+    *(
+        ReboundParameters(margin, return_weight, spread_weight)
+        for margin, (return_weight, spread_weight) in product(
+            (0.18, 0.28, 0.38), ((0.4, 0.5), (0.8, 2.0), (1.2, 3.0))
+        )
+    ),
+    *(
+        ReboundParameters(margin, return_weight, spread_weight)
+        for margin, (return_weight, spread_weight) in product(
+            (-0.04, 0.0, 0.02, 0.05, 0.10), ((0.4, 0.5), (0.8, 2.0))
+        )
+    ),
+    *(
+        ReboundParameters(post_margin, 0.8, 2.0, event_margin)
+        for post_margin, event_margin in product((0.02, 0.06, 0.10), (-0.015, 0.0))
+    ),
+)
+
+
+def block(args, calibration_grid=()):
     count, profile, seed = args
     if seed not in DEVELOPMENT_SEEDS + TEST_SEEDS:
         raise ValueError("Tanımsız deney tohumu")
@@ -23,6 +46,15 @@ def block(args):
     rooms, initial = base.rooms, base.start_states
     forecast = normal_forecast(cfg, rooms, initial)
     rows = []
+    arms = [("d", Dispatcher)]
+    if calibration_grid:
+        for index, parameters in enumerate(calibration_grid):
+            controller = type("CalibrationDispatcher", (ReboundDispatcher,), {
+                "parameters": parameters,
+            })
+            arms.append((f"e{index}", controller))
+    else:
+        arms.append(("e", ReboundDispatcher))
     for offset in (0,) if seed in DEVELOPMENT_SEEDS else (0, -1, 1):
         a = (
             base
@@ -38,7 +70,7 @@ def block(args):
                 offset_c=offset,
                 rate_pct=round(rate * 100),
             )
-            for arm, cls in (("d", Dispatcher), ("e", ReboundDispatcher)):
+            for arm, cls in arms:
                 day, ctl = managed(
                     cfg,
                     rooms,
@@ -62,6 +94,71 @@ def block(args):
                     row[arm + "_" + key] = stats[key]
             rows.append(row)
     return rows
+
+
+def calibrate(output, workers=4, grid=CALIBRATION_GRID, previous=None):
+    """Yalnız iki sentetik profilde, 25 oda ve 1–10 tohumlarıyla E seçimi."""
+    blocks = list(product([25], [(27, 37), (29, 40)], range(1, 11)))
+    records = []
+    with ProcessPoolExecutor(workers) as pool:
+        for index, rows in enumerate(pool.map(partial(block, calibration_grid=grid), blocks), 1):
+            records.extend(rows)
+            print(f"Kalibrasyon: {index}/{len(blocks)}", flush=True)
+    runs = pd.DataFrame(records)
+    results = []
+    for index, parameters in enumerate(grid):
+        e = runs.filter(regex=rf"^e{index}_").rename(columns=lambda key: key.split("_", 1)[1])
+        day_delta = e.day_kw - runs.a_day_kw
+        rebound_drop = runs.d_rebound_kw - e.rebound_kw
+        results.append(dict(
+            **asdict(parameters),
+            runs=len(runs),
+            hits=int(e.hits.sum()),
+            windows=8 * len(runs),
+            event_reduction_kw=e.reduction_kw.mean(),
+            d_rebound_kw=runs.d_rebound_kw.mean(),
+            e_rebound_kw=e.rebound_kw.mean(),
+            rebound_drop_kw=rebound_drop.mean(),
+            day_delta_kw=day_delta.mean(),
+            day_positive_kw=day_delta.clip(lower=0).mean(),
+            max_violation=e.violation.max(),
+        ))
+    table = pd.DataFrame(results)
+    if previous is not None:
+        table = pd.concat([previous, table], ignore_index=True)
+    # En az %50 dönüş bastırma ve ortalamada en çok %1 pozitif günlük tepe farkı.
+    eligible = table[
+        (table.max_violation == 0)
+        & (table.e_rebound_kw <= 0.5 * table.d_rebound_kw)
+        & (table.day_positive_kw <= 0.01 * runs.a_day_kw.mean())
+    ]
+    table["meets_peak_limits"] = table.index.isin(eligible.index)
+    eligible = eligible[(eligible.event_reduction_kw > 0) & (eligible.hits > 0)]
+    if eligible.empty:
+        # İki tepe sınırı birlikte tutmazsa konforu ve dönüş hedefini koru;
+        # pozitif günlük tepe farkını önce, olay başarısını sonra iyileştir.
+        eligible = table[
+            (table.max_violation == 0)
+            & (table.e_rebound_kw <= 0.5 * table.d_rebound_kw)
+            & (table.event_reduction_kw > 0)
+            & (table.hits > 0)
+        ]
+        sort_keys = ["day_positive_kw", "hits", "event_reduction_kw", "rebound_drop_kw"]
+        ascending = [True, False, False, False]
+    else:
+        sort_keys = ["hits", "event_reduction_kw", "rebound_drop_kw", "day_positive_kw"]
+        ascending = [False, False, False, True]
+    table["selected"] = False
+    if not eligible.empty:
+        winner = eligible.sort_values(
+            sort_keys, ascending=ascending,
+        ).index[0]
+        table.loc[winner, "selected"] = True
+    output.mkdir(parents=True, exist_ok=True)
+    table.to_csv(output / "kalibrasyon.csv", index=False, float_format="%.10g")
+    if eligible.empty:
+        raise ValueError("Konfor ve tepe sınırlarını karşılayan aday bulunamadı")
+    print(table.loc[winner].to_string(), flush=True)
 
 
 def run(output, workers=4):
@@ -195,4 +292,10 @@ def report(output):
 
 
 if __name__ == "__main__":
-    run(Path("docs/dogrulama"))
+    parser = ArgumentParser()
+    parser.add_argument("--calibrate", action="store_true", help="Yalnız geliştirme taraması")
+    output = Path("docs/dogrulama")
+    if parser.parse_args().calibrate:
+        calibrate(output)
+    else:
+        run(output)

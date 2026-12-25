@@ -54,6 +54,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
     - `def _possible_releases(self, start)`
     - `def _reserve(self, now, expected, target, pool)`
     - `def _termination(now, room, state, command, cancelled, missing)`
+  - `class ReboundParameters`
   - `def window_power(power, now, stop)`
 - `src/otel/report.py` — Tohumlu deney kayıtlarını dışa aktar ve örnek koşuları çiz.
   - `def _label(result: HotelResult)`
@@ -75,7 +76,8 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def measure(cfg, rooms, start, *, dispatcher = None, other = None, outdoor_offset_c: float = 0.0)`
   - `def simulate(cfg: HotelConfig)`
 - `src/otel/validation.py` — Eşleştirilmiş geliştirme ve bağımsız doğrulama. python -m otel.validation
-  - `def block(args)`
+  - `def block(args, calibration_grid = ())`
+  - `def calibrate(output, workers = 4, grid = CALIBRATION_GRID, previous = None)`
   - `def plot(runs, output)`
   - `def report(output)`
   - `def run(output, workers = 4)`

@@ -1,5 +1,7 @@
 """E: her karar anında aktif komutlarla yeniden kurulan otel güç takvimi."""
 
+from dataclasses import dataclass
+
 import numpy as np
 
 from otel.dispatch import (
@@ -23,6 +25,14 @@ MAX_DURATION = 15
 POST_STOP = 60  # 14:30-15:30
 
 
+@dataclass(frozen=True)
+class ReboundParameters:
+    post_margin: float
+    return_weight: float
+    spread_weight: float
+    event_margin: float = 0.20
+
+
 def window_power(power, now, stop):
     """Kısmi ilk pencerenin yalnız kalan kısmı; payda her zaman 15 dk."""
     padded = np.zeros(stop - now + now % W)
@@ -31,6 +41,8 @@ def window_power(power, now, stop):
 
 
 class ReboundDispatcher(Dispatcher):
+    parameters = ReboundParameters(0.06, 0.8, 2.0, -0.015)
+
     def __init__(self, rate, normal_kw, base_kw, air, sun):
         super().__init__(rate, normal_kw, base_kw, air, sun)
         self.normal = normal_kw
@@ -125,9 +137,9 @@ class ReboundDispatcher(Dispatcher):
         for t in self.slots:
             base = self.shift + self.normal.get(t, peak)
             if t < STOP:
-                limits_list.append(base + peak * 0.20)  # olay içi bol pay
+                limits_list.append(base + peak * self.parameters.event_margin)
             else:
-                limits_list.append(base + peak * 0.18)  # dönüş ~0.6 kW pay (25 oda)
+                limits_list.append(base + peak * self.parameters.post_margin)
         limits = np.array(limits_list)
         step = 0
         end_counts = {}
@@ -161,7 +173,11 @@ class ReboundDispatcher(Dispatcher):
                     # Yayılım için düşük sayılı bitiş + yüksek gain tercih
                     def score(v):
                         end = v[0]["planned_min"]
-                        return v[0]["gain_kw"] - 0.8 * v[0]["return_kw"] - 2.0 * end_counts.get(end, 0)
+                        return (
+                            v[0]["gain_kw"]
+                            - self.parameters.return_weight * v[0]["return_kw"]
+                            - self.parameters.spread_weight * end_counts.get(end, 0)
+                        )
                     best = max(viable, key=score)
                     options.append(best[0])
                     chosen_variant[rid] = best
