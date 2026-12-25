@@ -6,7 +6,7 @@ Turistik bölgelerde yaz talebi aynı saatlerde yoğunlaşabilir. Bu araştırma
 
 ## Jüri paneli
 
-Python 3.11 veya üzeri gerekir; üç kollu panelin temiz kurulumu ve üç ekran boyutlu tarayıcı doğrulaması **Python 3.12.14** (`pip 25.0.1`, `streamlit 1.69.0`, `plotly 6.9.0`, `matplotlib 3.11.2`, `numpy 2.5.5`, `pandas 3.1.2`) ile depo kökünde yapılmıştır.
+Python 3.11 veya üzeri gerekir. Tek ekran panelinin kurulumu ve tarayıcı doğrulaması **Python 3.12.3** (`streamlit 1.69.0`, `matplotlib 3.11.2`, `numpy 2.5.5`, `pandas 3.1.2`) ile depo kökünde yapılmıştır.
 
 ```bash
 python -m venv .venv
@@ -18,22 +18,23 @@ python -m streamlit run app/streamlit_app.py
 
 Windows PowerShell’de etkinleştirme için `.venv\Scripts\Activate.ps1` kullanın. Tarayıcıda `http://localhost:8501` adresini açın. Sunucu başlatma için elle `PYTHONPATH`, eski CSV, haricî yazı tipi veya Chrome/Kaleido gerekmez.
 
-**Akıllı Yönetim** ilk açılışta 25 oda, 29–40 °C, tohum 1, %10 hedef ve kapalı tahmin sapmasıyla çalışır. “Simülasyonu çalıştır” seçilen ayarları uygular; taslak değişiklik varken uyarı gösterilir ve son başarılı koşu korunur. “Varsayılanlara dön” yalnız açık bölümün girdilerini ve görünümünü sıfırlar.
+Açılışta yalnız **Simülasyon kurulumu** kartı görünür; grafik ve tablo, **Simülasyonu başlat** denmeden çizilmez. Ana kartta oda sayısı kaydırıcısı (`1–100`), hava koşulu ve 2–100 odada azaltım hedefi (`%5` / `%10` / `%15`) vardır. Tohum, `±1 °C` tahmin sapması ve 1 odadaki `R` / `C` / `COP` girdileri sağ üstteki **Gelişmiş ayarlar** içindedir. Ayar değişince pahalı koşu kendiliğinden başlamaz; son başarılı sonuç kalır ve uyarı gösterilir.
 
-- **Tek Oda** normal, 15 dakikalık, 60 dakikalık stres ve 0,3 °C korumalı koşuları aynı başlangıçtan karşılaştırır. Fizik girdileri motor çağrısından önce doğrulanır; komutsuz normal koşuda yapay bitiş veya geri dönüş atanmaz. CSV tüm günü (1.440 dk), çevrimdışı HTML ve PNG ekrandaki seçili aralığı içerir.
-- **Normal otel** (varsayılan 25 oda) ölçüm günündeki tüketimi, 15 dakikalık tepeyi ve oda sıcaklıklarını gösterir. Isı haritasında boşluk bilgisi oda kaydından gelir; oda ve saat seçicisi metin karşılığını verir.
-- **Akıllı Yönetim** aynı otelde normal çalışma (A), mevcut yönetim (D) ve dönüş yükünü planlayan yeni kontrolü (E) karşılaştırır. Üç çizgi ve hedef tavanı lejanttan açılıp kapanır. Sekiz olay penceresinden birini seçin. Yakınlaştırma ve sıfırlama düğmeleri seçili pencereyi görünür tutar. D ve E günlükleri ayrı süzülür. E günlüğünde elenen adayın hangi saatte tavanı aşacağı görülebilir.
+- **1 oda** tek oda fizik ve konfor analizini çalıştırır: normal, 15 dakikalık müdahale, 60 dakikalık stres ve `0,3 °C` korumalı koşu. Antalya bu seçimde gizlenir. Fizik girdileri motor çağrısından önce doğrulanır.
+- **2–100 oda** otel akıllı yönetim karşılaştırmasını çalıştırır. Grafikte **Müdahalesiz (Normal)**, **Klasik Yönetim (D)**, **Dönüş Korumalı Yönetim (E)** ve **Hedef Tavanı** birlikte durur. Ayrı “25 Odalı Otel” veya “Tek Oda” sekmesi yoktur.
 
-İki otel bölümünde 1–100 oda ve iki sinüs profiline ek olarak çevrimdışı **Antalya (VARSAYIM)** seçilebilir. 1–10 geliştirme, 101–110 bağımsız test tohumlarıdır. Panelde ±1 °C seçeneği bu aralıktan tohumlu bir sapma çeker. [Toplu doğrulama](docs/dogrulama/README.md) iki uç değeri ayrı sınar.
+2–100 odada iki sinüs profiline ek olarak çevrimdışı **Antalya (VARSAYIM)** seçilebilir. 1–10 geliştirme, 101–110 bağımsız test tohumlarıdır. Panelde ±1 °C seçeneği bu aralıktan tohumlu bir sapma çeker. [Toplu doğrulama](docs/dogrulama/README.md) iki uç değeri ayrı sınar.
 
-**İndirmeler** son çalıştırılan ayarları kullanır. Akıllı Yönetim'de günlük güç (96 sabit pencere), olay (8 pencere), kol özeti ve filtreli günlük CSV olarak indirilebilir. CSV dosyaları UTF-8 BOM, noktalı virgül ve ondalık virgül kullanır. Hedef oranı 0–1 aralığındadır. Çevrimdışı HTML ve PNG seçili zaman aralığındaki tüm serileri içerir.
+Sonuçların üstünde dört özet kartı vardır: yönetim sırasında güç azaltımı (`kW` ve `%`), dönüş ek yükü (klasik ile dönüş korumalı), günlük 15 dk tepe güç ve misafir konforu (`0 ihlal` / korundu veya aşım). Güç grafiğinin altında sabit boylu konfor grafiği, dolu odaların tercih sıcaklığına göre ortalama ve en yüksek farkı `+1,0 °C` sınırıyla gösterir. Yakınlaştırma grafik içindeki `dataZoom` ile yapılır.
+
+**Bilimsel detaylar, karar günlüğü ve indirme** bölümü kapalı açılır. Tam karşılaştırma tablosu, D/E karar günlüğü, CSV ve PNG buradadır. İndirmeler son başarılı koşunun ayarlarını kullanır. CSV dosyaları UTF-8 BOM, noktalı virgül ve ondalık virgül kullanır. PNG, Kaleido veya Chrome olmadan Matplotlib ile üretilir.
 
 ### Streamlit Community Cloud
 
 1. Community Cloud’da GitHub hesabınızı bağlayın ve **özel depo** (`1ardagurkan7-hash/2204a-`) için okuma erişimi verin.
 2. **Create app** ekranında depo olarak `1ardagurkan7-hash/2204a-`, dal olarak `main`, giriş dosyası olarak `app/streamlit_app.py` seçin.
 3. Gelişmiş ayarlarda **Python 3.12** seçip **Deploy** ile başlatın. Kök [requirements.txt](requirements.txt) dosyası projeyi `.[ui]` grubuyla kurar; ek ortam değişkeni veya sır gerekmez.
-4. Yayından sonra Akıllı Yönetim açılışını, sekiz pencere seçimini, diğer iki bölüme geçişi ve indirmeleri kontrol edin.
+4. Yayından sonra kurulum kartının boş açıldığını, 1 oda ile 25 oda koşularını, konfor grafiğini ve alttaki indirme bölümünü kontrol edin.
 
 ### Testler
 

@@ -19,6 +19,24 @@ from tek_oda.metrics import compare, energy
 
 ROOM, HOTEL, CONTROL = "Tek Oda", "25 Odalı Otel", "Akıllı Yönetim"
 BASE = Config()
+NORMAL_SUMMER = (BASE.low, BASE.high)
+HOT_SUMMER = (29, 40)
+PANEL_DEFAULTS = {
+    "room_count": 25,
+    "profile": HOT_SUMMER,
+    "rate": 0.10,
+    "seed": 1,
+    "bias": False,
+    **{
+        field: float(getattr(BASE, field))
+        for field in ("setpoint", "delta", "r", "c", "cop", "qi", "solar_peak")
+    },
+}
+WEATHER_LABELS = {
+    NORMAL_SUMMER: "Normal yaz (27–37 °C)",
+    HOT_SUMMER: "Sıcak yaz (29–40 °C)",
+    ANTALYA: "Antalya",
+}
 DEFAULTS = {
     ROOM: {
         "profile": (BASE.low, BASE.high),
@@ -301,6 +319,96 @@ CSV_SCENARIO_COLUMNS = {
     "qi": "iç_kazanç_kw",
     "solar_peak": "güneş_kazancı_kw",
 }
+
+
+def comfort_gaps(result):
+    """Dolu odaların tercih sıcaklığına göre dakika farkı (°C)."""
+    occupied = [room for room in result.rooms if room.guest is not None]
+    prefs = {room.room_id: room.guest.preference_c for room in occupied}
+    rows = result.readings[result.readings.room_id.isin(prefs)].copy()
+    rows["gap_c"] = rows.end_c - rows.room_id.map(prefs)
+    grouped = rows.groupby("time_s", sort=True)["gap_c"]
+    minutes = (grouped.mean().index.to_numpy() // 60).astype(int)
+    return pd.DataFrame(
+        {
+            "dakika": minutes,
+            "saat": [f"{m // 60:02}:{m % 60:02}" for m in minutes],
+            "ortalama_fark_c": grouped.mean().to_numpy(),
+            "en_yuksek_fark_c": grouped.max().to_numpy(),
+            "konfor_siniri_c": 1.0,
+        }
+    )
+
+
+def jury_run(
+    room_count,
+    profile,
+    seed=1,
+    rate=0.1,
+    bias=False,
+    **physics,
+):
+    """Tek ekran paneli: 1 oda laboratuvar, 2–100 oda A/D/E karşılaştırması."""
+    if int(room_count) == 1:
+        fields = {
+            key: physics[key]
+            for key in ("setpoint", "delta", "r", "c", "cop", "qi", "solar_peak")
+            if key in physics
+        }
+        frames, rows = laboratory(Config(low=profile[0], high=profile[1], **fields))
+        return {"kind": "room", "frames": frames, "rows": rows}
+
+    hotel = scenario(profile, int(room_count), int(seed))
+    baseline = simulate(hotel)
+    forecast = normal_forecast(hotel, baseline.rooms, baseline.start_states)
+    offset = outdoor_bias_c(int(seed)) if bias else 0.0
+    load = other_load_kw(hotel, len(baseline.hotel))
+    measured = (
+        measure(
+            hotel,
+            baseline.rooms,
+            baseline.start_states,
+            other=load,
+            outdoor_offset_c=offset,
+        )
+        if bias
+        else baseline
+    )
+
+    def arm(cls):
+        day, ctl = managed(
+            hotel,
+            measured.rooms,
+            measured.start_states,
+            forecast,
+            rate,
+            controller_cls=cls,
+            actual_load=load,
+            outdoor_offset_c=offset,
+        )
+        stats, windows = evaluate(measured, day, ctl, forecast)
+        stats["peak_min"] = rebound_minute(measured.hotel, day.hotel)
+        stats["offset"] = offset
+        stats["overall_hotel_pct"] = overall_reduction_pct(windows)
+        burden = {
+            room.room_id: ctl.burden[room.room_id]
+            for room in measured.rooms
+            if room.guest and room.guest.permitted
+        }
+        packed = Arm(day.windows, stats, windows, burden, decision_log(ctl.decisions))
+        return day, packed
+
+    d_day, d_arm = arm(Dispatcher)
+    e_day, e_arm = arm(ReboundDispatcher)
+    return {
+        "kind": "hotel",
+        "a": measured,
+        "d": d_day,
+        "e": e_day,
+        "d_arm": d_arm,
+        "e_arm": e_arm,
+        "comfort": comfort_gaps(e_day),
+    }
 
 
 def csv_bytes(data, scenario=None):
