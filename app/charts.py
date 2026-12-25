@@ -210,7 +210,7 @@ def heatmap(data, empty, *, interval=(0, DAY)):
             showarrow=False,
         )
     fig.update_yaxes(title="Oda", dtick=1, autorange="reversed")
-    return finish(fig, interval, height=max(620, 19 * len(data) + 90)).update_layout(
+    return finish(fig, interval, height=max(260, 22 * len(data) + 90)).update_layout(
         hovermode="closest", margin={"l": 44, "r": 14, "b": 12, "t": 18}
     )
 

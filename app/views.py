@@ -23,6 +23,7 @@ from scenarios import (
     PHYSICS_FIELDS,
     ROOM,
     calculate,
+    change_label,
     comparison_frames,
     csv_bytes,
     filter_journal,
@@ -275,7 +276,7 @@ def chart(fig, alt):
 def download(label, frame, name, scenario):
     st.download_button(
         label,
-        csv_bytes(frame, scenario),
+        lambda: csv_bytes(frame, scenario),
         name + ".csv",
         "text/csv",
         on_click="ignore",
@@ -305,23 +306,40 @@ def dashboard(result, name, scenario):
     if summary.violation_c_min.max() > 0:
         st.error("Ölçüm gününde konfor üst sınırı aşıldı.")
 
-    def kpi(label, field, unit=" kW"):
-        values = [
-            str(int(x)) + " / 8" if field == "hits" else num(x, 3)
-            for x in summary[field]
-        ]
-        return label, f"E  {values[2]}{unit}", f"A  {values[0]}  ·  D  {values[1]}"
+    e_red = e.stats["reduction_kw"]
+    d_red = d.stats["reduction_kw"]
+    e_peak = e.stats["peak_min"]
+    hits_vals = [f"{int(x)} / 8" for x in summary["hits"]]
+    day_vals = [num(x, 3) for x in summary["day_kw"]]
 
     metrics(
         [
-            kpi("Olayda azaltım", "reduction_kw"),
-            kpi("Hedefe uyan pencere", "hits", ""),
-            kpi("Dönüşte ek pik", "rebound_kw"),
-            kpi("Günlük 15 dk tepe", "day_kw"),
+            (
+                "Olayda " + change_label(e_red).lower(),
+                f"E  {num(abs(e_red), 3)} kW",
+                f"Olay geneli {signed_pct(e.stats['overall_hotel_pct'])} · D {num(d_red, 3)} kW",
+            ),
+            (
+                "Hedefe uyan pencere",
+                f"E  {hits_vals[2]}",
+                f"A {hits_vals[0]} · D {hits_vals[1]}",
+            ),
+            (
+                "Dönüşte ek pik",
+                f"E  {num(e.stats['rebound_kw'], 3)} kW",
+                (
+                    f"Artış yok · D {num(d.stats['rebound_kw'], 3)} kW"
+                    if e_peak is None
+                    else f"{clock(e_peak)} · D {num(d.stats['rebound_kw'], 3)} kW"
+                ),
+            ),
+            (
+                "Günlük 15 dk tepe",
+                f"E  {day_vals[2]} kW",
+                f"A {day_vals[0]} · D {day_vals[1]}",
+            ),
         ],
-        highlight_key="kpi_primary"
-        if e.stats["reduction_kw"] >= 0
-        else "kpi_primary_increase",
+        highlight_key="kpi_primary" if e_red >= 0 else "kpi_primary_increase",
     )
 
     with st.container(key="graph", gap="xsmall"):

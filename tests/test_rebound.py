@@ -188,7 +188,7 @@ def test_paired_summary_and_plot_data(monkeypatch, tmp_path):
     from matplotlib.figure import Figure
 
     folder = Path(__file__).parents[1] / "docs/dogrulama"
-    data = pd.read_csv(folder / "kosular.csv", float_precision="round_trip")
+    data = pd.read_csv(folder / "kosular.csv")
     with pytest.raises(ValueError, match="tohum"):
         summarize(data.iloc[1:10])
     summary = summarize(data)
@@ -224,3 +224,16 @@ def test_paired_summary_and_plot_data(monkeypatch, tmp_path):
                     0 if arm == "a" and key == "rebound_kw" else means[arm + "_" + key]
                 )
                 np.testing.assert_allclose(artist.get_offsets()[:, 1], values)
+
+
+def test_no_deficit_logs_acik_yok():
+    cfg = HotelConfig(room_count=1)
+    (room,) = generate_rooms(cfg)
+    state = RoomState(room.guest.preference_c, AC(20, True, 600, 1.0, 1.0))
+    air, sun = climate(np.arange(0, DAY_S, MINUTE), cfg)
+    # Tahmin edilen normal güç hedeften çok yüksek; başlangıçta açık yok.
+    forecast = dict.fromkeys(range(0, 1440, W), 50.0)
+    ctl = ReboundDispatcher(0.1, forecast, cfg.base_load_kw, air, sun)
+    ctl.tick(START, [room], [state], ())
+    assert not ctl.commands
+    assert ctl.decisions and ctl.decisions[-1]["reason"] == "açık yok"

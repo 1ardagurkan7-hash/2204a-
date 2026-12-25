@@ -188,7 +188,7 @@ def plot(runs, output):
 
 
 def report(output):
-    runs = pd.read_csv(output / "kosular.csv", float_precision="round_trip")
+    runs = pd.read_csv(output / "kosular.csv")
     summary = summarize(runs)
     summary.to_csv(output / "ozet.csv", index=False, float_format="%.10g")
     plot(runs, output)

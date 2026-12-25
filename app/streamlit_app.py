@@ -24,7 +24,7 @@ with st.container(key="topbar", gap="xxsmall"):
         "Bölüm",
         list(DEFAULTS),
         format_func=lambda key: (
-            f"{st.session_state.get('2a_room_count', 25)} Odalı Otel"
+            f"{(st.session_state.get('result_' + HOTEL) or (DEFAULTS[HOTEL],))[0]['room_count']} Odalı Otel"
             if key == HOTEL
             else key
         ),

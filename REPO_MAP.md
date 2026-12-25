@@ -114,7 +114,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def analytic_validation(base_cfg: Config | None = None, *, outdoor_c: float = 35.0, solar_kw: float = 0.4, hours: float = 4.0)`
   - `def run_sensitivity(base_cfg: Config | None = None, *, grid: dict[str, tuple[float, ...]] | None = None, cases: tuple[str, ...] = ('I', 'tf'))`
 
-## tests/ — 11 test dosyası, 104 test fonksiyonu
+## tests/ — 11 test dosyası, 105 test fonksiyonu
 
 - `tests/test_comparison.py` — 2 test fonksiyonu
 - `tests/test_config.py` — 4 test fonksiyonu
@@ -125,7 +125,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `tests/test_metrics.py` — 6 test fonksiyonu
 - `tests/test_panel.py` — 16 test fonksiyonu
 - `tests/test_physics.py` — 4 test fonksiyonu
-- `tests/test_rebound.py` — 11 test fonksiyonu
+- `tests/test_rebound.py` — 12 test fonksiyonu
 - `tests/test_validation_and_sensitivity.py` — 8 test fonksiyonu
 
 ## docs/ — 18 Markdown belgesi

@@ -178,7 +178,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
   .st-key-inputs:has(> :nth-child(5)) {
-    grid-template-columns: 1.2fr 1fr .85fr .85fr 1.25fr !important;
+    grid-template-columns: 1.2fr 0.95fr 0.9fr 0.9fr 1.2fr !important;
     column-gap: .5rem;
   }
 }

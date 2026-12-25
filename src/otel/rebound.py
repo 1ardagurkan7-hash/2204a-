@@ -134,8 +134,9 @@ class ReboundDispatcher(Dispatcher):
             self.commands.append(command)
             self.decisions.append(command)
             self.active[rid] = command
+        leftover_reason = "açık kapandı" if step else "açık yok"
         self.decisions.extend(
-            dict(row, reason="açık kapandı") for row, _, _ in pool.values()
+            dict(row, reason=leftover_reason) for row, _, _ in pool.values()
         )
         for i, t in enumerate(self.slots):
             self.calendar.append(
