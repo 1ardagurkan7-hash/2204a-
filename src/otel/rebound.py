@@ -7,6 +7,7 @@ import numpy as np
 from otel.dispatch import (
     possible_ends,
     COMFORT,
+    LIMIT,
     MARGIN,
     NOTICE,
     START,
@@ -21,8 +22,6 @@ from otel.dispatch import (
 
 TAIL = 3 * W
 DURATION = 2 * STEP
-MAX_DURATION = 15
-POST_STOP = 60  # 14:30-15:30
 
 
 @dataclass(frozen=True)
@@ -57,13 +56,8 @@ class ReboundDispatcher(Dispatcher):
         return reason
 
     def _possible_releases(self, start):
-        """D ile uyumlu ve STOP sonrası kademeli bitişler."""
-        ends = list(possible_ends(start))
-        # ek olarak biraz daha yay
-        extra = [STOP + k*STEP for k in range(1, 7)]
-        for e in extra:
-            if e not in ends and e <= STOP + POST_STOP:
-                ends.append(e)
+        """D ile uyumlu ve zorunlu 15 dk (LIMIT) sınırı içindeki bitiş adayları."""
+        ends = [e for e in possible_ends(start) if start < e <= start + LIMIT]
         return sorted(set(ends)) or [min(start + DURATION, STOP)]
 
     def _plan(self, now, start, right, candidates, expected, target, rooms, states):
@@ -106,9 +100,9 @@ class ReboundDispatcher(Dispatcher):
                 diff_tail = diff.copy()
                 diff_tail[: release - now] = 0
                 tail = window_power(diff_tail.clip(min=0), now, stop)
-                # Kazanç: release'e kadar olan pencerelerdeki net azaltım (dönüş event içindeyse cezalandırır)
-                rel_slot = max(0, (release - self.slots[0]) // W)
-                pre_mask = np.arange(len(delta)) < rel_slot
+                # Kazanç: yalnız olay içindeki (t < STOP) ve release öncesi pencerelerde net azaltım
+                slot_times = np.asarray(self.slots)
+                pre_mask = (slot_times < STOP) & (slot_times < release)
                 gain = -delta[pre_mask].sum() if pre_mask.any() else -delta[0]
                 row = dict(
                     candidates[rid][2],

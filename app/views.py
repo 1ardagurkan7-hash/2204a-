@@ -140,6 +140,19 @@ def setup_card():
                         persist_state="session",
                     )
                     st.session_state[field] = parse_number(raw)
+                gains = st.columns(2)
+                for col, field in zip(gains, ("qi", "solar_peak"), strict=True):
+                    label, help_text = FIELDS[field]
+                    wkey = f"phys_{field}"
+                    if wkey not in st.session_state:
+                        st.session_state[wkey] = str(st.session_state[field]).replace(".", ",")
+                    raw = col.text_input(
+                        label,
+                        help=help_text,
+                        key=wkey,
+                        persist_state="session",
+                    )
+                    st.session_state[field] = parse_number(raw)
 
         count_col, weather_col = st.columns((1.3, 1.7), vertical_alignment="bottom")
         with count_col:
@@ -262,6 +275,8 @@ def hotel_results(result, params):
     d_rebound = d.stats["rebound_kw"]
     e_rebound = e.stats["rebound_kw"]
     day_peak = float(e.power.mean_kw.max())
+    a_day_peak = float(a.windows.mean_kw.max())
+    d_day_peak = float(d.power.mean_kw.max())
 
     with st.grid(4, gap="small"):
         st.metric(
@@ -285,13 +300,14 @@ def hotel_results(result, params):
             help="Dönüşteki ek yük / geri tepme. 14:30–16:30 arasındaki en yüksek pozitif dakikalık fark.",
         )
         st.metric(
-            "Günlük tepe güç",
+            "Günlük tepe güç (E)",
             f"{num(day_peak, 3)} kW",
-            "15 dk zirve",
+            f"Normal {num(a_day_peak, 3)} · Klasik {num(d_day_peak, 3)} kW",
             border=True,
             height="stretch",
             delta_color="off",
             delta_arrow="off",
+            help="96 sabit 15 dakikalık pencere içindeki en yüksek ortalama güç.",
         )
         comfort_ok = violation <= 0
         st.metric(
@@ -438,20 +454,27 @@ def scientific_hotel(result, win, summary, params, power, comfort):
         )
         comfort_png = comfort.rename(
             columns={
-                "ortalama_fark_c": "Ortalama sıcaklık farkı",
-                "en_yuksek_fark_c": "En yüksek sıcaklık farkı",
+                "ortalama_fark_c": "Ortalama sıcaklık farkı (E)",
+                "en_yuksek_fark_c": "En yüksek sıcaklık farkı (E)",
+                "klasik_en_yuksek_fark_c": "En yüksek sıcaklık farkı (D)",
                 "konfor_siniri_c": "Konfor üst sınırı (+1,0 °C)",
             }
         )
+        comfort_cols = [
+            col
+            for col in (
+                "Ortalama sıcaklık farkı (E)",
+                "En yüksek sıcaklık farkı (E)",
+                "En yüksek sıcaklık farkı (D)",
+                "Konfor üst sınırı (+1,0 °C)",
+            )
+            if col in comfort_png.columns
+        ]
         st.download_button(
             "Konfor grafiği PNG",
             lambda: png_from_frame(
                 comfort_png,
-                [
-                    "Ortalama sıcaklık farkı",
-                    "En yüksek sıcaklık farkı",
-                    "Konfor üst sınırı (+1,0 °C)",
-                ],
+                comfort_cols,
                 "Misafir konforu ve sıcaklık farkı",
                 "°C",
             ),
@@ -552,27 +575,40 @@ def room_results(result, params):
                     }
                 )
             st.dataframe(rows_table, hide_index=True, alt="Tek oda koşu özeti")
-            download(
-                "Dakikalar CSV",
-                pd.concat(
-                    [df.assign(koşu=labels[k]) for k, df in frames.items()],
-                    ignore_index=True,
-                ),
-                name,
-                params,
-            )
-            st.download_button(
-                "Sıcaklık grafiği PNG",
-                lambda: png_from_frame(
-                    temp,
-                    ["Normal", "15 dk müdahale", "60 dk stres", "Korumalı"],
-                    "Tek oda sıcaklığı",
-                    "°C",
-                ),
-                name + "_sicaklik.png",
-                "image/png",
-                on_click="ignore",
-            )
+            with st.container(horizontal=True, gap="small"):
+                download(
+                    "Dakikalar CSV",
+                    pd.concat(
+                        [df.assign(koşu=labels[k]) for k, df in frames.items()],
+                        ignore_index=True,
+                    ),
+                    name,
+                    params,
+                )
+                st.download_button(
+                    "Sıcaklık grafiği PNG",
+                    lambda: png_from_frame(
+                        temp,
+                        ["Normal", "15 dk müdahale", "60 dk stres", "Korumalı"],
+                        "Tek oda sıcaklığı",
+                        "°C",
+                    ),
+                    name + "_sicaklik.png",
+                    "image/png",
+                    on_click="ignore",
+                )
+                st.download_button(
+                    "Güç grafiği PNG",
+                    lambda: png_from_frame(
+                        power,
+                        ["Normal", "15 dk müdahale", "60 dk stres", "Korumalı"],
+                        "Tek oda elektrik gücü",
+                        "kW",
+                    ),
+                    name + "_guc.png",
+                    "image/png",
+                    on_click="ignore",
+                )
 
 
 def _filename(params):

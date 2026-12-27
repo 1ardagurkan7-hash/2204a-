@@ -400,6 +400,9 @@ def jury_run(
 
     d_day, d_arm = arm(Dispatcher)
     e_day, e_arm = arm(ReboundDispatcher)
+    comfort = comfort_gaps(e_day).assign(
+        klasik_en_yuksek_fark_c=comfort_gaps(d_day)["en_yuksek_fark_c"].to_numpy()
+    )
     return {
         "kind": "hotel",
         "a": measured,
@@ -407,7 +410,7 @@ def jury_run(
         "e": e_day,
         "d_arm": d_arm,
         "e_arm": e_arm,
-        "comfort": comfort_gaps(e_day),
+        "comfort": comfort,
     }
 
 
