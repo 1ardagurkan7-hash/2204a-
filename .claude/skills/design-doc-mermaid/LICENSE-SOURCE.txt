@@ -1,0 +1,4 @@
+SpillwaveSolutions/design-doc-mermaid
+https://github.com/SpillwaveSolutions/design-doc-mermaid/blob/c36d83503d2ba9c1e51638dc2d8a34758a377dea/README.md
+## License
+Part of Claude Code Skills - MIT License

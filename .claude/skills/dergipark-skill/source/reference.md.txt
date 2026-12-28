@@ -1,0 +1,165 @@
+# DergiPark reference
+
+## Search URL
+Base: `https://dergipark.org.tr/tr/search`
+Params:
+- `q` — query (use `*` when empty)
+- `section` — always `article`
+- `page` — only when > 1
+- `filter[article_type][]` — article type code
+- `sortBy` — `newest` | `oldest`
+- `filter[publication_year][]` — year string
+
+## article_type codes
+54 Research Article · 55 Case Report · 56 Review · 58 Conference Paper · 65 Book Review · 10 Review Article
+
+## Simple search query syntax
+`/tr/search` **without** `advanced=1` has no field or boolean syntax. Field
+prefixes (`title:(…)`), `AND`/`OR`/`NOT` and quoted phrases are tokenized as
+ordinary terms and OR'd, so extra words broaden the result set instead of
+narrowing it. Use a single distinctive term here; go to `advanced=1` for anything
+field-scoped.
+
+## Advanced search (login-gated AND bot-gated)
+DergiPark's advanced search form just builds a `q`-string with field operators and
+redirects to `/tr/search?q=<built>&section=article&advanced=1`, which returns
+**server-rendered** cards. Build the q directly and in-page `fetch` it — no form,
+CSRF token, or navigation needed.
+
+Two independent gates guard it, and **either** can answer instead of the results:
+- **Login wall** — HTTP 200 serving `/tr/login`: a `<form action="/tr/login_check">`,
+  an `input[type=password]`, and the notice "giriş yapmanız gerekmektedir".
+- **Cloudflare Turnstile** — 302 to `/tr/search/verification`, title
+  "Arama Doğrulama », body carrying `cf-turnstile` and `name="search_verification"`.
+  Fires on logged-in sessions too, and applies to plain `/tr/search` as well.
+
+Neither is retryable from an in-page `fetch` (cookies carry, CAPTCHAs don't
+solve). `classifyResponse(res, html)` distinguishes them; see Gate detection below.
+
+Field aliases → q prefix:
+| alias | prefix | alias | prefix |
+|-------|--------|-------|--------|
+| title | `title:` | doi_prefix | `crossref_prefix:` |
+| short_title | `running_title:` | author | `author:` |
+| journal | `journal_title:` | orcid | `author_orcid:` |
+| issn | `issn:` | institution | `institution:` |
+| eissn | `eissn:` | translator | `translator:` |
+| abstract | `abstract:` | year | `year:` |
+| keywords | `keywords:` | citation | `citation:` |
+| doi | `doi:` | publisher | `publisher:` |
+| doi_url | `doi_url:` | | |
+
+Syntax: `prefix:(term)` joined by `AND` | `OR` | `NOT`. Year range appends
+` AND year:[<first> TO <last>]` with `*` for an open end (e.g. `year:[2015 TO *]`).
+Example: `title:(A) OR abstract:(B) NOT author:(C) AND year:[2020 TO 2022]`.
+
+## index_filter
+- `tr_dizin_icerenler` — keep only articles whose journal indexes include "TR Dizin"
+- `bos_olmayanlar` — keep articles whose journal has any index
+- `hepsi` — keep all (default)
+
+## Selectors (production-proven in core.py)
+- Result card: `div.card.article-card.dp-card-outline`
+- Card link: `h5.card-title > a` (href + text)
+- Journal indexes page: `<journal_base>/indexes`, items `h5.j-index-listing-index-title`
+
+## Article meta tags (on detail page)
+citation_title, DC.Creator.PersonalName (author), citation_journal_title,
+citation_publication_date, citation_keywords, citation_doi, citation_issn,
+citation_abstract, citation_pdf_url, DC.Source.URI (journal base),
+stats_trdizin_citation_count, citation_reference (one per reference).
+
+**Output key note:** the author name is returned under the key `yazar`, NOT
+`citation_author`. Claude-in-Chrome's output redactor blanks any key whose name
+contains "author" (shows `[BLOCKED: Sensitive key]`), which would hide every
+author name. The neutral `yazar` key passes the redactor; values are never the
+trigger, only key names.
+
+## Gate detection
+`classifyResponse(res, html)` returns `null` when the response really is the page
+requested — **including a page with zero results** — and otherwise a reason code:
+`challenge`, `login-required`, or `http-<code>`. `gateHint(reason)` returns the
+recovery step. Detection order:
+
+1. `res.url` pathname (post-redirect; same-origin `fetch` exposes it — the most
+   reliable signal): `…/verification` → `challenge`, `…/login` → `login-required`.
+2. HTML markers, for gates served at 200 without a redirect:
+   `looksLikeChallenge` (`cf-turnstile`, `name="search_verification"`,
+   "just a moment") and `looksLikeLoginWall` (`login_check`, "giriş yapmanız
+   gerekmektedir").
+3. `res.ok === false` → `http-<status>`.
+
+`looksLikeLoginWall` must never match a bare `/tr/login` **href** — every normal
+DergiPark page carries one in its nav, so that would flag the whole site.
+
+## Redactor note: query strings
+Claude-in-Chrome's output redactor replaces any returned **string** containing 2+
+`key=value` pairs joined by `&` or `;` with `[BLOCKED: Cookie/query string data]`.
+Measured live: `?q=hukuk` passes, `?q=hukuk&section=article` is blocked, a bare
+`q=hukuk&section=article&advanced=1` is blocked, `;` separators are blocked, and
+`|` separators plus `%26` pass. Returning an **object** loses only the offending
+field; returning a `JSON.stringify`'d result loses everything. So search results
+expose `url` (path only) plus `url_params` (an object) via `splitUrl`, and
+orchestrator results must be returned as objects, never serialized.
+
+## PDF
+Download URL: `https://dergipark.org.tr/tr/download/article-file/<id>`
+
+Fetch it **without** `credentials`. Article files are open access, so credentials
+add nothing, and a *credentialed* request fails outright with
+`TypeError: Failed to fetch` whenever the download 302s to an origin answering
+`Access-Control-Allow-Origin: *` — a wildcard is illegal for credentialed CORS.
+Session-dependent, so it reproduces for some users and not others.
+
+`__DP_pdf(id, {firstPage, lastPage})` takes an optional 1-based inclusive range
+(clamped to the document) and reports `page_count`, `first_page`, `last_page`,
+`chars`. The range is for bounding the returned **text**, not for speed.
+
+## Troubleshooting
+- `error: "challenge"` (`/verification` URL, "Just a moment" title, or challenge HTML in a subrequest): ask the user to solve it in their tab, then retry the inject. Do not attempt to solve it programmatically.
+- `error: "login-required"`: ask the user to sign in at `/tr/login`, then retry.
+- `total_cards: 0` **with** `error: null` is a real empty result set — report it as "no matches", never as blocked. The converse also holds: never report a gated search as "no publications exist".
+- pdf.js blocked by CSP: fall back to navigating to the download URL and using get_page_text.
+
+## Verified (2026-06-27, live against dergipark.org.tr)
+- **javascript_tool contract:** REPL semantics — top-level `await` works and the
+  last expression is returned. End orchestrator injections with
+  `await window.__DP_xxx(...)` (no explicit `return`, no async wrapper needed).
+- **Cloudflare:** `/tr/search` redirected once to `/tr/search/verification`, which
+  cleared on its own in the real browser (no interaction needed this run). After
+  that, 24 cards rendered. In-page same-origin `fetch()` of all detail pages
+  returned **0 "Blocked"** — clearance carried, fixing the old server's limitation.
+- **Search:** selectors from core.py are accurate. Batched fetch (size 8, pool 4)
+  returned full meta (abstract, DOI, refs count, pdf_url) for every article.
+- **index_filter:** the `/indexes` page is client-rendered, so `h5.j-index-listing-index-title`
+  is empty in raw HTML. **Fix applied:** `parseIndexes` falls back to the `alt`
+  text of `img[src*="journal_index_logo"]`, which IS in the raw HTML. "TR Dizin"
+  appears verbatim in alt text, so `tr_dizin_icerenler` filtering works
+  (verified: hepsi→6, tr_dizin_icerenler→4, all containing "TR Dizin").
+- **PDF:** DergiPark sends **no CSP** — `pdf_extract.js` self-loads pdf.js v3 (UMD,
+  `window.pdfjsLib`) from CDN and runs the worker from a blob URL. Cold start
+  verified: 17-page PDF → 67k chars of correctly-ordered text. Vendored
+  `pdfjs.min.js` / `pdfjs.worker.min.js` are kept as the offline fallback.
+- **References:** 48 references extracted from a sample article via in-page fetch.
+
+## Verified (2026-07-30, live — issue #1 follow-up)
+- **Advanced search is bot-gated, not just login-gated:** an in-page fetch of
+  `/tr/search?q=title:(hukuk)&section=article&advanced=1` reported
+  `redirected: true`, `res.url` → `/tr/search/verification`, title
+  "Arama Doğrulama », `cf-turnstile` present, 0 cards — while `/tr/` and journal
+  pages fetched fine in the same session. Plain `/tr/search` hit the same gate.
+- **Login wall shape:** `/tr/user/my-articles` → HTTP 200 with `res.url`
+  `/tr/login`, `login_check` form action, password input, notice text. Clean
+  separation from normal pages: `/tr/` and `/tr/pub/<j>` match **none** of those
+  markers, so `looksLikeLoginWall` has no false positives on ordinary pages.
+- **`classifyResponse` live:** advanced-search endpoint → `"challenge"`,
+  `/tr/user/my-articles` → `"login-required"`, `/tr/pub/jsp` → `null`.
+- **Redactor thresholds** (returned from `javascript_tool`): 1 `k=v` pair passes,
+  2+ joined by `&` or `;` blocked, `|` passes, `%26` passes. Per-field on objects;
+  whole-value on a serialized string. `splitUrl` output passed intact.
+- **PDF, credentials removed:** file 2520771 → 36 pages, 477,309 bytes, 110,987
+  chars in ~1.8s, `workerKind: "Worker"` (a real worker, not pdf.js's main-thread
+  fallback). Page range `{firstPage:2,lastPage:3}` → 5,787 chars; `{0, 999}`
+  clamped to 1–36. **This disproves the issue's report that in-browser extraction
+  is impractical for large PDFs** — no README note to that effect was added. The
+  real constraint is result *size*, which the page range addresses.

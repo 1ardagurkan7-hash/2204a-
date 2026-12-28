@@ -1,0 +1,4 @@
+ndpvt-web/latex-document-skill
+https://github.com/ndpvt-web/latex-document-skill/blob/d7a7dec0d3d2e4fd642192b1168b23d9400ad72c/README.md
+## License
+MIT

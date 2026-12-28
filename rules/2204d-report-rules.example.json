@@ -1,0 +1,17 @@
+{
+  "program": "TÜBİTAK 2204-D",
+  "_aciklama": "Boş alanlar doğrulama bekler. Başvuru yılının resmî çağrısını, rehberini ve güncel ÜYZ belgesini kullanıcı doğruladıktan sonra doldurun. null, şartın bulunmadığı anlamına gelmez.",
+  "resmi_kaynak": {
+    "basvuru_yili": null,
+    "cagri_url": null,
+    "rehber_url": null,
+    "uyz_rehberi_url": null,
+    "dogrulama_tarihi": null,
+    "kullanici_dogruladi": false
+  },
+  "sayfa_siniri": {"en_az": null, "en_cok": null, "dahil_bolumler": null, "haric_bolumler": null, "dayanak": null},
+  "zorunlu_basliklar": {"sirali_liste": null, "dayanak": null},
+  "atif_formati": {"metin_ici": null, "kaynakca": null, "dayanak": null},
+  "anonimlik": {"zorunlu": null, "gizlenecek_bilgiler": null, "dosya_ustverisi": null, "dayanak": null},
+  "uyz_beyani": {"zorunlu": null, "konum": null, "gerekli_alanlar": null, "resmi_sablon": null, "dayanak": null}
+}
