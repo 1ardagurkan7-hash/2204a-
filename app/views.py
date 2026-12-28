@@ -4,6 +4,8 @@ import pandas as pd
 import streamlit as st
 from charts import (
     POWER_COLUMNS,
+    clock,
+    grid_spec,
     comfort_spec,
     png_from_frame,
     power_frame,
@@ -25,7 +27,8 @@ from scenarios import (
 )
 
 from otel.config import ANTALYA, DEVELOPMENT_SEEDS, TEST_SEEDS
-from otel.dispatch import RATES
+from otel.dispatch import FOLLOW, RATES, START, STOP, W
+from otel.grid_profile import PLAN_KW, RATED_KW, external_kw, grid_metrics
 from tek_oda.config import PROFILES
 
 FIELDS = PHYSICS_FIELDS
@@ -65,6 +68,8 @@ def describe(params):
                 "Sapma ±1 °C" if params["bias"] else "Sapma kapalı",
             ]
         )
+        if "grid" in params:
+            parts.append("Dış yük " + params["grid"])
         if params["profile"] == ANTALYA:
             parts.append("VARSAYIM")
     else:
@@ -176,6 +181,10 @@ def setup_card():
                 width="stretch",
             )
 
+        if room_count == 100:
+            st.segmented_control("Dış yük", ["pik", "400", "420"], key="grid",
+                                 format_func=lambda x: "Değişken pik" if x == "pik" else x + " kW",
+                                 required=True, default="pik", persist_state="session")
         action_cols = st.columns((2.2, 1), vertical_alignment="bottom")
         with action_cols[0]:
             if int(st.session_state.room_count) >= 2:
@@ -208,6 +217,8 @@ def current_params():
         "rate": float(st.session_state.get("rate", PANEL_DEFAULTS["rate"])),
         "bias": bool(st.session_state.bias),
     }
+    if room_count == 100:
+        params["grid"] = st.session_state.get("grid", "pik")
     if room_count == 1:
         for field in ("setpoint", "delta", "r", "c", "cop", "qi", "solar_peak"):
             params[field] = st.session_state[field]
@@ -253,6 +264,8 @@ def _cache_args(params):
     if params["room_count"] == 1:
         for field in ("setpoint", "delta", "r", "c", "cop", "qi", "solar_peak"):
             args[field] = params[field]
+    if "grid" in params:
+        args["grid"] = params["grid"]
     return args
 
 
@@ -266,32 +279,99 @@ def download(label, frame, name, scenario):
     )
 
 
+def transformer_card(result, params, summary):
+    grid = params["grid"]
+    external = external_kw(grid)
+    totals = {code: result[code.lower()].hotel.total_kw.to_numpy() + external for code in "ADEF"}
+    with st.card("Trafo ve pik yönetimi · 500 kVA",
+                 caption="Anma 475 kW · Plan 451,25 kW · Güç faktörü 0,95 · Sentetik dış yük",
+                 height="content"):
+        records = []
+        with st.grid(4, min_column_width=244, gap="small"):
+            for code, label in zip("ADEF", ("Normal", "Klasik", "Dönüş korumalı", "Öngörücü"),
+                                   strict=True):
+                total = totals[code]
+                values = grid_metrics(total)
+                records.append({"Kol": code, "Günlük aşım (dk)": values["minutes"],
+                                "Günlük aşım (kWh)": values["kwh"],
+                                "Yönetim aşımı (kWh)": grid_metrics(total[START:STOP])["kwh"],
+                                "Dönüş aşımı (kWh)": grid_metrics(total[STOP:FOLLOW])["kwh"],
+                                "Aşan 15 dk pencere": values["windows"]})
+                st.metric(f"{code} · {label}", f"{num(values['peak_kw'], 2)} kW",
+                          f"{values['minutes']} dk aşım · {num(values['kwh'], 3)} kWh",
+                          delta_color="off", delta_arrow="off", border=True,
+                          help="Günlük en yüksek dakikalık güç ve anma sınırı aşımı")
+        resolution = st.segmented_control("Trafo ölçümü", ["1 dk", "15 dk"], default="15 dk",
+                                           required=True, key="grid_step")
+        step = 1 if resolution == "1 dk" else W
+        data = pd.DataFrame({k: v.reshape(-1, step).mean(axis=1) for k, v in totals.items()})
+        data["Anma"] = RATED_KW
+        data["Plan"] = PLAN_KW
+        data.insert(0, "saat", [clock(i * step) for i in data.index])
+        view = data.iloc[(START - 30) // step:(FOLLOW + 30) // step + 1]
+        st.echarts_chart(grid_spec(view), height=360, key="grid_chart",
+                         alt="Trafo aktif gücü, anma ve plan sınırları")
+        table = pd.DataFrame(records)
+        table["Ek pik (kW)"] = summary.rebound_kw
+        table["Konfor (°C·dk)"] = summary.violation_c_min
+        st.dataframe(table, hide_index=True)
+        change = records[0]["Günlük aşım (kWh)"] - records[-1]["Günlük aşım (kWh)"]
+        if records[-1]["Günlük aşım (dk)"] == 0:
+            message = "F anma sınırını aşmadı."
+            if records[0]["Günlük aşım (dk)"] == 0:
+                message += " Müdahalesiz koşu da sınır içinde kaldı."
+        elif change == 0:
+            message = "F ile günlük anma aşım enerjisi A ile aynı kaldı."
+        else:
+            direction = "azaldı" if change > 0 else "arttı"
+            message = f"F ile günlük anma aşım enerjisi A’ya göre {num(abs(change), 4)} kWh {direction}."
+        difference = records[-1]["Günlük aşım (dk)"] - records[0]["Günlük aşım (dk)"]
+        if difference:
+            trend = "uzadı" if difference > 0 else "kısaldı"
+            message += f" Aşım süresi {abs(difference)} dakika {trend}."
+        st.write(message)
+        st.caption("Kartlar ve aşım enerjileri dakikalık seriden hesaplanır. Ek pik, dönüşte "
+                   "A’ya göre en yüksek pozitif dakikalık farktır.")
+        name = _filename(params) + f"_{step}dk"
+        with st.container(horizontal=True):
+            download("Trafo CSV", data, name, params)
+            download("Aşım CSV", table, name + "_asim", params)
+            st.download_button("Trafo PNG", lambda: png_from_frame(
+                view, list(data.columns[1:]), "Trafo ve pik yönetimi", "kW"),
+                name + ".png", "image/png", on_click="ignore")
+
+
 def hotel_results(result, params):
     a, d, e = result["a"], result["d_arm"], result["e_arm"]
-    win, summary = comparison_frames(result["a"].windows, d, e)
+    f = result.get("f_arm")
+    win, summary = comparison_frames(result["a"].windows, d, e, f)
+    if f:
+        transformer_card(result, params, summary)
     comfort = result["comfort"]
     violation = float(summary.violation_c_min.max())
-    e_red = e.stats["reduction_kw"]
+    focus = f or e
+    tag = "F" if f else "E"
+    reduction = focus.stats["reduction_kw"]
     d_rebound = d.stats["rebound_kw"]
-    e_rebound = e.stats["rebound_kw"]
-    day_peak = float(e.power.mean_kw.max())
+    rebound = focus.stats["rebound_kw"]
+    day_peak = float(focus.power.mean_kw.max())
     a_day_peak = float(a.windows.mean_kw.max())
     d_day_peak = float(d.power.mean_kw.max())
 
-    with st.grid(4, gap="small"):
+    with st.grid(4, min_column_width=244, gap="small"):
         st.metric(
-            "Güç azaltımı (E)",
-            f"{num(e_red, 3)} kW",
-            f"{signed_pct(e.stats['overall_hotel_pct'])} · Klasik {num(d.stats['reduction_kw'], 3)} kW",
+            f"Güç azaltımı ({tag})",
+            f"{num(reduction, 3)} kW",
+            f"{signed_pct(focus.stats['overall_hotel_pct'])} · Klasik {num(d.stats['reduction_kw'], 3)} kW",
             border=True,
             height="stretch",
             delta_color="off",
             delta_arrow="off",
-            help="Yönetim sırasında güç azaltımı. Dönüş korumalı (E) ve klasik yönetim (D) olay ortalaması.",
+            help="Yönetim sırasında güç azaltımı. A ile yönetilen otelin iki saatlik ortalama güç farkı.",
         )
         st.metric(
             "Dönüş ek yükü",
-            f"{num(e_rebound, 3)} kW",
+            f"{num(rebound, 3)} kW",
             f"Klasik {num(d_rebound, 3)} kW",
             border=True,
             height="stretch",
@@ -300,7 +380,7 @@ def hotel_results(result, params):
             help="Dönüşteki ek yük / geri tepme. 14:30–16:30 arasındaki en yüksek pozitif dakikalık fark.",
         )
         st.metric(
-            "Günlük tepe güç (E)",
+            f"Günlük tepe güç ({tag})",
             f"{num(day_peak, 3)} kW",
             f"Normal {num(a_day_peak, 3)} · Klasik {num(d_day_peak, 3)} kW",
             border=True,
@@ -325,7 +405,7 @@ def hotel_results(result, params):
 
     with st.card(
         "Otel elektrik gücü karşılaştırması",
-        caption="Müdahalesiz (Normal), Klasik Yönetim (D), Dönüş Korumalı Yönetim (E) ve Hedef Tavanı.",
+        caption="Sabit 15 dakikalık ortalamalar ve yönetim hedefi.",
         height="content",
     ) as card:
         full = (
@@ -346,6 +426,8 @@ def hotel_results(result, params):
             win,
             full=full,
         )
+        if f:
+            frame["f_kw"] = f.power.mean_kw.to_numpy()[frame.dakika.to_numpy() // W]
         st.echarts_chart(
             power_spec(frame),
             height=420,
@@ -388,6 +470,7 @@ def scientific_hotel(result, win, summary, params, power, comfort):
         "violation_c_min": "Konfor ihlali (°C·dk)",
         "p90_p10_c": "Adalet · P90−P10 (°C)",
         "energy_kwh": "Günlük enerji (kWh)",
+        "top_share_pct": "Üst %10 yük payı (%)",
     }
     table = summary.set_index("kol")[list(labels)].T.astype(object)
     for field in table.index:
@@ -396,17 +479,20 @@ def scientific_hotel(result, win, summary, params, power, comfort):
             formatter = lambda v: f"{int(v)} / 8"
         elif field == "peak_start_s":
             formatter = lambda v: span(v // 60)
+        if field == "top_share_pct":
+            formatter = lambda v: "Müdahale yok" if pd.isna(v) else num(v, 2)
         table.loc[field] = table.loc[field].map(formatter)
+    f = result.get("f_arm")
     table.columns = [
         "Müdahalesiz (Normal)",
         "Klasik Yönetim",
         "Dönüş Korumalı Yönetim",
-    ]
+    ] + (["Öngörücü (F)"] if f else [])
     st.table(
         table.rename(index=labels).rename_axis("Ölçüt").reset_index(),
         hide_index=True,
         border="horizontal",
-        alt="Üç yöntemin olay, dönüş, konfor ve adalet ölçümleri",
+        alt="Yöntemlerin olay, dönüş, konfor ve adalet ölçümleri",
     )
     st.caption(
         "P90−P10 izinli dakika başına müdahale yükünün yüzdelik farkıdır. "
@@ -416,7 +502,7 @@ def scientific_hotel(result, win, summary, params, power, comfort):
 
     code = st.segmented_control(
         "Yönetim kolu",
-        ["Klasik Yönetim", "Dönüş Korumalı Yönetim"],
+        ["Klasik Yönetim", "Dönüş Korumalı Yönetim"] + (["Öngörücü (F)"] if f else []),
         default="Dönüş Korumalı Yönetim",
         required=True,
         key="journal_arm",
@@ -424,6 +510,8 @@ def scientific_hotel(result, win, summary, params, power, comfort):
     )
     arm = d if code == "Klasik Yönetim" else e
     tag = "D" if code == "Klasik Yönetim" else "E"
+    if code == "Öngörücü (F)":
+        arm, tag = f, "F"
     journal(arm.log.assign(kol=tag), _filename(params) + "_" + tag, params)
 
     name = _filename(params)
@@ -433,18 +521,22 @@ def scientific_hotel(result, win, summary, params, power, comfort):
         download(
             "Günlük güç CSV",
             result["a"].windows.rename(columns={"mean_kw": "mudahalesiz_kw"}).assign(
-                klasik_kw=d.power.mean_kw, donus_korumali_kw=e.power.mean_kw
+                klasik_kw=d.power.mean_kw, donus_korumali_kw=e.power.mean_kw,
+                **({"f_kw": f.power.mean_kw} if f else {})
             ),
             name + "_gun",
             params,
         )
         download("Konfor CSV", comfort, name + "_konfor", params)
-        power_png = power.rename(columns=POWER_COLUMNS)
+        columns = POWER_COLUMNS.copy()
+        if f:
+            columns["f_kw"] = "Öngörücü (F)"
+        power_png = power.rename(columns=columns)
         st.download_button(
             "Güç grafiği PNG",
             lambda: png_from_frame(
                 power_png,
-                list(POWER_COLUMNS.values()),
+                list(columns.values()),
                 "Otel elektrik gücü karşılaştırması",
                 "kW",
             ),
@@ -457,6 +549,7 @@ def scientific_hotel(result, win, summary, params, power, comfort):
                 "ortalama_fark_c": "Ortalama sıcaklık farkı (E)",
                 "en_yuksek_fark_c": "En yüksek sıcaklık farkı (E)",
                 "klasik_en_yuksek_fark_c": "En yüksek sıcaklık farkı (D)",
+                "f_max_c": "En yüksek sıcaklık farkı (F)",
                 "konfor_siniri_c": "Konfor üst sınırı (+1,0 °C)",
             }
         )
@@ -466,6 +559,7 @@ def scientific_hotel(result, win, summary, params, power, comfort):
                 "Ortalama sıcaklık farkı (E)",
                 "En yüksek sıcaklık farkı (E)",
                 "En yüksek sıcaklık farkı (D)",
+                "En yüksek sıcaklık farkı (F)",
                 "Konfor üst sınırı (+1,0 °C)",
             )
             if col in comfort_png.columns
@@ -617,6 +711,8 @@ def _filename(params):
     name = f"{params['room_count']}-oda_{weather}"
     if params["room_count"] >= 2:
         name += f"_tohum-{params['seed']}_hedef-{round(100 * params['rate'])}_sapma-{int(params['bias'])}"
+    if "grid" in params:
+        name += "_trafo-" + params["grid"]
     return name
 
 
@@ -641,7 +737,7 @@ def journal(log, name, scenario):
 
     labels = {
         "return_kw": "Tahmini ek dönüş (kW)",
-        "limit_kw": "Dönüş tavanı (kW)",
+        "limit_kw": "Karar tavanı (kW)",
         "projected_kw": "Adayla tahmin (kW)",
         "room_id": "Oda",
         "time_min": "Zaman",
