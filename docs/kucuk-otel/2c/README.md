@@ -39,7 +39,7 @@ Bu klasör, 25 odalı otel modelinde hangi kontrol bileşeninin olay içi güç 
 | `D-adalet` | 0,679 | 3,88 | 2,78 | 167 / 480 (%34,8) | 2,253 | 4,784 | 21,525 | 350,575 | 0,000 | 0,0224 | 12,72 |
 | `D-dönüş` | 0,710 | 4,05 | 2,92 | 175 / 480 (%36,5) | 2,200 | 4,782 | 21,299 | 350,582 | 0,000 | 0,0237 | 12,99 |
 | `D` | 0,670 | 3,82 | 2,73 | 164 / 480 (%34,2) | 2,270 | 4,804 | 21,542 | 350,571 | 0,000 | 0,0213 | 12,67 |
-| `E` | 0,232 | 1,32 | 0,50 | 30 / 480 (%6,3) | 3,021 | 1,202 | 18,325 | 350,593 | 0,000 | 0,0104 | 37,43 |
+| `E` | 0,232 | 1,32 | 0,53 | 32 / 480 (%6,7) | 3,023 | 1,166 | 18,291 | 350,592 | 0,000 | 0,0104 | 40,63 |
 
 ### Hedefe Göre Özet (Her Hedefte 20 Blok, 160 Pencere)
 
@@ -49,17 +49,17 @@ Bu klasör, 25 odalı otel modelinde hangi kontrol bileşeninin olay içi güç 
 | %5 | `D-adalet` | 0,641 | 3,67 | 92 / 160 | 4,565 | 21,378 | 0,0257 | 14,31 | 57,15 | 842,5 | 10,50 |
 | %5 | `D-dönüş` | 0,674 | 3,85 | 98 / 160 | 4,625 | 21,186 | 0,0265 | 14,52 | 56,65 | 829,3 | 9,70 |
 | %5 | `D` | 0,612 | 3,50 | 89 / 160 | 4,621 | 21,426 | 0,0224 | 14,16 | 57,70 | 850,3 | 10,75 |
-| %5 | `E` | 0,227 | 1,30 | 30 / 160 | 1,176 | 18,284 | 0,0104 | 39,62 | 5,10 | 76,0 | 1,80 |
+| %5 | `E` | 0,230 | 1,32 | 32 / 160 | 1,164 | 18,284 | 0,0104 | 41,04 | 5,00 | 73,3 | 1,65 |
 | %10 | `B-rastgele` | 0,702 | 4,01 | 47 / 160 | 4,785 | 21,463 | 0,0221 | 12,23 | 66,65 | 986,0 | 10,25 |
 | %10 | `D-adalet` | 0,716 | 4,09 | 46 / 160 | 4,866 | 21,535 | 0,0221 | 12,28 | 66,40 | 981,0 | 10,10 |
 | %10 | `D-dönüş` | 0,762 | 4,35 | 48 / 160 | 4,929 | 21,321 | 0,0231 | 12,50 | 66,25 | 963,8 | 9,95 |
 | %10 | `D` | 0,717 | 4,09 | 46 / 160 | 4,870 | 21,539 | 0,0221 | 12,28 | 66,40 | 981,3 | 10,10 |
-| %10 | `E` | 0,234 | 1,34 | 0 / 160 | 1,216 | 18,346 | 0,0104 | 36,33 | 5,55 | 83,3 | 1,50 |
+| %10 | `E` | 0,232 | 1,33 | 0 / 160 | 1,166 | 18,294 | 0,0104 | 40,43 | 5,00 | 74,3 | 1,00 |
 | %15 | `B-rastgele` | 0,721 | 4,11 | 29 / 160 | 4,797 | 21,453 | 0,0197 | 11,54 | 70,70 | 1047,0 | 11,30 |
 | %15 | `D-adalet` | 0,681 | 3,88 | 29 / 160 | 4,920 | 21,661 | 0,0194 | 11,57 | 70,75 | 1043,8 | 12,15 |
 | %15 | `D-dönüş` | 0,692 | 3,94 | 29 / 160 | 4,792 | 21,391 | 0,0215 | 11,96 | 70,75 | 1009,0 | 12,15 |
 | %15 | `D` | 0,681 | 3,88 | 29 / 160 | 4,921 | 21,662 | 0,0194 | 11,57 | 70,75 | 1043,8 | 12,15 |
-| %15 | `E` | 0,234 | 1,34 | 0 / 160 | 1,216 | 18,346 | 0,0104 | 36,33 | 5,55 | 83,3 | 1,50 |
+| %15 | `E` | 0,232 | 1,33 | 0 / 160 | 1,166 | 18,294 | 0,0104 | 40,43 | 5,00 | 74,3 | 1,00 |
 
 ### Komut ve Fiilî Bitiş Dağılımı (60 Blok Ortalaması)
 
@@ -69,7 +69,7 @@ Bu klasör, 25 odalı otel modelinde hangi kontrol bileşeninin olay içi güç 
 | `D-adalet` | 64,77 | 955,8 | 19,95 | 10,92 | 53,85 | 5,77 | 3,43 | 1,72 | 0,00 |
 | `D-dönüş` | 64,55 | 934,0 | 19,65 | 10,60 | 53,95 | 10,60 | 0,00 | 0,00 | 0,00 |
 | `D` | 64,95 | 958,4 | 19,95 | 11,00 | 53,95 | 5,73 | 3,47 | 1,80 | 0,00 |
-| `E` | 5,40 | 80,8 | 5,40 | 1,60 | 3,80 | 1,17 | 0,00 | 0,43 | 0,00 |
+| `E` | 5,00 | 73,9 | 5,00 | 1,22 | 3,78 | 1,22 | 0,00 | 0,00 | 0,00 |
 
 ---
 
@@ -82,7 +82,7 @@ Tablodaki `İ/E/K` üçlüsü sırasıyla sol kolun lehine **iyileşen / eşit /
 | `D − B-rastgele` | −0,021 / −0,019 (21/0/39) | −0,07 / 0,00 (7/43/10) | +0,021 / +0,038 (27/0/33) | +0,069 / +0,100 (18/0/42) | −0,0015 / 0,0000 (12/44/4) |
 | `D − (D-adalet)` | −0,009 / 0,000 (2/43/15) | −0,05 / 0,00 (1/55/4) | +0,020 / 0,000 (6/43/11) | +0,018 / 0,000 (6/43/11) | −0,0011 / 0,0000 (7/53/0) |
 | `D − (D-dönüş)` | −0,040 / −0,039 (0/20/40) | −0,18 / 0,00 (0/49/11) | +0,022 / +0,008 (26/3/31) | +0,243 / +0,203 (6/3/51) | −0,0024 / −0,0003 (32/28/0) |
-| `E − D` | −0,438 / −0,439 (0/0/60) | −2,23 / −2,00 (0/0/60) | −3,601 / −3,623 (60/0/0) | −3,217 / −3,217 (60/0/0) | −0,0109 / −0,0118 (43/8/9) |
+| `E − D` | −0,438 / −0,439 (0/0/60) | −2,20 / −2,00 (0/0/60) | −3,638 / −3,644 (60/0/0) | −3,252 / −3,269 (60/0/0) | −0,0109 / −0,0118 (43/0/17) |
 
 ![Aşama 2C altı kollu bileşen karşılaştırması](karsilastirma.png)
 
@@ -94,11 +94,11 @@ Tablodaki `İ/E/K` üçlüsü sırasıyla sol kolun lehine **iyileşen / eşit /
 2. **Geçmiş yük terimi (`D − (D-adalet)`) yüksek hedeflerde etkisiz:** 60 bloğun 43'ünde sonuç birebir aynıdır (`%10` hedefinde 17/20, `%15` hedefinde 19/20 blok tamamen eşit). Terim yalnızca `%5` hedefinde `P90−P10`'u hafifçe düşürür (`−0,0034 °C`, 7/13/0), ancak bunu ortalama `−0,029 kW` daha az olay azaltımı ve `+0,055 kW` daha yüksek dönüş ek piki pahasına yapar. Zorunlu 15 dk dinlenme kuralı, yüksek hedeflerde yük dağılımını zaten baskın biçimde eşitlediğinden geçmiş yük terimi tek başına sınırlı etki üretmektedir.
 3. **`D`'nin kademeli dönüşü (`D − (D-dönüş)`) günlük tepeyi düşürmedi, aksine artırdı:** `D`, ortak 14.30 bitişli `D-dönüş`'e göre 40/60 blokta daha az olay azaltımı (`−0,040 kW`), 51/60 blokta daha yüksek günlük 15 dk tepe (`+0,243 kW`) ve 31/60 blokta daha yüksek dönüş ek piki (`+0,022 kW`) verdi. Bitiş dağılımı olası açıklamayı göstermektedir: `D`'deki komutların ortalama `53,95 / 64,95`'i (%83,1) zaten 14.30'dan önce 15 dk azami süre sınırıyla sonlanmakta, 14.30 öncesinde ortalama `11,0` oda aktif kalmaktadır. Bu 11 odanın `5,73`'ü 14.30'da, `3,47`'si 14.35'te, `1,80`'i 14.40'ta serbest kalmaktadır; yani kademelendirme yalnızca 10 dakikalık dar bir pencereye (`14.30–14.40`) yayılmakta, bu nedenle tüm toparlanma enerjisi hâlâ aynı `[14.30, 14.45)` sabit 15 dk penceresine yığılmakta ve önceki komutların 5–10 dk daha uzun/farklı fazda bitmesi yeni çakışmalara yol açabilmektedir.
 4. **`E` yöntemi (`E − D`) dönüş pikini sertçe düşürürken olay azaltımını ve hedef isabetini ciddi biçimde feda ediyor:**
-   - **Olumlu yön:** `E`, 60/60 blokta dönüş ek pikini (`−3,601 kW`, ortalama `4,804 → 1,202 kW`) ve günlük 15 dk tepeyi (`−3,217 kW`, `21,542 → 18,325 kW`) düşürdü; konfor ihlali `0,000 °C·dk` kaldı.
-   - **Olumsuz ve kritik bulgu:** `E`, ortalama yalnızca **5,40 komut** (`80,8 oda-dk`, `5,40` farklı oda) vererek `D`'nin `64,95` komutunun (`958,4 oda-dk`) onda birinden az müdahale etmiştir. Bu nedenle olay içi azaltım 60/60 blokta gerilemiş (`0,670 → 0,232 kW`, `%3,82 → %1,32`), `%10` ve `%15` hedeflerinde **0 / 320 pencere isabeti** elde edilmiş, `%5` hedefinde ise yalnızca **30 / 160** pencere tutturulmuştur.
-   - **Adalet uyarısı:** `E`'nin `P90−P10` değeri (`0,0104 °C`) `D`'den (`0,0213 °C`) küçük görünse de bu üstünlük değildir; `E` odaların çoğuna hiç dokunmadığı için üst %10 yük payı `%12,67`'den **`%37,43`'e** fırlamıştır. Yani az sayıdaki oda tüm yükü taşımaktadır.
-   - **Günlük tepe uyarısı (`E − A`):** `E`, `D`'den çok daha düşük günlük tepe verse de 60/60 blokta müdahalesiz `A` temelinden hâlâ yüksektir (`E − A` ortalama `+0,666 kW`, aralık `[+0,530, +0,785] kW`). Ayrıca `E`'de 2/60 blokta 14.30 öncesinde aktif oda sayısı `0` olduğundan, bu iki blok dönüş kademelendirmesi hakkında sınırlı bilgi vermektedir.
-5. **Hedef kaçırılan bloklar ve fiziksel tavan:** 25 odalı otelde klima dışı yük sabit ~`10 kW`, klima yükü ise olay sırasında ortalama ~`7,5 kW`'tır. Hiçbir kol hiçbir blokta `%4,90`'ın üzerinde olay azaltımına ulaşamamıştır (`D-dönüş` en yüksek `%4,90`, `D` en yüksek `%4,59`, `E` en yüksek `%1,41`). Dolayısıyla `%10` ve `%15` toplam otel azaltım hedefleri 25 odalı bu kurulumda yalnızca tahmin hatasından değil, +1 °C konfor ve 15 dk dinlenme sınırları altında **fiziksel olarak da ulaşılamaz** düzeydedir.
+   - **Olumlu yön:** `E`, 60/60 blokta dönüş ek pikini (`−3,638 kW`, ortalama `4,804 → 1,166 kW`) ve günlük 15 dk tepeyi (`−3,252 kW`, `21,542 → 18,291 kW`) düşürdü; konfor ihlali `0,000 °C·dk` kaldı ve tüm komutlar 15 dk azami süre sınırı içinde planlanan bitişle tamamlandı.
+   - **Olumsuz ve kritik bulgu:** `E`, ortalama yalnızca **5,00 komut** (`73,9 oda-dk`, `5,00` farklı oda) vererek `D`'nin `64,95` komutunun (`958,4 oda-dk`) onda birinden az müdahale etmiştir. Bu nedenle olay içi azaltım 60/60 blokta gerilemiş (`0,670 → 0,232 kW`, `%3,82 → %1,32`), `%10` ve `%15` hedeflerinde **0 / 320 pencere isabeti** elde edilmiş, `%5` hedefinde ise yalnızca **32 / 160** pencere tutturulmuştur.
+   - **Adalet uyarısı:** `E`'nin `P90−P10` değeri (`0,0104 °C`) `D`'den (`0,0213 °C`) küçük görünse de bu üstünlük değildir; `E` odaların çoğuna hiç dokunmadığı için üst %10 yük payı `%12,67`'den **`%40,63`'e** fırlamıştır. Yani az sayıdaki oda tüm yükü taşımaktadır.
+   - **Günlük tepe uyarısı (`E − A`):** `E`, `D`'den çok daha düşük günlük tepe verse de 60/60 blokta müdahalesiz `A` temelinden hâlâ yüksektir (`E − A` ortalama `+0,632 kW`, aralık `[+0,498, +0,727] kW`).
+5. **Hedef kaçırılan bloklar ve fiziksel tavan:** 25 odalı otelde klima dışı yük sabit ~`10 kW`, klima yükü ise olay sırasında ortalama ~`7,5 kW`'tır. Hiçbir kol hiçbir blokta `%4,90`'ın üzerinde olay azaltımına ulaşamamıştır (`D-dönüş` en yüksek `%4,90`, `D` en yüksek `%4,59`, `E` en yüksek `%1,38`). Dolayısıyla `%10` ve `%15` toplam otel azaltım hedefleri 25 odalı bu kurulumda yalnızca tahmin hatasından değil, +1 °C konfor ve 15 dk dinlenme sınırları altında **fiziksel olarak da ulaşılamaz** düzeydedir.
 
 ## 5. Dosyalar
 

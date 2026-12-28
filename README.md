@@ -102,7 +102,7 @@ Komut [doğrulama klasöründeki](docs/dogrulama/README.md) koşu tablosunu, eş
 python -m otel.ablation
 ```
 
-Komut 25 odalı otelde 60 eşleştirilmiş blok (`2 profil × 10 geliştirme tohumu × 3 hedef`) boyunca `A`, `B-rastgele`, `D-adalet`, `D-dönüş`, `D` ve `E` kollarını çalıştırır (**360 koşu**) ve [2C çıktıları ile raporunu](docs/kucuk-otel/2c/README.md) üretir. Sonuçlar, `D`'nin 14.30–14.40 dar kademelendirmesinin günlük tepeyi düşürmediğini (`D − (D-dönüş)` günlük tepe `+0,243 kW`), geçmiş yük teriminin yüksek hedeflerde etkisiz kaldığını ve `E`'nin dönüş ek pikini sertçe düşürürken (`4,804 → 1,202 kW`) olay azaltımını ciddi biçimde kıstığını (`0,670 → 0,232 kW`) göstermektedir.
+Komut 25 odalı otelde 60 eşleştirilmiş blok (`2 profil × 10 geliştirme tohumu × 3 hedef`) boyunca `A`, `B-rastgele`, `D-adalet`, `D-dönüş`, `D` ve `E` kollarını çalıştırır (**360 koşu**) ve [2C çıktıları ile raporunu](docs/kucuk-otel/2c/README.md) üretir. Sonuçlar, `D`'nin 14.30–14.40 dar kademelendirmesinin günlük tepeyi düşürmediğini (`D − (D-dönüş)` günlük tepe `+0,243 kW`), geçmiş yük teriminin yüksek hedeflerde etkisiz kaldığını ve `E`'nin dönüş ek pikini sertçe düşürürken (`4,804 → 1,166 kW`) olay azaltımını ciddi biçimde kıstığını (`0,670 → 0,232 kW`) göstermektedir.
 
 ## 500 kVA sanal trafo yansıması
 
@@ -110,4 +110,4 @@ Komut 25 odalı otelde 60 eşleştirilmiş blok (`2 profil × 10 geliştirme toh
 python -m otel.transformer
 ```
 
-Komut 100 odalı otelde (`%80` doluluk, dolu odalarda `%100` izin, `40 kW` klima dışı taban, `101–110` tohumları, `%10` hedef) **60 otel serisi** üretip aynı serileri `400 kW` (ana) ve `420 kW` (stres) dış yüklerle (**120 trafo değerlendirmesi**) inceler; çıktılar [trafo raporunda](docs/trafo/README.md) yer alır. Ana senaryoda `A` 500 kVA (`475 kW`) anma sınırını hiç aşmazken `D` dönüş pikiyle `20/20` koşuda yeni anma aşımı yaratır (`+4,369 kWh` 15 dk), `E` ise bunu `D`'ye kıyasla belirgin biçimde azaltır (`0,035 kWh` 15 dk, `5/20` koşu) ancak `A`'ya göre sıfırlayamaz.
+Komut 100 odalı otelde (`%80` doluluk, dolu odalarda `%100` izin, `40 kW` klima dışı taban, `101–110` tohumları, `%10` hedef) **60 otel serisi** üretip aynı serileri `400 kW` (ana) ve `420 kW` (stres) dış yüklerle (**120 trafo değerlendirmesi**) inceler; çıktılar [trafo raporunda](docs/trafo/README.md) yer alır. Ana senaryoda `A` 500 kVA (`475 kW`) anma sınırını hiç aşmazken `D` dönüş pikiyle `20/20` koşuda yeni anma aşımı yaratır (`+4,369 kWh` 15 dk), `E` ise bunu `D`'ye kıyasla belirgin biçimde azaltır (`0,030 kWh` 15 dk, `5/20` koşu) ancak `A`'ya göre sıfırlayamaz.

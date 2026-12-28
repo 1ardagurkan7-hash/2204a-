@@ -9,7 +9,7 @@
   2. **Aşama 2A — 25 Odalı Normal Otel (`src/otel/`, `docs/kucuk-otel/`):** 25 oda (%80 dolu / 20 dolu / 5 boş), 24 saat dengeleme + 24 saat müdahalesiz ölçüm, 2 hava profili (`27–37 °C`, `29–40 °C`), 10 tohum tamamlandı (`191` test).
   3. **Aşama 2B — 25 Odada Akıllı Yönetim A vs D (`src/otel/dispatch.py`, `src/otel/paired.py`, `docs/kucuk-otel/2b/`):** 12:15 bildirim, 12:30–14:30 yönetim, 14:30–16:30 dönüş takibi, `±1 °C` dış hava tahmin sapması alt deneyi. Tüm gruplarda olay ortalaması düştü ve konfor ihlali `0 °C·dk` kaldı; ancak 5 dk kademeli dönüş ~45 dk toparlanma kuyruğunu tek başına bastıramadığı için dönüşte günlük zirve yükseldi (`227` test).
   4. **Jüri Paneli — Arayüz Adım 1 & 2 + PR #3 (`app/streamlit_app.py`, `tests/test_panel.py`):** Üç bölümlü (`Akıllı Yönetim`, `25 Odalı Otel`, `Tek Oda`) Streamlit 1.69 + Plotly 6.9 paneli, 5A görsel tasarım turu, 5 ekran boyutunda (`768×1024`–`1440×900`) Playwright doğrulaması, Türkçe senaryo meta sütunlu CSV/HTML/PNG dışa aktarım, Euler kararlılık kontrolü ve GitHub Actions CI (`.github/workflows/tests.yml`) tamamlandı (`554f27c`, **`244 passed`**). Bu üç sekme akışı sonraki tek ekran turunda kaldırıldı.
-  5. **Üç kollu panel ve ölçek doğrulaması** · [E](src/otel/rebound.py) her seçimde 15 dakikalık otel takvimini yeniden kurar. [Çalışma kuralları](docs/parametreler.md#a-d-ve-e-ölçek-doğrulaması) 25 odada 1–10 tohumlarıyla geliştirildi. [Raporda](docs/dogrulama/README.md) 10 benzersiz test tohumundan (`101–110`) türetilen 810 test karşılaştırması (`3 ölçek × 3 profil × 3 hedef × 3 sapma`) ayrı izlenir. Kalibre E ile 810 test karşılaştırmasının tamamında dönüş ek piki D’den düşük (`11,239 → 2,763 kW`), tamamında olay gücü A’dan düşük (`0,537 kW`) ve hepsinde konfor ihlali sıfırdır; hedefe uyan pencere `356 / 6480` (yalnız `%5` hedefinde) olmuş, günlük 15 dk tepe ise 810 koşulun tamamında A’nın üzerinde kalmıştır (`+1,687 kW`).
+  5. **Üç kollu panel ve ölçek doğrulaması** · [E](src/otel/rebound.py) her seçimde 15 dakikalık otel takvimini yeniden kurar. [Çalışma kuralları](docs/parametreler.md#a-d-ve-e-ölçek-doğrulaması) 25 odada 1–10 tohumlarıyla geliştirildi. [Raporda](docs/dogrulama/README.md) 10 benzersiz test tohumundan (`101–110`) türetilen 810 test karşılaştırması (`3 ölçek × 3 profil × 3 hedef × 3 sapma`) ayrı izlenir. Kalibre E (PR #6 bitiş/kazanç temizliği sonrası) ile 810 test karşılaştırmasının tamamında dönüş ek piki D’den düşük (`11,239 → 2,663 kW`), tamamında olay gücü A’dan düşük (`0,528 kW`) ve hepsinde konfor ihlali sıfırdır; hedefe uyan pencere `348 / 6480` (yalnız `%5` hedefinde) olmuş, günlük 15 dk tepe ise 810 koşulun tamamında A’nın üzerinde kalmıştır (`+1,630 kW`).
   6. **Aşama 2C ablasyon ve 500 kVA sanal trafo (`src/otel/ablation.py`, `src/otel/transformer.py`)** · 25 odada 6 kollu (`A`, `B-rastgele`, `D-adalet`, `D-dönüş`, `D`, `E`) 360 koşuluk bileşen analizi ([2C raporu](docs/kucuk-otel/2c/README.md)) ve 100 odada `400 / 420 kW` dış yüklü 120 trafo değerlendirmesi ([trafo raporu](docs/trafo/README.md)) tamamlandı.
   7. **Jüri paneli tek ekran akışı** · Sekmeler kalktı. Açılışta yalnız kurulum kartı vardır. 1 oda laboratuvar analizine, 2–100 oda A/D/E karşılaştırmasına gider. Grafikler Streamlit 1.69 `st.echarts_chart` (`axis` tooltip + `dataZoom`) kullanır.
 - **Açık sorular** · E'nin daha düşük dönüş yüküne karşılık kaybettiği olay azaltımı (`%10/%15` hedeflerinde `0` isabet) ve günlük tepe artışları yeni bir hedef-duyarlı dönüş kontrolü gerektirir. Kurallar değişirse `101–110` artık görülmüş veri sayılır; yeni doğrulama için ayrı tohumlar gerekir. `C` kolu, gerçek Antalya TMYx EPW verisi, canlı saha ve fiziksel tablet doğrulaması yapılmadı.
@@ -102,13 +102,13 @@ E için dönüş marjı 0,06 × tahmini tepe, dönüş skoru ağırlığı 0,8, 
 
 | 810 test koşulu | Eski E | Kalibre E |
 |---|---:|---:|
-| Hedefe uyan pencere (E) | 0 / 6480 | 356 / 6480 |
-| Olay azaltımı A−E, ortalama (kW) | 0,117 | 0,537 |
-| Dönüş ek piki E, ortalama (kW) | 0,893 | 2,763 |
+| Hedefe uyan pencere (E) | 0 / 6480 | 348 / 6480 |
+| Olay azaltımı A−E, ortalama (kW) | 0,117 | 0,528 |
+| Dönüş ek piki E, ortalama (kW) | 0,893 | 2,663 |
 | Dönüş ek piki D, ortalama (kW) | 11,239 | 11,239 |
-| Günlük 15 dk tepe E, ortalama (kW) | 40,837 | 42,361 |
+| Günlük 15 dk tepe E, ortalama (kW) | 40,837 | 42,304 |
 | Günlük 15 dk tepe A, ortalama (kW) | 40,675 | 40,675 |
-| Günlük tepe E−A, ortalama (kW) | 0,162 | 1,687 |
+| Günlük tepe E−A, ortalama (kW) | 0,162 | 1,630 |
 | Günlük tepe E−A, düştü / aynı / arttı | 126 / 252 / 432 | 0 / 0 / 810 |
 | En yüksek E konfor ihlali (°C·dk) | 0,000 | 0,000 |
 
@@ -116,7 +116,7 @@ E için dönüş marjı 0,06 × tahmini tepe, dönüş skoru ağırlığı 0,8, 
 
 ## Tur 2 · Aşama 2C bileşen analizi ve 500 kVA sanal trafo
 
-Sabitlenmiş `A`, `D` ve `E` davranışları korunarak (`src/tek_oda/`, `app/` ve `E` parametrelerine dokunulmadan) iki yeni deney betiği eklendi ve çalıştırıldı. Bu turda `pytest` çalıştırılmamıştır; eksik kollar, eşleştirme uyuşmazlıkları, sonlu olmayan değerler ve eksik zaman serileri her iki betiğin çalışma zamanı doğrulamalarıyla denetlenmiştir.
+Sabitlenmiş `A`, `D` ve `E` davranışları korunarak (`src/tek_oda/`, `app/` ve `E` parametrelerine dokunulmadan) iki yeni deney betiği eklendi ve çalıştırıldı. Eksik kollar, eşleştirme uyuşmazlıkları, sonlu olmayan değerler ve eksik zaman serileri her iki betiğin çalışma zamanı doğrulamalarıyla denetlenmiştir. *(PR #6 sonrası `E` bitiş/kazanç temizliğiyle her iki deney yeniden üretilmiş ve sayılar güncellenmiştir.)*
 
 ### 1. Aşama 2C — Altı kollu bileşen analizi (`python -m otel.ablation`)
 
@@ -125,21 +125,21 @@ Sabitlenmiş `A`, `D` ve `E` davranışları korunarak (`src/tek_oda/`, `app/` v
   - `D − B-rastgele`: Birleşik sıralama 60 bloğun 39'unda `B-rastgele`'den daha az azaltım (`−0,021 kW`), 42 blokta daha yüksek günlük 15 dk tepe (`+0,069 kW`) verdi; yalnız %5 hedefinde dönüş ek pikini (`−0,146 kW`) ve `P90−P10`'u hafifçe iyileştirdi.
   - `D − (D-adalet)`: 43/60 blokta (`%10`'da 17/20, `%15`'te 19/20) sonuç birebir aynıdır; yüksek hedeflerde zorunlu 15 dk dinlenme zaten baskındır.
   - `D − (D-dönüş)`: `D`'nin 14.30–14.40 arası dar kademeli dönüşü ortak 14.30 bitişine göre 51/60 blokta günlük 15 dk tepeyi artırdı (`+0,243 kW`) ve 40/60 blokta olay azaltımını düşürdü (`−0,040 kW`).
-  - `E − D` (yöntem paketi): `E` dönüş ek pikini (`4,804 → 1,202 kW`, 60/60) ve günlük 15 dk tepeyi (`21,542 → 18,325 kW`, 60/60) sertçe düşürür; ancak ortalama yalnızca `5,40` komut (`80,8 oda-dk`) verdiği için olay azaltımı `0,670 → 0,232 kW`'a düşer, `%10/%15` hedeflerinde `0 / 320` isabet alır, üst %10 yük payı `%12,67 → %37,43`'e çıkar ve 60/60 blokta günlük tepe `A`'dan yüksektir (`E − A = +0,666 kW`). Konfor ihlali tüm 360 koşuda `0,000 °C·dk`'dır.
+  - `E − D` (yöntem paketi): `E` dönüş ek pikini (`4,804 → 1,166 kW`, 60/60) ve günlük 15 dk tepeyi (`21,542 → 18,291 kW`, 60/60) sertçe düşürür; ancak ortalama yalnızca `5,00` komut (`73,9 oda-dk`) verdiği için olay azaltımı `0,670 → 0,232 kW`'a düşer, `%10/%15` hedeflerinde `0 / 320` isabet alır, üst %10 yük payı `%12,67 → %40,63`'e çıkar ve 60/60 blokta günlük tepe `A`'dan yüksektir (`E − A = +0,632 kW`). Konfor ihlali tüm 360 koşuda `0,000 °C·dk`'dır.
 
 ### 2. 500 kVA sanal trafo yansıması (`python -m otel.transformer`)
 
 - **Kurulum:** 100 oda, %80 doluluk, dolu odalarda %100 izin, `40,0 kW` klima dışı taban yük, `27–37 °C` ve `29–40 °C`, `101–110` tohumları, `%10` hedef, `A / D / E` → **60 otel serisi** iki dış yükle (`Bₜ = 400 kW` ana senaryo ve `Bₜ = 420 kW` stres senaryosu) değerlendirilerek **120 trafo değerlendirmesi** üretildi ([rapor](docs/trafo/README.md), `docs/trafo/`). `101–110` tohumları daha önce `docs/dogrulama/` turunda kullanıldığından yeni bağımsız doğrulama değildir.
 - **Temel bulgular:**
-  - **Ana senaryo (`400 kW`):** `A` kolunda 500 kVA (`475 kW`) anma sınırı hiç aşılmaz (`0/20`). `D` kolu dönüş piki nedeniyle **20/20 koşuda yeni anma aşımı** yaratır (15 dk ort. maks. `485,89 kW` / `%102,29`, `4,369 kWh`; dakikalık `40,50 dk`, `4,789 kWh`). `E` bunu `D`'ye göre sertçe azaltır (`E − D`: `−12,53 kW` tepe, `−4,334 kWh` 15 dk anma aşımı), ancak `A`'ya göre sıfır değildir (15 dk `5/20` koşuda `0,035 kWh`, dakikalık `10/20` koşuda `6,85 dk` / `0,114 kWh`). Plan tavanında (`451,25 kW`) günlük toplam aşım enerjisi hemen hemen değişmez (`D − A = −0,139 kWh`, `E − A = +0,030 kWh`); aşım yönetimden dönüşe taşınır.
-  - **Stres senaryosu (`420 kW`):** Plan tavanı tüm gün aşılır (`96/96` pencere, `1.440/1.440` dk); taban açığı tek başına `6,75–10,75 kW` (ort. `8,77 kW`, `210,37 kWh/gün`). Anma sınırında `D` tepeyi `505,89 kW` (`%106,50`) düzeyine çıkarırken `E` `493,35 kW`'ta (`%103,86`) tutar; günlük net aşım enerjisi her iki kolda da `A`'dan hafifçe yüksektir (`D +0,013`, `E +0,055 kWh`).
+  - **Ana senaryo (`400 kW`):** `A` kolunda 500 kVA (`475 kW`) anma sınırı hiç aşılmaz (`0/20`). `D` kolu dönüş piki nedeniyle **20/20 koşuda yeni anma aşımı** yaratır (15 dk ort. maks. `485,89 kW` / `%102,29`, `4,369 kWh`; dakikalık `40,50 dk`, `4,789 kWh`). `E` bunu `D`'ye göre sertçe azaltır (`E − D`: `−12,62 kW` tepe, `−4,339 kWh` 15 dk anma aşımı), ancak `A`'ya göre sıfır değildir (15 dk `5/20` koşuda `0,030 kWh`, dakikalık `10/20` koşuda `6,90 dk` / `0,113 kWh`). Plan tavanında (`451,25 kW`) günlük toplam aşım enerjisi hemen hemen değişmez (`D − A = −0,139 kWh`, `E − A = +0,030 kWh`); aşım yönetimden dönüşe taşınır.
+  - **Stres senaryosu (`420 kW`):** Plan tavanı tüm gün aşılır (`96/96` pencere, `1.440/1.440` dk); taban açığı tek başına `6,75–10,75 kW` (ort. `8,77 kW`, `210,37 kWh/gün`). Anma sınırında `D` tepeyi `505,89 kW` (`%106,50`) düzeyine çıkarırken `E` `493,27 kW`'ta (`%103,85`) tutar; günlük net aşım enerjisi her iki kolda da `A`'dan hafifçe yüksektir (`D +0,013`, `E +0,057 kWh`).
 
 ### Açık kalan noktalar
 
 - `E` yönteminin dönüş pikini bastırırken olay azaltımını (`%1,32`) aşırı kısması ve `D`'nin `14.30–14.40` kademelendirmesinin yetersiz kalması, gelecek turda yeni bir algoritma veya hedef-duyarlı dönüş kontrolü gerektirir (yeni kural değişikliğinde `101–110` yerine yeni test tohumları gerekir).
 - Önceki kayıtlardaki "810 bağımsız test" ifadesi gerçekte `10` benzersiz tohumun (`101–110`) 3 ölçek × 3 profil × 3 hedef × 3 sapma çarpımıdır; raporlarda koşu sayısı ile bağımsız tohum sayısı ayrı tutulmalıdır.
 - Sabit dış yük ve sabit `PF = 0,95` varsayımı nedeniyle trafo sıcaklığı, gerilim düşümü, gerçek saha ölçümü veya kesinti önleme iddiası kapsam dışındadır.
-- `C` kolu, gerçek Antalya TMYx EPW verisi, fiziksel tablet testi ve bu tur sonrası `pytest` doğrulaması açık kalmaktadır.
+- `C` kolu, gerçek Antalya TMYx EPW verisi ve fiziksel tablet testi açık kalmaktadır.
 
 ## Jüri paneli tek ekran yeniden tasarımı
 
@@ -152,11 +152,7 @@ Panel `app/` içinde tek ekrana alındı. `src/tek_oda/` ve `src/otel/` aynı ka
 - AppTest açılış, 1 oda, taslak uyarı, önbellek ve günlük kolunu kapsar. Playwright ile `768×1024`, `1024×768` ve `1440×900` boyutlarında 1 / 25 / 100 oda koşuları 0 yatay taşma ve 0 konsol hatası verdi.
 - Bu turun sonunda tam paket `260 passed`, aynı `1 failed` (`test_calendar_against_direct_projection`). Geçen test sayısındaki düşüş, eski üç sekmeli arayüz testlerinin yeni akış testleriyle değişmesindendir; motor testi silinmedi veya gevşetilmedi.
 
-## Uçtan uca son denetim (`main` düzeltmeleri ve ayrı öneri PR'ı)
+## Uçtan uca son denetim ve PR #6 sonrası çıktı yenilemesi
 
-Tüm paketler (`src/tek_oda/`, `src/otel/`, `app/`, `tests/`, `docs/`) sıfırdan denetlendi; mevcut yayımlanmış deney tablolarını (`docs/dogrulama/`, `docs/kucuk-otel/2c/`, `docs/trafo/`) geçersiz kılmayan kesin hatalar `main` üzerinde düzeltildi (**`264 passed`, `0 failed`**):
-
-- **İleri Euler kararlılık sınırı (`src/tek_oda/config.py`, `src/otel/config.py`):** Yalnız arayüz doğrulamasında bulunan `2·R·C > Δt` kararlılık koşulu doğrudan fizik motoru (`Config.__post_init__`) ve en küçük sapmalı oda (`HotelConfig.__post_init__`) düzeyine taşındı (`NaN` / taşma engellendi).
-- **Kırık CI testi (`tests/test_rebound.py`):** `test_calendar_against_direct_projection` içindeki yapay `forecast[0] = 100` kurulumu, kalibre `event_margin = -0,015` ile çarpıldığında negatif tavan (`-0,767 kW`) ürettiği için gerçekçi olay sonrası bütçe (`forecast = 2,0`, `forecast[START] = 0,7`) ile güncellendi; `ReboundDispatcher` takvim matematiği ve erken konfor kesmesi doğrulandı.
-- **Panel ve belge tutarlılığı (`app/views.py`, `docs/parametreler.md`, `PROJECT_STATE.md`):** İlk KPI kartında Unicode eksi (`−`) işaretinin Streamlit tarafından yeşil yukarı ok olarak çizilmesi (`delta_color="off", delta_arrow="off"`) ve 1 oda çekmece başlığı düzeltildi; `docs/parametreler.md` içindeki silinmiş eski `E` formülü ve `PROJECT_STATE.md` üst özetindeki kalibrasyon öncesi sayılar güncel kodla eşitlendi.
-- **Tasarım kararı gerektiren eksik/fazla/saçma noktalar:** `E` kontrolcüsünün `15 dk` sınırını aşan bitiş adayları (`planned_min > start + 15`) üretip yürütmede süre sınırıyla kesilmesi, olay sonrası pencerenin kazanca katılması, negatif `event_margin` nedeniyle olayın ilk 90 dakikasında komut vermemesi, kullanılmayan `plotly` / `app/panel.css` kalıntıları ve paneldeki eksik karşılaştırma/girdi alanları `main` sonuçlarını bozmamak için **merge edilmeden ayrı bir Pull Request** olarak açıldı.
+1. **`main` kesin hata düzeltmeleri (`f515fee`):** `Config` ve `HotelConfig` içine `2·R·C > Δt` ileri Euler kararlılık kontrolü eklendi; kırık `test_calendar_against_direct_projection` testi düzeltildi; ilk KPI kartındaki yanıltıcı yeşil ok kapatıldı; `docs/parametreler.md` ve `PROJECT_STATE.md` kodla eşitlendi (**`264 passed`, `0 failed`**).
+2. **PR #6 birleştirmesi (`271e834`) ve deney/belge eşitlemesi:** PR #6 (`src/otel/rebound.py` içinde 15 dk sınırını aşan sahte planlanan bitişlerin kaldırılması ve olay dışı kazancın elenmesi, ölü `app/panel.css` ile kullanılmayan `plotly` bağımlılığının silinmesi, panelde 1 oda `qi`/`solar_peak` girdileri, `A/D` günlük tepeleri, `D` konfor eğrisi ve 1 oda güç PNG indirmesi) birleştirildikten sonra etkilenen `docs/dogrulama/`, `docs/kucuk-otel/2c/` ve `docs/trafo/` CSV/PNG çıktıları ile ilgili raporlar ve `docs/parametreler.md` baştan üretilip güncellendi.

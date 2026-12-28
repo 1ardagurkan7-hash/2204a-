@@ -30,16 +30,16 @@ Dış yük `400 kW` iken otel için kalan plan bütçesi `51,25 kW`'tır (`40 kW
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 15 dk ort. | Günlük | `A` | 470,49 | 99,05 | 20 | 74,00 penc. | 69,85 penc. | 19,24 | 181,170 | 0,000 | 0,00 | 0,00 |
 | 15 dk ort. | Günlük | `D` | 485,89 | 102,29 | 20 | 73,85 penc. | 69,65 penc. | 34,64 | 181,031 | −0,139 | 0,25 | 0,40 |
-| 15 dk ort. | Günlük | `E` | 473,35 | 99,65 | 20 | 74,10 penc. | 69,75 penc. | 22,10 | 181,200 | +0,030 | 0,15 | 0,05 |
+| 15 dk ort. | Günlük | `E` | 473,27 | 99,64 | 20 | 74,05 penc. | 69,75 penc. | 22,02 | 181,200 | +0,030 | 0,10 | 0,05 |
 | 15 dk ort. | Yönetim | `A` | 470,49 | 99,05 | 20 | 8,00 penc. | 8,00 penc. | 19,24 | 37,370 | 0,000 | 0,00 | 0,00 |
 | 15 dk ort. | Yönetim | `D` | 472,37 | 99,45 | 20 | 8,00 penc. | 8,00 penc. | 21,12 | 31,870 | −5,500 | 0,00 | 0,00 |
-| 15 dk ort. | Yönetim | `E` | 470,49 | 99,05 | 20 | 8,00 penc. | 8,00 penc. | 19,24 | 35,472 | −1,898 | 0,00 | 0,00 |
+| 15 dk ort. | Yönetim | `E` | 470,49 | 99,05 | 20 | 8,00 penc. | 8,00 penc. | 19,24 | 35,511 | −1,860 | 0,00 | 0,00 |
 | 15 dk ort. | Dönüş | `A` | 469,09 | 98,76 | 20 | 8,00 penc. | 8,00 penc. | 17,84 | 31,556 | 0,000 | 0,00 | 0,00 |
 | 15 dk ort. | Dönüş | `D` | 485,89 | 102,29 | 20 | 8,00 penc. | 8,00 penc. | 34,64 | 36,590 | +5,034 | 0,00 | 0,00 |
-| 15 dk ort. | Dönüş | `E` | 473,35 | 99,65 | 20 | 8,00 penc. | 8,00 penc. | 22,10 | 33,405 | +1,849 | 0,00 | 0,00 |
+| 15 dk ort. | Dönüş | `E` | 473,27 | 99,64 | 20 | 8,00 penc. | 8,00 penc. | 22,02 | 33,349 | +1,793 | 0,00 | 0,00 |
 | Dakikalık | Günlük | `A` | 472,15 | 99,40 | 20 | 1119,80 dk | 970,25 dk | 20,90 | 182,313 | 0,000 | 0,00 | 0,00 |
 | Dakikalık | Günlük | `D` | 489,29 | 103,01 | 20 | 1119,05 dk | 968,00 dk | 38,04 | 182,247 | −0,066 | 5,05 | 5,80 |
-| Dakikalık | Günlük | `E` | 475,15 | 100,03 | 20 | 1119,80 dk | 967,45 dk | 23,90 | 182,365 | +0,053 | 2,35 | 2,35 |
+| Dakikalık | Günlük | `E` | 475,16 | 100,03 | 20 | 1120,15 dk | 967,95 dk | 23,91 | 182,358 | +0,045 | 2,10 | 1,75 |
 
 ### 2.2 Anma Sınırı (`475,0 kW` / `500 kVA`)
 
@@ -47,21 +47,21 @@ Dış yük `400 kW` iken otel için kalan plan bütçesi `51,25 kW`'tır (`40 kW
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 15 dk ort. | Günlük | `A` | 470,49 | 99,05 | 0 | 0,00 penc. | 0,00 penc. | 0,00 | 0,000 | 0,000 | 0,00 | 0,00 |
 | 15 dk ort. | Günlük | `D` | 485,89 | 102,29 | 20 | 2,70 penc. | 2,70 penc. | 10,89 | 4,369 | +4,369 | 2,70 | 0,00 |
-| 15 dk ort. | Günlük | `E` | 473,35 | 99,65 | 5 | 0,30 penc. | 0,30 penc. | 0,11 | 0,035 | +0,035 | 0,30 | 0,00 |
+| 15 dk ort. | Günlük | `E` | 473,27 | 99,64 | 5 | 0,30 penc. | 0,30 penc. | 0,10 | 0,030 | +0,030 | 0,30 | 0,00 |
 | 15 dk ort. | Yönetim | `A / D / E` | 470,49 / 472,37 / 470,49 | 99,05–99,45 | 0 | 0,00 penc. | 0,00 penc. | 0,00 | 0,000 | 0,000 | 0,00 | 0,00 |
 | 15 dk ort. | Dönüş | `D` | 485,89 | 102,29 | 20 | 2,70 penc. | 2,70 penc. | 10,89 | 4,369 | +4,369 | 2,70 | 0,00 |
-| 15 dk ort. | Dönüş | `E` | 473,35 | 99,65 | 5 | 0,30 penc. | 0,30 penc. | 0,11 | 0,035 | +0,035 | 0,30 | 0,00 |
+| 15 dk ort. | Dönüş | `E` | 473,27 | 99,64 | 5 | 0,30 penc. | 0,30 penc. | 0,10 | 0,030 | +0,030 | 0,30 | 0,00 |
 | Dakikalık | Günlük | `A` | 472,15 | 99,40 | 0 | 0,00 dk | 0,00 dk | 0,00 | 0,000 | 0,000 | 0,00 | 0,00 |
 | Dakikalık | Günlük | `D` | 489,29 | 103,01 | 20 | 40,50 dk | 36,60 dk | 14,29 | 4,789 | +4,789 | 40,50 | 0,00 |
-| Dakikalık | Günlük | `E` | 475,15 | 100,03 | 10 | 6,85 dk | 2,55 dk | 0,89 | 0,114 | +0,114 | 6,85 | 0,00 |
+| Dakikalık | Günlük | `E` | 475,16 | 100,03 | 10 | 6,90 dk | 2,55 dk | 0,96 | 0,113 | +0,113 | 6,90 | 0,00 |
 | Dakikalık | Yönetim | `D` | 476,23 | 100,26 | 18 | 3,35 dk | 2,00 dk | 1,26 | 0,046 | +0,046 | 3,35 | 0,00 |
 | Dakikalık | Dönüş | `D` | 489,29 | 103,01 | 20 | 37,15 dk | 36,60 dk | 14,29 | 4,742 | +4,742 | 37,15 | 0,00 |
-| Dakikalık | Dönüş | `E` | 475,15 | 100,03 | 10 | 6,85 dk | 2,55 dk | 0,89 | 0,114 | +0,114 | 6,85 | 0,00 |
+| Dakikalık | Dönüş | `E` | 475,16 | 100,03 | 10 | 6,70 dk | 2,55 dk | 0,96 | 0,112 | +0,112 | 6,70 | 0,00 |
 
 **Ana senaryo yorumu:**
 - `A` kolunda 500 kVA (`475 kW`) anma sınırı **hiç aşılmamaktadır** (`0 / 20` koşu, hem dakikalık hem 15 dk ortalamada).
 - `D` kolu, yönetim sırasındaki `−5,500 kWh` azaltımın neredeyse tamamını dönüş dönemine (`+5,034 kWh`) taşıdığı için **20 / 20 koşuda yeni anma sınırı aşımı yaratmaktadır** (15 dk ortalamada `2,70` pencere / `4,369 kWh`; dakikalıkta `40,50` gerçek dakika / `4,789 kWh`, maks. `%103,01`).
-- `E` kolu, `D`'ye göre bu yeni anma aşımını sertçe azaltır (`E − D`: 15 dk ortalamada `−12,53 kW` tepe, `−4,334 kWh` aşım; dakikalıkta `−14,14 kW` tepe, `−4,675 kWh` ve `−33,65` dk). Ancak **`E` de `A`'ya kıyasla sıfır aşım üretememiştir**: özellikle sıcak `29–40 °C` profilinde dönüşte 15 dk ortalamada `5 / 20` koşuda (`0,30` pencere, `0,035 kWh`), dakikalıkta `10 / 20` koşuda (`6,85` gerçek dakika, `0,114 kWh`) yeni anma aşımı oluşturmuştur.
+- `E` kolu, `D`'ye göre bu yeni anma aşımını sertçe azaltır (`E − D`: 15 dk ortalamada `−12,62 kW` tepe, `−4,339 kWh` aşım; dakikalıkta `−14,13 kW` tepe, `−4,676 kWh` ve `−33,60` dk). Ancak **`E` de `A`'ya kıyasla sıfır aşım üretememiştir**: özellikle sıcak `29–40 °C` profilinde dönüşte 15 dk ortalamada `5 / 20` koşuda (`0,30` pencere, `0,030 kWh`), dakikalıkta `10 / 20` koşuda (`6,90` gerçek dakika, `0,113 kWh`) yeni anma aşımı oluşturmuştur.
 - Plan tavanında (`451,25 kW`) günlük toplam aşım enerjisi belirgin biçimde azalmamıştır (`D − A = −0,139 kWh`, `E − A = +0,030 kWh`); aşım esas olarak yönetim saatlerinden dönüş saatlerine **taşınmıştır**.
 
 ---
@@ -89,23 +89,23 @@ Gürültülü klima dışı yük nedeniyle taban açığı sabit `8,75 kW` deği
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | Plan 451,25 kW | 15 dk ort. | Günlük | `A` | 490,49 | 103,26 | 96,0 penc. | 39,24 | 651,123 | 0,000 | 0,0 / 0,0 |
 | Plan 451,25 kW | 15 dk ort. | Günlük | `D` | 505,89 | 106,50 | 96,0 penc. | 54,64 | 651,150 | +0,027 | 0,0 / 0,0 |
-| Plan 451,25 kW | 15 dk ort. | Günlük | `E` | 493,35 | 103,86 | 96,0 penc. | 42,10 | 651,233 | +0,110 | 0,0 / 0,0 |
-| Plan 451,25 kW | 15 dk ort. | Yönetim | `A / D / E` | 490,49 / 492,37 / 490,49 | 103,26–103,66 | 8,0 penc. | 39,24–41,12 | 77,37 / 71,87 / 75,47 | 0 / −5,500 / −1,898 | 0,0 / 0,0 |
-| Plan 451,25 kW | 15 dk ort. | Dönüş | `A / D / E` | 489,09 / 505,89 / 493,35 | 102,97–106,50 | 8,0 penc. | 37,84–54,64 | 71,56 / 76,59 / 73,40 | 0 / +5,034 / +1,849 | 0,0 / 0,0 |
+| Plan 451,25 kW | 15 dk ort. | Günlük | `E` | 493,27 | 103,85 | 96,0 penc. | 42,02 | 651,225 | +0,102 | 0,0 / 0,0 |
+| Plan 451,25 kW | 15 dk ort. | Yönetim | `A / D / E` | 490,49 / 492,37 / 490,49 | 103,26–103,66 | 8,0 penc. | 39,24–41,12 | 77,37 / 71,87 / 75,51 | 0 / −5,500 / −1,860 | 0,0 / 0,0 |
+| Plan 451,25 kW | 15 dk ort. | Dönüş | `A / D / E` | 489,09 / 505,89 / 493,27 | 102,97–106,50 | 8,0 penc. | 37,84–54,64 | 71,56 / 76,59 / 73,35 | 0 / +5,034 / +1,793 | 0,0 / 0,0 |
 | Anma 475,0 kW | 15 dk ort. | Günlük | `A` | 490,49 | 103,26 | 57,45 penc. | 15,49 | 120,272 | 0,000 | 0,0 / 0,0 |
 | Anma 475,0 kW | 15 dk ort. | Günlük | `D` | 505,89 | 106,50 | 57,85 penc. | 30,89 | 120,285 | +0,013 | 0,6 / 0,2 |
-| Anma 475,0 kW | 15 dk ort. | Günlük | `E` | 493,35 | 103,86 | 57,35 penc. | 18,35 | 120,327 | +0,055 | 0,0 / 0,1 |
+| Anma 475,0 kW | 15 dk ort. | Günlük | `E` | 493,27 | 103,85 | 57,30 penc. | 18,27 | 120,329 | +0,057 | 0,0 / 0,15 |
 | Anma 475,0 kW | Dakikalık | Günlük | `A` | 492,15 | 103,61 | 870,00 dk | 17,15 | 120,862 | 0,000 | 0,0 / 0,0 |
 | Anma 475,0 kW | Dakikalık | Günlük | `D` | 509,29 | 107,22 | 868,90 dk | 34,29 | 120,874 | +0,013 | 5,9 / 7,0 |
-| Anma 475,0 kW | Dakikalık | Günlük | `E` | 495,15 | 104,24 | 869,65 dk | 20,15 | 120,923 | +0,062 | 0,95 / 1,30 |
+| Anma 475,0 kW | Dakikalık | Günlük | `E` | 495,16 | 104,24 | 869,15 dk | 20,16 | 120,921 | +0,059 | 0,50 / 1,35 |
 
 ---
 
 ## 4. `E − D` Eşleştirilmiş Özeti (20 Blok)
 
-- **Yönetim dönemi (`[12.30, 14.30)`):** `E`, `D`'den daha az müdahale ettiği için yönetim içi aşım enerjisi her iki senaryoda da `D`'den `+3,602 kWh` daha yüksektir (`E` yönetim içi aşımı `D` kadar düşüremez).
-- **Dönüş dönemi (`[14.30, 16.30)`):** `E`, dönüş tepe gücünü 15 dk ortalamada `−12,53 kW` (medyan `−12,69 kW`), dakikalıkta `−14,14 kW` (medyan `−14,28 kW`) düşürür; dönüş aşım enerjisini plan tavanında `−3,185 kWh`, ana senaryo anma sınırında ise 15 dk ortalamada `−4,334 kWh` (dakikalıkta `−4,628 kWh`, `−30,30` gerçek dakika) azaltır.
-- **Günlük net aşım enerjisi:** Plan tavanında `E − D` günlük net farkı `+0,169 kWh` (`400 kW`) ve `+0,083 kWh` (`420 kW`) ile hafifçe `E` aleyhinedir; buna karşın ana senaryonun `475 kW` anma sınırında `E − D = −4,334 kWh` (15 dk) / `−4,675 kWh` (dakikalık) ile belirgin biçimde `E` lehinedir.
+- **Yönetim dönemi (`[12.30, 14.30)`):** `E`, `D`'den daha az müdahale ettiği için yönetim içi aşım enerjisi her iki senaryoda da `D`'den `+3,641 kWh` daha yüksektir (`E` yönetim içi aşımı `D` kadar düşüremez).
+- **Dönüş dönemi (`[14.30, 16.30)`):** `E`, dönüş tepe gücünü 15 dk ortalamada `−12,62 kW` (medyan `−12,77 kW`), dakikalıkta `−14,13 kW` (medyan `−14,41 kW`) düşürür; dönüş aşım enerjisini plan tavanında `−3,241 kWh`, ana senaryo anma sınırında ise 15 dk ortalamada `−4,339 kWh` (dakikalıkta `−4,630 kWh`, `−30,45` gerçek dakika) azaltır.
+- **Günlük net aşım enerjisi:** Plan tavanında `E − D` günlük net farkı `+0,169 kWh` (`400 kW`) ve `+0,075 kWh` (`420 kW`) ile hafifçe `E` aleyhinedir; buna karşın ana senaryonun `475 kW` anma sınırında `E − D = −4,339 kWh` (15 dk) / `−4,676 kWh` (dakikalık) ile belirgin biçimde `E` lehinedir.
 
 ![500 kVA sanal trafo tek örnek koşul grafiği](trafo.png)
 
