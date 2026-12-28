@@ -1,0 +1,4 @@
+grid,blocks,exposed,prevented,introduced,active,lower_kwh,lower_minutes,comfort,p90_p10,fair_share,day_peak_ok,rebound_below_d,rebound_goal,reduction_goal
+400,120,9,0,0,10,1,2,120,120,0,116,120,115,0
+420,120,120,0,0,1,0,0,120,120,0,120,120,120,0
+pik,120,120,0,0,99,72,38,120,120,2,58,120,61,0

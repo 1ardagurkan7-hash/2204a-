@@ -64,8 +64,13 @@ def power_frame(a_windows, d_windows, e_windows, event_windows, *, full=True):
 
 def power_spec(frame):
     series = []
-    for column, name in POWER_COLUMNS.items():
-        style = POWER_STYLE[column]
+    labels = POWER_COLUMNS.copy()
+    styles = POWER_STYLE.copy()
+    if "f_kw" in frame:
+        labels["f_kw"] = "Öngörücü (F)"
+        styles["f_kw"] = {"color": "#2266CC", "width": 2.5, "type": "solid"}
+    for column, name in labels.items():
+        style = styles[column]
         item = {
             "type": "line",
             "name": name,
@@ -146,6 +151,9 @@ def comfort_spec(frame):
             "itemStyle": {"color": PURPLE},
         },
     ]
+    if "f_max_c" in frame:
+        series.append(dict(type="line", name="En yüksek sıcaklık farkı (F)", showSymbol=False,
+                           encode={"x": "saat", "y": "f_max_c"}, itemStyle={"color": "#2266CC"}))
     if "klasik_en_yuksek_fark_c" in frame.columns:
         series.append(
             {
@@ -229,7 +237,10 @@ def png_from_frame(frame, columns, title, ylabel, *, x="saat"):
     image = Figure(figsize=(12, 4.2), layout="constrained")
     axis = image.subplots(1, 1)
     styles = ["-", "--", ":", "-."]
-    colors = [NAVY, TEAL, AMBER, PURPLE]
+    colors = [NAVY, TEAL, AMBER, PURPLE, "#2266CC"]
+    if "Anma" in columns:
+        colors = [NAVY, AMBER, TEAL, "#2266CC", "#BA2334", "#64748B"]
+        styles = ["--", ":", "-", "-", "--", "--"]
     x_vals = np.arange(len(frame))
     for idx, column in enumerate(columns):
         y = frame[column].to_numpy(dtype=float)
@@ -240,6 +251,7 @@ def png_from_frame(frame, columns, title, ylabel, *, x="saat"):
             color=colors[idx % len(colors)],
             ls=styles[idx % len(styles)],
             lw=1.9,
+            drawstyle="steps-post" if "Anma" in columns else "default",
         )
     axis.set_title(title, color=NAVY, fontsize=13, fontweight="bold")
     axis.set_ylabel(ylabel)
@@ -254,3 +266,38 @@ def png_from_frame(frame, columns, title, ylabel, *, x="saat"):
     buffer = BytesIO()
     image.savefig(buffer, format="png", dpi=150, facecolor="white")
     return buffer.getvalue()
+
+
+def grid_spec(frame):
+    """Aynı dakikada dört kolu ve iki aktif güç eşiğini göster."""
+    series = []
+    for code, color, line in zip("ADEF", (NAVY, AMBER, TEAL, "#2266CC"),
+                                 ("dashed", "dotted", "solid", "solid"), strict=True):
+        series.append(dict(type="line", name=code, showSymbol=False, step="end",
+                           encode={"x": "saat", "y": code},
+                           itemStyle={"color": color}, lineStyle={"type": line, "width": 2}))
+    series[0]["markArea"] = {
+        "silent": True,
+        "data": [
+            [dict(name=name, xAxis=clock(left), itemStyle={"color": shade}),
+             dict(xAxis=clock(right))]
+            for name, left, right, shade in (
+                ("Yönetim", START, STOP, "rgba(0,118,111,0.07)"),
+                ("Dönüş", STOP, FOLLOW, "rgba(180,83,9,0.07)"),
+            )
+        ],
+    }
+    if frame[list("ADEF")].max().max() > frame["Anma"].iloc[0]:
+        series[0]["markArea"]["data"].append([
+            {"yAxis": float(frame["Anma"].iloc[0]), "itemStyle": {"color": "rgba(186,35,52,0.09)"}},
+            {"yAxis": float(frame[list("ADEF")].max().max())},
+        ])
+    for name, color in (("Anma", "#BA2334"), ("Plan", "#64748B")):
+        series.append(dict(type="line", name=name, showSymbol=False,
+                           encode={"x": "saat", "y": name}, itemStyle={"color": color},
+                           lineStyle={"type": "dashed", "width": 1.6}))
+    return dict(animation=False, legend={"top": 0}, tooltip={"trigger": "axis", "valueFormatter": "%.3f kW"},
+                grid={"left": 60, "right": 20, "top": 52, "bottom": 65},
+                dataset={"source": frame}, xAxis={"type": "category", "boundaryGap": False},
+                yAxis={"type": "value", "scale": True, "name": "kW"},
+                dataZoom=_zoom(), series=series)

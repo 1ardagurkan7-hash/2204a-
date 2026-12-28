@@ -10,6 +10,7 @@ from otel.config import ANTALYA, scenario
 from otel.dispatch import FOLLOW, MARGIN, STOP, Dispatcher
 from otel.paired import evaluate, managed, normal_forecast, outdoor_bias_c
 from otel.power import other_load_kw
+from otel.predictive import controller
 from otel.rebound import ReboundDispatcher
 from otel.report import _summary
 from otel.simulation import measure, simulate
@@ -237,7 +238,7 @@ def calculate(
     return a.windows, d, arm(ReboundDispatcher)
 
 
-def comparison_frames(a, d, e):
+def comparison_frames(a, d, e, f=None):
     """Sayılar hem karşılaştırma tablosu hem indirmeler için aynı kaynaktan gelir."""
     fields = ("forecast_kw", "gap_kw", "reduction_kw", "hotel_pct", "ac_pct", "hit", "excess_kwh")
     win = d.windows.rename(columns={k: "d_" + k for k in fields}).copy()
@@ -246,7 +247,13 @@ def comparison_frames(a, d, e):
     win["e_kw"] = e.windows.d_kw
     win["a_hit"] = win.a_kw <= win.target_kw
     records = []
-    for code, arm in (("A", None), ("D", d), ("E", e)):
+    arms = [("A", None), ("D", d), ("E", e)]
+    if f is not None:
+        arms.append(("F", f))
+        win["f_kw"] = f.windows.d_kw
+        for field in fields:
+            win["f_" + field] = f.windows[field]
+    for code, arm in arms:
         stats = arm.stats if arm else d.stats
         prefix = "d_" if arm else "a_"
         power = arm.power if arm else a
@@ -264,6 +271,7 @@ def comparison_frames(a, d, e):
                 energy_kwh=stats[prefix + "kwh"],
                 violation_c_min=stats[prefix + "violation_c_min"],
                 p90_p10_c=stats["p90_p10_c"] if arm else 0.0,
+                top_share_pct=stats["top_share_pct"] if arm else None,
                 offset_c=stats["offset"],
             )
         )
@@ -348,7 +356,7 @@ def jury_run(
     bias=False,
     **physics,
 ):
-    """Tek ekran paneli: 1 oda laboratuvar, 2–100 oda A/D/E karşılaştırması."""
+    """100 odada trafo farkındalıklı F kolunu da çalıştır."""
     if int(room_count) == 1:
         fields = {
             key: physics[key]
@@ -403,7 +411,13 @@ def jury_run(
     comfort = comfort_gaps(e_day).assign(
         klasik_en_yuksek_fark_c=comfort_gaps(d_day)["en_yuksek_fark_c"].to_numpy()
     )
+    extra = {}
+    if hotel.room_count == 100:
+        f_day, f_arm = arm(controller(physics.get("grid", "pik")))
+        extra = {"f": f_day, "f_arm": f_arm}
+        comfort["f_max_c"] = comfort_gaps(f_day)["en_yuksek_fark_c"]
     return {
+        **extra,
         "kind": "hotel",
         "a": measured,
         "d": d_day,

@@ -23,6 +23,8 @@ Açılışta yalnız **Simülasyon kurulumu** kartı görünür; grafik ve tablo
 - **1 oda** tek oda fizik ve konfor analizini çalıştırır: normal, 15 dakikalık müdahale, 60 dakikalık stres ve `0,3 °C` korumalı koşu. Antalya bu seçimde gizlenir. Fizik girdileri motor çağrısından önce doğrulanır.
 - **2–100 oda** otel akıllı yönetim karşılaştırmasını çalıştırır. Grafikte **Müdahalesiz (Normal)**, **Klasik Yönetim (D)**, **Dönüş Korumalı Yönetim (E)** ve **Hedef Tavanı** birlikte durur. Ayrı “25 Odalı Otel” veya “Tek Oda” sekmesi yoktur.
 
+**100 oda** seçildiğinde [trafo deneyi](docs/trafo/ongorucu/README.md) açılır. Dış yükü değişken pik, 400 kW veya 420 kW seçip simülasyonu başlatın. A/D/E yanında öngörücü F çalışır. Kartlar günün en yüksek dakikalık gücünü, 475 kW üzerindeki süreyi ve aşım enerjisini verir. Grafikte 1 dk ve 15 dk arasında geçiş yapabilirsiniz. Deneyle doğrudan karşılaştırmak için %10 hedef ve sapma kapalı seçin. F0 yalnız toplu deneyde kullanılır.
+
 2–100 odada iki sinüs profiline ek olarak çevrimdışı **Antalya (VARSAYIM)** seçilebilir. 1–10 geliştirme, 101–110 bağımsız test tohumlarıdır. Panelde ±1 °C seçeneği bu aralıktan tohumlu bir sapma çeker. [Toplu doğrulama](docs/dogrulama/README.md) iki uç değeri ayrı sınar.
 
 Sonuçların üstünde dört özet kartı vardır: yönetim sırasında güç azaltımı (`kW` ve `%`), dönüş ek yükü (klasik ile dönüş korumalı), günlük 15 dk tepe güç ve misafir konforu (`0 ihlal` / korundu veya aşım). Güç grafiğinin altında sabit boylu konfor grafiği, dolu odaların tercih sıcaklığına göre ortalama ve en yüksek farkı `+1,0 °C` sınırıyla gösterir. Yakınlaştırma grafik içindeki `dataZoom` ile yapılır.

@@ -1,5 +1,19 @@
 # Proje durumu
 
+## Faz 1 · F ve sanal trafo
+
+[Deney ve veriler](docs/trafo/ongorucu/README.md) · [Parametreler](docs/parametreler.md#f-ve-f0--trafo-bütçesi-deneyi)
+
+- 100 odalı panel A/D/E/F, toplu deney ayrıca F0 çalıştırır. %10 hedefte
+  10 geliştirme ve 20 kör tohumla 900 + 1.800 kol değerlendirmesi yapıldı.
+  201–220 artık görülmüş veri. Sonraki kural değişikliği için yeni tohumlar gerekli.
+- Değişken yükte F'nin günlük aşımı A’ya göre ortalama 0,047 kWh arttı.
+  Ek pik D’ye göre 19,299 → 1,656 kW, konfor ihlali sıfır. Üst %10 payı
+  müdahaleli günlerde %51,627. Tam önleme ve yük dağılımı hedefleri açık.
+- Sonraki araştırma sorusu sıcak dış hava sapmasında dönüşün yükü nasıl
+  değiştirdiği ve daha çok odaya daha dengeli görev verilip verilemeyeceği.
+  271 test geçti. Chromium’da 768 ve 1400 pikselde panel kontrol edildi.
+
 ## Yeni ajan / yeni oturum için tek seferlik devir özeti
 
 - **Proje:** TÜBİTAK 2204-A · **Otel Klima Yükü Yönetimi** (`https://github.com/1ardagurkan7-hash/2204a-`, dal `main`).

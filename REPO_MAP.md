@@ -2,7 +2,7 @@
 
 Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damgası içermez).
 
-## src/ — 22 Python dosyası
+## src/ — 25 Python dosyası
 
 - `src/otel/__init__.py` — Bağımsız odalardan oluşan müdahalesiz otel simülasyonu.
   - Sınıf veya fonksiyon tanımı yok.
@@ -58,6 +58,9 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def differences(data)`
   - `def plot(samples, output)`
   - `def report(output: Path, full = False)`
+- `src/otel/grid_profile.py` — Sentetik dış yük tahmini ve gerçekleşen trafo ölçümleri (docs/parametreler.md).
+  - `def external_kw(grid)`
+  - `def grid_metrics(total)`
 - `src/otel/paired.py` — A ile D veya E için eşleştirilmiş günler ve olay ölçümleri.
   - `def comfort(result)`
   - `def evaluate(a, d, ctl, normal_kw)`
@@ -70,6 +73,16 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `src/otel/power.py` — Klima dışı yük, otel sayaçları ve sabit güç pencereleri.
   - `def hotel_power(time_s: np.ndarray, outdoor_c: np.ndarray, readings: pd.DataFrame, cfg: HotelConfig, *, other = None)`
   - `def other_load_kw(cfg: HotelConfig, samples: int)`
+- `src/otel/predictive.py` — F0 ve F için ortak trafo bütçesi ve kayan ufuklu oda seçimi.
+  - `class GridDispatcher(ReboundDispatcher)`
+    - `def __init__(self, rate, normal_kw, base_kw, air, sun, *, grid, predictive)`
+    - `def _plan(self, now, start, right, candidates, expected, target, rooms, states)`
+  - `def controller(grid, predictive = True)`
+- `src/otel/predictive_validation.py` — %10 trafo deneyi. python -m otel.predictive_validation [--blind]
+  - `def block(job)`
+  - `def initial_day(profile, seed)`
+  - `def main()`
+  - `def metrics(a, day, ctl, forecast)`
 - `src/otel/rebound.py` — E: her karar anında aktif komutlarla yeniden kurulan otel güç takvimi.
   - `class ReboundDispatcher(Dispatcher)`
     - `def __init__(self, rate, normal_kw, base_kw, air, sun)`
@@ -150,21 +163,23 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
   - `def analytic_validation(base_cfg: Config | None = None, *, outdoor_c: float = 35.0, solar_kw: float = 0.4, hours: float = 4.0)`
   - `def run_sensitivity(base_cfg: Config | None = None, *, grid: dict[str, tuple[float, ...]] | None = None, cases: tuple[str, ...] = ('I', 'tf'))`
 
-## tests/ — 11 test dosyası, 104 test fonksiyonu
+## tests/ — 13 test dosyası, 110 test fonksiyonu
 
 - `tests/test_comparison.py` — 2 test fonksiyonu
 - `tests/test_config.py` — 4 test fonksiyonu
 - `tests/test_controller.py` — 8 test fonksiyonu
 - `tests/test_dispatch.py` — 23 test fonksiyonu
 - `tests/test_experiment.py` — 10 test fonksiyonu
+- `tests/test_grid_profile.py` — 2 test fonksiyonu
 - `tests/test_hotel.py` — 12 test fonksiyonu
 - `tests/test_metrics.py` — 6 test fonksiyonu
 - `tests/test_panel.py` — 15 test fonksiyonu
 - `tests/test_physics.py` — 4 test fonksiyonu
+- `tests/test_predictive.py` — 4 test fonksiyonu
 - `tests/test_rebound.py` — 12 test fonksiyonu
 - `tests/test_validation_and_sensitivity.py` — 8 test fonksiyonu
 
-## docs/ — 20 Markdown belgesi
+## docs/ — 21 Markdown belgesi
 
 - `docs/01-proje-kapsami.md` — # Kapsam · ## Sentetik otel
 - `docs/02-literatur-ve-ozgunluk.md` — # Literatür, araştırma soruları ve özgünlük · ## Literatür özeti · ## Araştırma soruları · ## Sınanabilir hipotezler · ## Özgünlük sınırı
@@ -183,6 +198,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `docs/kucuk-otel/2b/README.md` — # 25 odada normal çalışma (A) ve akıllı yönetim (D) · ## Ölçüm · ## Dönüş, konfor ve ikincil pik kök nedeni · ## Dış hava tahmin sapması (`δₐ = ±1 °C`) duyarlılığı · ## Yeniden üretim
 - `docs/kucuk-otel/2c/README.md` — # Aşama 2C — Altı Kollu Bileşen (Ablasyon) Analizi · ## 1. Deney Tasarımı ve Çalışma Sınırları · ## 2. Altı Kolun Genel Özeti (60 Eşleştirilmiş Blok) · ## 3. Dört Eşleştirilmiş Bileşen Karşılaştırması (60 Blok) · ## 4. Temel Bulgular ve Ters Örnekler · ## 5. Dosyalar
 - `docs/kucuk-otel/README.md` — # Aşama 2A · 25 odalı normal otel · ## Sonuçlar · ## Tohum 1 · dakika kayıtları · ## Grafikler
-- `docs/parametreler.md` — # Sayısal parametreler · ## Oda ve inverter · ## Fizik deneyi ve geçiş · ## Tek oda başlangıcı ve ölçüm kararları · ## Otel ve kontrol · ## Aşama 2A normal küçük otel · ## Deney ve değerlendirme · ## Sanal trafo ve örnek denetimi · ## Aşama 2B · 25 odada A ve D · ## A, D ve E ölçek doğrulaması
+- `docs/parametreler.md` — # Sayısal parametreler · ## Oda ve inverter · ## Fizik deneyi ve geçiş · ## Tek oda başlangıcı ve ölçüm kararları · ## Otel ve kontrol · ## Aşama 2A normal küçük otel · ## Deney ve değerlendirme · ## Sanal trafo ve örnek denetimi · ## Aşama 2B · 25 odada A ve D · ## A, D ve E ölçek doğrulaması · ## F ve F0 · Trafo bütçesi deneyi
 - `docs/tek-oda/README.md` — # İlk tek oda deneyinin sonuçları · ## Ana deney · Enerji, ikincil pik ve konfor · ## Konfor korumalı senaryo (60 dk pencere, erken sonlandırma) · ## Analitik doğrulama ve sayısal geçiş · ## Duyarlılık analizi · ## Zaman serisi grafikleri
 - `docs/trafo/README.md` — # 100 Odalı Otelin 500 kVA Sanal Trafo Üzerindeki Yük Yansıması · ## 1. Deney Kurulumu ve Çalışma Sınırları · ## 2. Ana Senaryo (`Bₜ = 400 kW`, 20 Profil-Tohum Bloğu Ortalaması) · ## 3. Stres Senaryosu (`Bₜ = 420 kW`, 20 Profil-Tohum Bloğu Ortalaması) · ## 4. `E − D` Eşleştirilmiş Özeti (20 Blok) · ## 5. Sınırlılıklar
+- `docs/trafo/ongorucu/README.md` — # 100 odalı otelde trafo bütçesi ve toparlanma · ## Kör sonuçlar · ## Değişken yükte eşleştirilmiş farklar · ## Deney düzeni · ## Fiziksel sınırlar · ## Ölçüm ve yeniden üretim

@@ -144,3 +144,43 @@ Bütün tabloların sütunları sembol, birim, değer, aralık veya duyarlılık
 | Güneş çarpanı (%) | 0, 0, 0, 0, 0, 0, 0, 10, 32, 53, 72, 88, 97 | 100, 92, 78, 56, 33, 14, 3, 0, 0, 0, 0, 0 |
 
 **VARSAYIM** · Hücre başına 10.000 eşleştirilmiş bootstrap örneği, rastgele sayı üreteci tohumu 2204. [Ölçütler](08-deney-tasarimi-ve-metrikler.md) ve [sonuçlar](dogrulama/README.md).
+
+## F ve F0 · Trafo bütçesi deneyi
+
+**VARSAYIM** · [Deney](trafo/ongorucu/README.md) için 100 oda, 80 dolu, dolularda tam izin,
+40 kW taban ve bağımsız ±%5 gürültü kullanılır. Hedef %10. İki sinüs profili
+(27–37 ve 29–40 °C), gerçekleşen hava sapması −1, 0 ve +1 °C. Geliştirme 1–10,
+kör sınama 201–220. Her tohumda tüm profiller, sapmalar, dış yükler ve kollar
+eşleşir. %95 aralıklar için yukarıdaki 10.000 tekrar ve 2204 tohumu kullanılır.
+
+**VARSAYIM** · 400 ve 420 kW sabit yüklerin yanında aşağıdaki dış yük dakika
+başlarında doğrusal enterpolasyonla hesaplanır. Profil önceden bilinen bir tarife
+gibi tüm kollarda aynıdır. Dış yük tahmin hatası bu deneyde sıfırdır.
+
+| Saat | 00.00 | 08.00 | 11.30 | 12.30 | 13.00 | 14.30 | 15.00 | 15.30 | 16.30 | 20.00 | 24.00 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dış yük (kW) | 330 | 370 | 395 | 404 | 407 | 404 | 404 | 404 | 400 | 380 | 330 |
+
+**VARSAYIM** · Dakika bütçesi 475 kW eksi dış yük eksi 2 kW (40 kW × %5)
+gürültü payıdır. Her 5 dakikada mevcut sabit pencere için kalan dakikaların
+ortalama bütçesi ile otel hedefinin büyüğü karar eşiğidir. Karşılaştırmada hedef
+hâlâ normal tahminin %90’ıdır. 12.15 yalnız bildirim, 12.30–14.25 karar zamanlarıdır.
+İzinli ve uygun odalardan günlük komut almamış olanları oda numarası eksi karar
+dakikasının oda sayısına göre kalanı artacak şekilde sırala. İlk 15 adayı dene,
+adım başına en fazla 2 odayı başlat. Komut +1 °C ve 5 dk sürer. 14.25’te başlayanların
+süresine oda numarasının 3 ile bölümünden kalan × 5 dk eklenir. Oda başına
+tek komut, 15 dk üst sınırı, 15 dk dinlenme, 3 dk kilit, +0,7 °C tahmin ve
+erken kesme sınırı geçerlidir. Oda tahmini her iki kolda 60 dk sürer.
+
+**VARSAYIM** · Öngörülen otel gücünün dakika bütçesi üzerindeki pozitif farkının
+karesini her dakika için topla. F0 ilk 5 dakikayı, F tüm 60 dakikayı hesaba katar.
+14.30 itibarıyla ağırlık 1’den 1,5’e çıkar. Adayın hem bu toplamı hem mevcut
+15 dk pencere ortalamasını düşürmesi gerekir. Kabulden sonra toplam güç
+tahminine adayın değişimini ekle. 14.30 sonrası yeni komut verilmez.
+
+**VARSAYIM** · Değişken pikte A’nın anmayı aştığı günlerin en az %90’ında tam
+önleme hedeflenir. Günlük aşım enerjisi ve süresi, olay ve dönüş bileşenleri,
+0 °C·dk ihlal, D’ye göre ek pik düşüşü, P90−P10 ≤ 0,025 °C ve üst %10 payı
+≤ %20 birlikte incelenir. Müdahalesiz günlerde pay tanımsızdır. İkincil ölçüler
+olay azaltımı ≥ 2 kW ve ≥ %3, ek pik ≤ 2 kW ve D’ye göre ≥ %75 düşüş,
+günlük 15 dk otel tepesi ≤ A. Tam önlemede eşik üstü dakika ve kWh sıfırdır.
