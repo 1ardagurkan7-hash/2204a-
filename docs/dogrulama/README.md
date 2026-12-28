@@ -1,6 +1,6 @@
 # Dönüş yükü ve günlük tepe
 
-E, bağımsız test kümesindeki 810 karşılaştırmanın 810’inde D’nin dönüş ek pikini düşürdü. Günlük 15 dk tepe için A’ya göre düşüş / eşitlik / artış sayıları 0 / 0 / 810 oldu.
+E, 101–110 tohumlarından türetilen 810 test karşılaştırmasının 810’unda D’nin dönüş ek pikini düşürdü. Bu 810 satır 10 benzersiz tohumun çarpımıdır. Günlük 15 dk tepe için A’ya göre düşüş / eşitlik / artış sayıları 0 / 0 / 810 oldu.
 
 | 810 test koşulu | Eski E | Kalibre E |
 |---|---:|---:|

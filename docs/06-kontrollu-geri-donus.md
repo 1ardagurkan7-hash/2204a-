@@ -12,6 +12,8 @@ Geçici ayar sırasında biriken ısı, eski ayara dönüşte kompresörlerin bi
 
 Aynı müdahale geçmişi ve cihaz durumundan eş zamanlı, sabit aralıklı ve [trafo yüküne göre dinamik](13-trafo-ve-sebeke-modeli.md) dönüşleri karşılaştır. Aynı dış koşulları ve zorunlu dönüşleri koru. Bu kıyas ana otel deneyine ek kol getirmez.
 
+Bu dinamik dönüş alt deneyi henüz koşulmadı. [F deneyi](trafo/ongorucu/README.md) yönetim sırasında trafo bütçesine göre oda seçer; bu alt deneyin yerine geçmez. 2C kaydı, D'nin 14.30–14.40 kademeli dönüşünün ortak 14.30 bitişine göre ek piki düşürmediğini gösterir.
+
 ## E ile dönüş planlaması
 
 [Parametreler](parametreler.md#a-d-ve-e-ölçek-doğrulaması) · [E kontrolcüsü](../src/otel/rebound.py) · [Karşılaştırma](dogrulama/README.md)

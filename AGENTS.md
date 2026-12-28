@@ -1,10 +1,11 @@
 Her yeni oturumda tüm docs/ ve src/ dosyalarını baştan tarama; önce yalnızca PROJECT_STATE.md ve REPO_MAP.md oku.
+Rapor, jüri metni veya sonuç özeti yazılacaksa ardından [RAPOR_BRIFING.md](RAPOR_BRIFING.md) dosyasını oku. Sayıyı brifingdeki kaynak CSV ile kontrol et.
 Diğer belge ve kod dosyalarını yalnızca aktif görev doğrudan gerektiriyorsa aç.
 `update-map.yml` iş akışı `main` dalına otomatik `REPO_MAP.md` güncellemesi gönderebileceğinden, commit/push öncesi `git pull --rebase` yap ve mümkünse `python3 scripts/update_map.py` çalıştırarak `REPO_MAP.md`'yi aynı commit'te güncel tut.
 
 # Projeyi devralan ajan için çalışma talimatı
 
-[Proje tanımını](README.md), [güncel durumu](PROJECT_STATE.md) ve [yol haritasını](docs/09-gelistirme-yol-haritasi.md) oku. Geliştirme başladı; aktif aşama ve çalışma sınırları `PROJECT_STATE.md` ve `docs/09-gelistirme-yol-haritasi.md` üzerinden takip edilir.
+[Proje tanımını](README.md), [güncel durumu](PROJECT_STATE.md), [rapor brifingini](RAPOR_BRIFING.md) ve [yol haritasını](docs/09-gelistirme-yol-haritasi.md) oku. Deney kayıtları duruyor; aktif iş rapor yazımıdır. Çalışma sınırları `PROJECT_STATE.md`, `RAPOR_BRIFING.md` ve `docs/09-gelistirme-yol-haritasi.md` üzerinden takip edilir.
 
 ## Her yeni görevde beceri seçimi
 

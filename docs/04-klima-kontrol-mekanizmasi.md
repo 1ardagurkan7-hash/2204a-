@@ -13,9 +13,11 @@ Her seçim anında aynı pencerenin toplam gücünü mevcut komutlar sürerken t
 | E | D puanı, öngörülen dönüş yüküyle uygunluk filtresi | [Pencere bütçesi](06-kontrollu-geri-donus.md#e-ile-dönüş-planlaması) |
 | D−adalet | Yalnız güç puanı | Kademeli |
 | D−dönüş | D ile aynı puan | Ortak |
+| F0 | Trafo bütçesi, 5 dk öngörü | [F deneyi](trafo/ongorucu/README.md) |
+| F | Trafo bütçesi, 60 dk öngörü | [F deneyi](trafo/ongorucu/README.md) |
 
 Birleşik puan = wₚ × güç + wᵧ × geçmiş yükün ölçek üst sınırına uzaklığı + wₜ × son müdahaleden geçen süre. Her girdiyi [puan aralığına](parametreler.md#otel-ve-kontrol) ölçekle. Yüksek puan önce gelir. Birleşik puan eşitse küçük oda numarası önceliklidir.
 
 **Sezgisel kapasite tahmini** için hedefe ulaşılsa da tüm uygun odaları kullan. Bu ek referansı ana kollardan ayrı raporla. Matematiksel üst sınır iddiası taşımaz.
 
-2B’de A ve D çalıştırıldı. [Ölçekleme ve tahmin varsayımları](parametreler.md#aşama-2b--25-odada-a-ve-d) · [Kararlar ve ölçümler](kucuk-otel/2b/README.md)
+Koşulan kollar: 2B’de A ve D; 2C’de A, B-rastgele, D−adalet, D−dönüş, D ve E; ölçek doğrulamasında A, D ve E; F deneyinde A, D, E, F0 ve F. Eski B kolu ve C kolu koşulmadı. 2C’deki B-rastgele, eski döngüsel B kolu değildir. [Ölçekleme ve tahmin varsayımları](parametreler.md#aşama-2b--25-odada-a-ve-d) · [2B](kucuk-otel/2b/README.md) · [2C](kucuk-otel/2c/README.md) · [F](trafo/ongorucu/README.md)
