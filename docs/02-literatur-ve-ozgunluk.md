@@ -14,9 +14,9 @@ Klima yüklerinin talep yanıtı (demand response) kapsamında kullanımı uzun 
 
 ## Sınanabilir hipotezler
 
-- **H1 (Konfor koruması — Aşama 1'de sınandı):** `+1 °C` müdahalede termostat üst bandı (`+0,5 °C`) gerçek konfor sınırını (`+1 °C`) aşmaya izin verir; `m = 0,3 °C` güvenlik payıyla erken sonlandırma, komut sonrası sıcaklık artışına rağmen konfor ihlalini sıfıra indirir.
-- **H2 (Adil oda seçimi — Aşama 3'te sınanacak):** Birleşik puanlı seçim (Kol D), yalnız güç öncelikli seçime (Kol C ve D−adalet) göre hedef başarısında `≤ 2` yüzde puan fark içinde kalarak `P90−P10` geçmiş yük dağılımını azaltır.
-- **H3 (Kademeli dönüş — Aşama 3 ve 4'te sınanacak):** Kademeli geri dönüş (Kol D), aynı seçim kuralıyla ortak dönüşe (Kol D−dönüş) göre olay sonrası 120 dakikalık penceredeki en yüksek ek güç zirvesini azaltır.
+- **H1 (Konfor koruması — Aşama 1'de sınandı):** `+1 °C` müdahalede termostat üst bandı (`+0,5 °C`) gerçek konfor sınırını (`+1 °C`) aşmaya izin verir; `m = 0,3 °C` güvenlik payıyla erken sonlandırma, komut sonrası sıcaklık artışına rağmen konfor ihlalini sıfıra indirir. [Tek oda kaydı](tek-oda/README.md#konfor-korumalı-senaryo-60-dk-pencere-erken-sonlandırma): korumasız 60 dk streste ihlal `37–38 dk`, `m = 0,3 °C` ile `0`, `m = 0,0 °C` ile `3–4 dk`.
+- **H2 (Adil oda seçimi — yazıldığı haliyle tam sınanmadı):** Birleşik puanlı seçim (Kol D), yalnız güç öncelikli seçime (Kol C ve D−adalet) göre hedef başarısında `≤ 2` yüzde puan fark içinde kalarak `P90−P10` geçmiş yük dağılımını azaltır. Kol C koşulmadı. [2C kaydı](kucuk-otel/2c/README.md) D ile D−adalet'i 25 odada ve geliştirme tohumlarıyla karşılaştırdı: 60 bloğun 43'ünde sonuç aynı, `P90−P10` farkı ortalama `−0,0011 °C`, isabet D `164/480`, D−adalet `167/480`. Bu kayıt H2'yi desteklemez.
+- **H3 (Kademeli dönüş — 2C'de sınandı, desteklenmedi):** Kademeli geri dönüş (Kol D), aynı seçim kuralıyla ortak dönüşe (Kol D−dönüş) göre olay sonrası 120 dakikalık penceredeki en yüksek ek güç zirvesini azaltır. [2C kaydı](kucuk-otel/2c/README.md): `D − (D-dönüş)` ek pik farkı ortalama `+0,022 kW` (`26/3/31`); günlük 15 dk tepe `51/60` blokta daha yüksek (`+0,243 kW`). AS3 içindeki trafo yüküne duyarlı dinamik dönüş alt deneyi ayrıca koşulmadı. F, yönetim sırasında trafo bütçesine göre oda seçer; H3 karşılaştırmasının yerine geçmez.
 
 ## Özgünlük sınırı
 

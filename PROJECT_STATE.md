@@ -1,5 +1,7 @@
 # Proje durumu
 
+Rapor yazacak ajanlar önce [RAPOR_BRIFING.md](RAPOR_BRIFING.md) dosyasını okur. Aşağıdaki tarihçe bölümleri eski oturum notlarıdır. Güncel hipotez durumu [docs/02-literatur-ve-ozgunluk.md](docs/02-literatur-ve-ozgunluk.md), güncel sınırlılıklar [docs/11-riskler-ve-sinirliliklar.md](docs/11-riskler-ve-sinirliliklar.md) içindedir.
+
 ## Faz 1 · F ve sanal trafo
 
 [Deney ve veriler](docs/trafo/ongorucu/README.md) · [Parametreler](docs/parametreler.md#f-ve-f0--trafo-bütçesi-deneyi)
@@ -25,13 +27,14 @@
   4. **Jüri Paneli — Arayüz Adım 1 & 2 + PR #3 (`app/streamlit_app.py`, `tests/test_panel.py`):** Üç bölümlü (`Akıllı Yönetim`, `25 Odalı Otel`, `Tek Oda`) Streamlit 1.69 + Plotly 6.9 paneli, 5A görsel tasarım turu, 5 ekran boyutunda (`768×1024`–`1440×900`) Playwright doğrulaması, Türkçe senaryo meta sütunlu CSV/HTML/PNG dışa aktarım, Euler kararlılık kontrolü ve GitHub Actions CI (`.github/workflows/tests.yml`) tamamlandı (`554f27c`, **`244 passed`**). Bu üç sekme akışı sonraki tek ekran turunda kaldırıldı.
   5. **Üç kollu panel ve ölçek doğrulaması** · [E](src/otel/rebound.py) her seçimde 15 dakikalık otel takvimini yeniden kurar. [Çalışma kuralları](docs/parametreler.md#a-d-ve-e-ölçek-doğrulaması) 25 odada 1–10 tohumlarıyla geliştirildi. [Raporda](docs/dogrulama/README.md) 10 benzersiz test tohumundan (`101–110`) türetilen 810 test karşılaştırması (`3 ölçek × 3 profil × 3 hedef × 3 sapma`) ayrı izlenir. Kalibre E (PR #6 bitiş/kazanç temizliği sonrası) ile 810 test karşılaştırmasının tamamında dönüş ek piki D’den düşük (`11,239 → 2,663 kW`), tamamında olay gücü A’dan düşük (`0,528 kW`) ve hepsinde konfor ihlali sıfırdır; hedefe uyan pencere `348 / 6480` (yalnız `%5` hedefinde) olmuş, günlük 15 dk tepe ise 810 koşulun tamamında A’nın üzerinde kalmıştır (`+1,630 kW`).
   6. **Aşama 2C ablasyon ve 500 kVA sanal trafo (`src/otel/ablation.py`, `src/otel/transformer.py`)** · 25 odada 6 kollu (`A`, `B-rastgele`, `D-adalet`, `D-dönüş`, `D`, `E`) 360 koşuluk bileşen analizi ([2C raporu](docs/kucuk-otel/2c/README.md)) ve 100 odada `400 / 420 kW` dış yüklü 120 trafo değerlendirmesi ([trafo raporu](docs/trafo/README.md)) tamamlandı.
-  7. **Jüri paneli tek ekran akışı** · Sekmeler kalktı. Açılışta yalnız kurulum kartı vardır. 1 oda laboratuvar analizine, 2–100 oda A/D/E karşılaştırmasına gider. Grafikler Streamlit 1.69 `st.echarts_chart` (`axis` tooltip + `dataZoom`) kullanır.
-- **Açık sorular** · E'nin daha düşük dönüş yüküne karşılık kaybettiği olay azaltımı (`%10/%15` hedeflerinde `0` isabet) ve günlük tepe artışları yeni bir hedef-duyarlı dönüş kontrolü gerektirir. Kurallar değişirse `101–110` artık görülmüş veri sayılır; yeni doğrulama için ayrı tohumlar gerekir. `C` kolu, gerçek Antalya TMYx EPW verisi, canlı saha ve fiziksel tablet doğrulaması yapılmadı.
-- **Değişmez çalışma kuralları:** Tüm sayısal girdiler yalnız [parametre tablosundan](docs/parametreler.md) alınır; kaynaksız değerler `VARSAYIM` etiketlidir. Çalıştırılmamış deney sonucu yazılmaz; bulgular sentetik simülasyon olarak sunulur (gerçek saha ölçümü veya kesinti önleme iddiası yok). Yeni oturumda önce yalnız `PROJECT_STATE.md` ve `REPO_MAP.md` okunur ([AGENTS.md](AGENTS.md)).
+  7. **Jüri paneli tek ekran akışı** · Sekmeler kalktı. Açılışta yalnız kurulum kartı vardır. 1 oda laboratuvar analizine, 2–99 oda A/D/E karşılaştırmasına, 100 oda A/D/E/F trafo karşılaştırmasına gider. Grafikler Streamlit 1.69 `st.echarts_chart` (`axis` tooltip + `dataZoom`) kullanır.
+  8. **F ve F0 trafo bütçesi** · [Kör sınama](docs/trafo/ongorucu/README.md) 201–220 tohumlarıyla yapıldı. Değişken yükte F'nin günlük aşımı A'ya göre ortalama `0,047 kWh` arttı. Tam önleme `0/120`. Ayrıntı [RAPOR_BRIFING.md](RAPOR_BRIFING.md) içindedir.
+- **Açık sorular** · Rapor yazımı başlayabilir; sonuç metni konforun korunduğunu, dönüş ek pikinin D'ye göre düştüğünü, günlük aşım ve güç hedeflerinin tutmadığını birlikte yazmalıdır. H2 yazıldığı haliyle tam sınanmadı çünkü Kol C koşulmadı. H3 2C'de desteklenmedi. `101–110` ve `201–220` görülmüş veridir. `C` kolu, `%60/%90` doluluk, dinamik dönüş alt deneyi, gerçek Antalya TMYx EPW, canlı saha ve fiziksel tablet doğrulaması yapılmadı.
+- **Değişmez çalışma kuralları:** Tüm sayısal girdiler yalnız [parametre tablosundan](docs/parametreler.md) alınır; kaynaksız değerler `VARSAYIM` etiketlidir. Çalıştırılmamış deney sonucu yazılmaz; bulgular sentetik simülasyon olarak sunulur (gerçek saha ölçümü veya kesinti önleme iddiası yok). Yeni oturumda önce yalnız `PROJECT_STATE.md` ve `REPO_MAP.md` okunur; rapor işinde ardından [RAPOR_BRIFING.md](RAPOR_BRIFING.md) okunur ([AGENTS.md](AGENTS.md)).
 
 ---
 
-**Güncel durum** · [A/D/E sonuçları](docs/dogrulama/README.md) · [Jüri paneli](README.md#jüri-paneli) · [Önceki A/D raporu](docs/kucuk-otel/2b/README.md) · Tek ekran jüri paneli
+**Güncel durum** · [Rapor brifingi](RAPOR_BRIFING.md) · [F sonuçları](docs/trafo/ongorucu/README.md) · [A/D/E sonuçları](docs/dogrulama/README.md) · [Jüri paneli](README.md#jüri-paneli)
 
 ## Aşama 1 iyileştirme oturumu özeti (diğer ajanlar için devir notu)
 
@@ -103,11 +106,14 @@ Başlangıç `30abb8e` (`240 passed`) üzerine PR #3 inceleme düzeltmeleriyle b
 
 ## Sıradaki iş ve açık kararlar
 
-- Fiziksel tablet cihazında ve canlı Streamlit Community Cloud yayınında son elden denetim henüz yapılmadı (yerel temiz kurulum ve Playwright dokunma emülasyonuyla doğrulandı).
-- Kullanıcı başlattığında **Aşama 2C**’de adalet ve kademeli dönüşün ayrı etkileri (`D`, `D−adalet`, `D−dönüş`, `B`, `C`) karşılaştırılacak. 2B bulgusuna göre 5 dk kademelendirme 45 dk toparlanma kuyruğuna yetmediğinden, 2C öncesinde dönüş kademe aralığının / toparlanma kontrolünün genişletilip genişletilmeyeceği karar altına alınmalıdır.
-- 100+ oda ölçeklemesi, sanal trafo aşaması ve Antalya TMYx EPW verisi kullanımı ileriki aşamalar için açık.
+Bu başlık eski bir oturum notuydu. 2C, 100 oda ölçeği ve sanal trafo sonradan tamamlandı. Güncel açık işler:
 
-[Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [HARITA.md](HARITA.md) · [AGENTS.md](AGENTS.md)
+- Rapor metni [RAPOR_BRIFING.md](RAPOR_BRIFING.md) kaydına göre yazılır. Yeni algoritma turu rapor taslağı için şart değildir.
+- Fiziksel tablet ve Streamlit Community Cloud son denetimi kayıtlı değil.
+- Kol C, `%60/%90` doluluk, dinamik dönüş alt deneyi ve gerçek Antalya TMYx EPW açık.
+- Yeni kural denenirse `101–110` ve `201–220` yerine yeni tohum gerekir.
+
+[Yol haritası](docs/09-gelistirme-yol-haritasi.md) · [HARITA.md](HARITA.md) · [AGENTS.md](AGENTS.md) · [RAPOR_BRIFING.md](RAPOR_BRIFING.md)
 
 
 ## E kalibrasyonu ve 10 test tohumundan türetilen 810 test koşulu
@@ -150,9 +156,11 @@ Sabitlenmiş `A`, `D` ve `E` davranışları korunarak (`src/tek_oda/`, `app/` v
 
 ### Açık kalan noktalar
 
-- `E` yönteminin dönüş pikini bastırırken olay azaltımını (`%1,32`) aşırı kısması ve `D`'nin `14.30–14.40` kademelendirmesinin yetersiz kalması, gelecek turda yeni bir algoritma veya hedef-duyarlı dönüş kontrolü gerektirir (yeni kural değişikliğinde `101–110` yerine yeni test tohumları gerekir).
+Bu alt başlık 2C ve sabit yüklü trafo turunun notudur. Sonraki F deneyi [üst bölümde](#faz-1--f-ve-sanal-trafo) ve [RAPOR_BRIFING.md](RAPOR_BRIFING.md) içindedir.
+
+- `E` yönteminin dönüş pikini bastırırken olay azaltımını (`%1,32`) aşırı kısması ve `D`'nin `14.30–14.40` kademelendirmesinin yetersiz kalması kayıtlıdır. F bu boşluğu günlük aşım hedefinde kapatmadı.
 - Önceki kayıtlardaki "810 bağımsız test" ifadesi gerçekte `10` benzersiz tohumun (`101–110`) 3 ölçek × 3 profil × 3 hedef × 3 sapma çarpımıdır; raporlarda koşu sayısı ile bağımsız tohum sayısı ayrı tutulmalıdır.
-- Sabit dış yük ve sabit `PF = 0,95` varsayımı nedeniyle trafo sıcaklığı, gerilim düşümü, gerçek saha ölçümü veya kesinti önleme iddiası kapsam dışındadır.
+- Sabit dış yük ve sabit `PF = 0,95` varsayımı nedeniyle trafo sıcaklığı, gerilim düşümü, gerçek saha ölçümü veya kesinti önleme iddiası kapsam dışındadır. F deneyi değişken dış yük ekler; saha ve kesinti iddiası yine kapsam dışındadır.
 - `C` kolu, gerçek Antalya TMYx EPW verisi ve fiziksel tablet testi açık kalmaktadır.
 
 ## Jüri paneli tek ekran yeniden tasarımı
@@ -161,7 +169,7 @@ Başlangıç `a09ddfb` üzerinde tam paket `261 passed`, `1 failed` idi. Başar�
 
 Panel `app/` içinde tek ekrana alındı. `src/tek_oda/` ve `src/otel/` aynı kaldı. `calculate()` eski motor eşleşme testleri için duruyor; panel `jury_run()` çağırır. Kurulu Streamlit `1.69.0` içinde `st.card` ve `st.echarts_chart` vardır; yedek bileşen gerekmedi. Özel CSS yaması kaldırıldı; tema `.streamlit/config.toml` içindedir.
 
-- Açılışta grafik/tablo yoktur. **Simülasyonu başlat** 1 odada laboratuvarı, 2–100 odada A/D/E karşılaştırmasını çalıştırır. Taslak ayar son başarılı koşuyu silmez.
+- Açılışta grafik/tablo yoktur. **Simülasyonu başlat** 1 odada laboratuvarı, 2–99 odada A/D/E karşılaştırmasını çalıştırır. 100 odada F de çalışır. Bu madde tek ekran turunun notudur; sonraki F paneli üst bölümde kayıtlıdır. Taslak ayar son başarılı koşuyu silmez.
 - Dört özet kartı, güç karşılaştırması, 300 px konfor grafiği ve kapalı bilimsel çekmece vardır. CSV UTF-8 BOM / `;` / `,` kullanır. PNG Matplotlib ile çevrimdışıdır.
 - AppTest açılış, 1 oda, taslak uyarı, önbellek ve günlük kolunu kapsar. Playwright ile `768×1024`, `1024×768` ve `1440×900` boyutlarında 1 / 25 / 100 oda koşuları 0 yatay taşma ve 0 konsol hatası verdi.
 - Bu turun sonunda tam paket `260 passed`, aynı `1 failed` (`test_calendar_against_direct_projection`). Geçen test sayısındaki düşüş, eski üç sekmeli arayüz testlerinin yeni akış testleriyle değişmesindendir; motor testi silinmedi veya gevşetilmedi.
@@ -170,3 +178,7 @@ Panel `app/` içinde tek ekrana alındı. `src/tek_oda/` ve `src/otel/` aynı ka
 
 1. **`main` kesin hata düzeltmeleri (`f515fee`):** `Config` ve `HotelConfig` içine `2·R·C > Δt` ileri Euler kararlılık kontrolü eklendi; kırık `test_calendar_against_direct_projection` testi düzeltildi; ilk KPI kartındaki yanıltıcı yeşil ok kapatıldı; `docs/parametreler.md` ve `PROJECT_STATE.md` kodla eşitlendi (**`264 passed`, `0 failed`**).
 2. **PR #6 birleştirmesi (`271e834`) ve deney/belge eşitlemesi:** PR #6 (`src/otel/rebound.py` içinde 15 dk sınırını aşan sahte planlanan bitişlerin kaldırılması ve olay dışı kazancın elenmesi, ölü `app/panel.css` ile kullanılmayan `plotly` bağımlılığının silinmesi, panelde 1 oda `qi`/`solar_peak` girdileri, `A/D` günlük tepeleri, `D` konfor eğrisi ve 1 oda güç PNG indirmesi) birleştirildikten sonra etkilenen `docs/dogrulama/`, `docs/kucuk-otel/2c/` ve `docs/trafo/` CSV/PNG çıktıları ile ilgili raporlar ve `docs/parametreler.md` baştan üretilip güncellendi.
+
+## Rapor ajan brifingi
+
+Diğer ajanların aynı proje kaydından rapor yazması için [RAPOR_BRIFING.md](RAPOR_BRIFING.md) eklendi. [AGENTS.md](AGENTS.md), [README.md](README.md), [HARITA.md](HARITA.md), hipotez belgesi, kol tablosu, yol haritası, sınırlılıklar ve doğrulama giriş cümlesi bu brifinge bağlandı. Eski “2C yapılacak” ve “H2/H3 sınanacak” cümleleri güncel kayıtla değiştirildi. Motor, panel ve deney CSV’leri bu turda değişmedi. Açık iş: rapor metninin yazılması.

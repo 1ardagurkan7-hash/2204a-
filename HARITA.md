@@ -115,6 +115,7 @@ Beceri seçimi ve dosyaların okunma sırası için [AGENTS.md’deki çalışma
 
 ## 16. Literatür, rapor ve jüri
 
+- Rapor yazmadan önce ortak proje kaydını oku → [RAPOR_BRIFING.md](RAPOR_BRIFING.md)
 - Benzer araştırmaları tara → `literature-review`
 - DOI ve kaynakça kayıtlarını kontrol et → `citation-management`
 - Bilimsel yöntem veya bulgular bölümünü yaz → `scientific-writing`

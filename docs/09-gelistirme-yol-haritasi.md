@@ -7,8 +7,8 @@
 | Tek oda | [Fizik deneyleri ve geçiş kontrolleri](07-veri-ve-model-dogrulama.md) |
 | Aşama 2A · 25 odalı normal otel | [Müdahalesiz deney, güç ve oda kayıtları](kucuk-otel/README.md) |
 | Aşama 2B · 25 odada kontrol | [A ve D sonuçları, koruma ve dönüş](kucuk-otel/2b/README.md) |
-| Aşama 2C | Adalet ve dönüş etkilerinin ayrı karşılaştırılması |
-| Tam otel | [Eşleştirilmiş deney](08-deney-tasarimi-ve-metrikler.md) ve ek referans |
-| İkinci aşama | [Tek otel ve trafo](13-trafo-ve-sebeke-modeli.md), ardından [dönüş alt deneyi](06-kontrollu-geri-donus.md) |
+| Aşama 2C | [Altı kollu bileşen karşılaştırması](kucuk-otel/2c/README.md) |
+| Tam otel | [A/D/E ölçek doğrulaması](dogrulama/README.md). `%60` ve `%90` doluluk matrisi koşulmadı |
+| İkinci aşama | [Sabit yüklü trafo](trafo/README.md), ardından [F ve F0](trafo/ongorucu/README.md). [Dinamik dönüş alt deneyi](06-kontrollu-geri-donus.md) ayrıca koşulmadı |
 
-[Sonraki çalışmalar](10-juri-paneli.md)
+Rapor yazımı için ortak kayıt: [RAPOR_BRIFING.md](../RAPOR_BRIFING.md). Açık işler: [Sonraki çalışmalar](10-juri-paneli.md)
