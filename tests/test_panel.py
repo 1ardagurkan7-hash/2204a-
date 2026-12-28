@@ -218,14 +218,22 @@ def test_journal_filters_unique_commands_and_reset():
 
 def test_comfort_chart_and_offline_png():
     packed = jury_run(25, (29, 40), seed=1, rate=0.1, bias=False)
-    gaps = comfort_gaps(packed["e"])
+    gaps = comfort_gaps(packed["e"]).assign(
+        klasik_en_yuksek_fark_c=comfort_gaps(packed["d"])["en_yuksek_fark_c"].to_numpy()
+    )
     pd.testing.assert_frame_equal(gaps, packed["comfort"])
     spec = comfort_spec(gaps)
     assert spec["series"][2]["name"] == "Konfor üst sınırı (+1,0 °C)"
+    assert spec["series"][3]["name"] == "En yüksek sıcaklık farkı (D)"
     assert gaps["konfor_siniri_c"].eq(1.0).all()
     png = png_from_frame(
         gaps,
-        ["ortalama_fark_c", "en_yuksek_fark_c", "konfor_siniri_c"],
+        [
+            "ortalama_fark_c",
+            "en_yuksek_fark_c",
+            "klasik_en_yuksek_fark_c",
+            "konfor_siniri_c",
+        ],
         "Konfor",
         "°C",
     )

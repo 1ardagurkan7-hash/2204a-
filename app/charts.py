@@ -120,6 +120,43 @@ def power_spec(frame):
 
 
 def comfort_spec(frame):
+    series = [
+        {
+            "type": "line",
+            "name": "Ortalama sıcaklık farkı (E)",
+            "showSymbol": False,
+            "encode": {"x": "saat", "y": "ortalama_fark_c"},
+            "lineStyle": {"color": TEAL, "width": 2.4, "type": "solid"},
+            "itemStyle": {"color": TEAL},
+        },
+        {
+            "type": "line",
+            "name": "En yüksek sıcaklık farkı (E)",
+            "showSymbol": False,
+            "encode": {"x": "saat", "y": "en_yuksek_fark_c"},
+            "lineStyle": {"color": AMBER, "width": 2.2, "type": "dashed"},
+            "itemStyle": {"color": AMBER},
+        },
+        {
+            "type": "line",
+            "name": "Konfor üst sınırı (+1,0 °C)",
+            "showSymbol": False,
+            "encode": {"x": "saat", "y": "konfor_siniri_c"},
+            "lineStyle": {"color": PURPLE, "width": 1.6, "type": "dotted"},
+            "itemStyle": {"color": PURPLE},
+        },
+    ]
+    if "klasik_en_yuksek_fark_c" in frame.columns:
+        series.append(
+            {
+                "type": "line",
+                "name": "En yüksek sıcaklık farkı (D)",
+                "showSymbol": False,
+                "encode": {"x": "saat", "y": "klasik_en_yuksek_fark_c"},
+                "lineStyle": {"color": NAVY, "width": 1.8, "type": "dashdot"},
+                "itemStyle": {"color": NAVY},
+            }
+        )
     return {
         "legend": {"top": 0},
         "tooltip": {
@@ -132,32 +169,7 @@ def comfort_spec(frame):
         "xAxis": {"type": "category", "name": "Saat", "boundaryGap": False},
         "yAxis": {"type": "value", "name": "Fark (°C)"},
         "dataZoom": _zoom(),
-        "series": [
-            {
-                "type": "line",
-                "name": "Ortalama sıcaklık farkı",
-                "showSymbol": False,
-                "encode": {"x": "saat", "y": "ortalama_fark_c"},
-                "lineStyle": {"color": TEAL, "width": 2.4, "type": "solid"},
-                "itemStyle": {"color": TEAL},
-            },
-            {
-                "type": "line",
-                "name": "En yüksek sıcaklık farkı",
-                "showSymbol": False,
-                "encode": {"x": "saat", "y": "en_yuksek_fark_c"},
-                "lineStyle": {"color": AMBER, "width": 2.2, "type": "dashed"},
-                "itemStyle": {"color": AMBER},
-            },
-            {
-                "type": "line",
-                "name": "Konfor üst sınırı (+1,0 °C)",
-                "showSymbol": False,
-                "encode": {"x": "saat", "y": "konfor_siniri_c"},
-                "lineStyle": {"color": PURPLE, "width": 1.6, "type": "dotted"},
-                "itemStyle": {"color": PURPLE},
-            },
-        ],
+        "series": series,
     }
 
 
@@ -172,7 +184,8 @@ def room_frame(frames, field):
     }
     for key, label in labels.items():
         data[label] = frames[key][field].to_numpy()
-    data["Dış hava"] = frames["normal"].outdoor_c.to_numpy()
+    if field == "temp_c":
+        data["Dış hava"] = frames["normal"].outdoor_c.to_numpy()
     return pd.DataFrame(data)
 
 
