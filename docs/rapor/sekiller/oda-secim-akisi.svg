@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 267" role="img" aria-labelledby="baslik aciklama">
+  <title id="baslik">Otel kontrol kollarının karar akışı</title>
+  <desc id="aciklama">Dakikalık korumanın ardından uygun odalar ve sabit pencere tahmini hazırlanır. D, E, F0 ve F aynı aday havuzuna farklı seçim kuralları uygular. Uygun katkı bittiğinde veya eşik karşılandığında yeni komut verilmez. F0 ve F için adım başına iki komut sınırı geçerlidir.</desc>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#253a48"/>
+    </marker>
+  </defs>
+  <g stroke="#415864" stroke-width="1.35">
+    <rect x="10" y="8" width="230" height="59" rx="3" fill="#eef3f6"/>
+    <rect x="285" y="8" width="230" height="59" rx="3" fill="#eef3f6"/>
+    <rect x="560" y="8" width="230" height="59" rx="3" fill="#eef3f6"/>
+    <rect x="10" y="111" width="230" height="67" rx="3" fill="#f5f7f7"/>
+    <rect x="285" y="111" width="230" height="67" rx="3" fill="#f5f7f7"/>
+    <rect x="560" y="111" width="230" height="67" rx="3" fill="#f5f7f7"/>
+    <rect x="10" y="216" width="780" height="43" rx="3" fill="#eef3f6"/>
+  </g>
+  <g fill="none" stroke="#253a48" stroke-width="1.65">
+    <path d="M240 37 H279" marker-end="url(#ok)"/>
+    <path d="M515 37 H554" marker-end="url(#ok)"/>
+    <path d="M675 67 V88 H125"/>
+    <path d="M125 88 V105" marker-end="url(#ok)"/>
+    <path d="M400 88 V105" marker-end="url(#ok)"/>
+    <path d="M675 88 V105" marker-end="url(#ok)"/>
+    <path d="M125 178 V198 H675 V178 M400 178 V198"/>
+    <path d="M400 198 V210" marker-end="url(#ok)"/>
+  </g>
+  <g font-family="Times New Roman, Liberation Serif, serif" font-size="20" fill="#142735" text-anchor="middle">
+    <text x="125" y="33" font-weight="bold">Dakikalık koruma</text>
+    <text x="125" y="55">Gerekirse komutu bitir</text>
+    <text x="400" y="33" font-weight="bold">5 dk karar adımı</text>
+    <text x="400" y="55">İzin, veri ve dinlenme</text>
+    <text x="675" y="33" font-weight="bold">Pencere tahmini</text>
+    <text x="675" y="55">Sayaç + kalan dakika</text>
+    <text x="125" y="137" font-weight="bold">D</text>
+    <text x="125" y="162">Katkı, yük, geçen süre</text>
+    <text x="400" y="137" font-weight="bold">E</text>
+    <text x="400" y="162">Bitiş ve dönüş tavanı</text>
+    <text x="675" y="137" font-weight="bold">F0 / F</text>
+    <text x="675" y="162">Bütçe kaybı, 5 / 60 dk</text>
+    <text x="400" y="243">Uygun aday varsa komutu uygula, tahmini güncelle ve durma koşulunu denetle</text>
+  </g>
+</svg>

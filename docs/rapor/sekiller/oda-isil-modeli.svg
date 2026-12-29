@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 157" role="img" aria-labelledby="baslik aciklama">
+  <title id="baslik">Tek düğümlü oda ısıl modeli</title>
+  <desc id="aciklama">Dış sıcaklık ile oda arasındaki iletim ısıl direnç R ile temsil edilir. Güneş ve iç kazanç odaya girer, soğutma odayı terk eder. Oda sıcaklığı ve ısıl kapasite tek düğümde temsil edilir.</desc>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#253a48"/>
+    </marker>
+  </defs>
+  <g font-family="Times New Roman, Liberation Serif, serif" font-size="20" fill="#142735">
+    <g fill="#eef3f6" stroke="#415864" stroke-width="1.35">
+      <rect x="14" y="69" width="170" height="62" rx="3"/>
+      <rect x="326" y="69" width="206" height="62" rx="3"/>
+      <rect x="630" y="69" width="156" height="62" rx="3"/>
+    </g>
+    <g fill="none" stroke="#253a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M184 100 H205 L212 92 L222 108 L232 92 L242 108 L252 92 L262 108 L272 100 H321" marker-end="url(#ok)"/>
+      <path d="M371 39 V63" marker-end="url(#ok)"/>
+      <path d="M485 39 V63" marker-end="url(#ok)"/>
+      <path d="M532 100 H624" marker-end="url(#ok)"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="99" y="94" font-weight="bold">Dış ortam</text>
+      <text x="99" y="118">Tₐ (°C)</text>
+      <text x="251" y="78">R (K/kW)</text>
+      <text x="429" y="94" font-weight="bold">Oda düğümü</text>
+      <text x="429" y="118">T (°C) · C (kWh/K)</text>
+      <text x="708" y="94" font-weight="bold">Soğutma</text>
+      <text x="708" y="118">Q<tspan baseline-shift="sub" font-size="15">c</tspan> (kW)</text>
+      <text x="368" y="29">Güneş Qₛ</text>
+      <text x="493" y="29">İç kazanç Qᵢ</text>
+    </g>
+  </g>
+</svg>
