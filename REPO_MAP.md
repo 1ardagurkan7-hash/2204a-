@@ -179,7 +179,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `tests/test_rebound.py` — 12 test fonksiyonu
 - `tests/test_validation_and_sensitivity.py` — 8 test fonksiyonu
 
-## docs/ — 23 Markdown belgesi
+## docs/ — 24 Markdown belgesi
 
 - `docs/01-proje-kapsami.md` — # Kapsam · ## Sentetik otel
 - `docs/02-literatur-ve-ozgunluk.md` — # Literatür, araştırma soruları ve özgünlük · ## Literatür özeti · ## Araştırma soruları · ## Sınanabilir hipotezler · ## Özgünlük sınırı
@@ -201,6 +201,7 @@ Otomatik üretilir: `python3 scripts/update_map.py` (elle düzenleme; zaman damg
 - `docs/parametreler.md` — # Sayısal parametreler · ## Oda ve inverter · ## Fizik deneyi ve geçiş · ## Tek oda başlangıcı ve ölçüm kararları · ## Otel ve kontrol · ## Aşama 2A normal küçük otel · ## Deney ve değerlendirme · ## Sanal trafo ve örnek denetimi · ## Aşama 2B · 25 odada A ve D · ## A, D ve E ölçek doğrulaması · ## F ve F0 · Trafo bütçesi deneyi
 - `docs/rapor/kaynak-notlari.md` — # Yöntem kaynak notları · ## Teknik kaynak eşleştirmesi · ## Belgeler arasında saptanan farklar · ## Yeniden üretim başvuruları · ## Resmî kaynaklar
 - `docs/rapor/rapor-durumu.md` — # TÜBİTAK 2204-A rapor durumu · ## Ana belge · ## Kullanılan beceriler ve denetimler · ## Üretken yapay zekâ kullanım kaydı · ## Açık araştırma soruları ve onaylar · ## Sıradaki oturum
+- `docs/rapor/yontem-revizyonu.md` — # TÜBİTAK 2204-A | Yöntem revizyonu · ## Hazırlık · ## İçerik · ## Word ve teslim
 - `docs/tek-oda/README.md` — # İlk tek oda deneyinin sonuçları · ## Ana deney · Enerji, ikincil pik ve konfor · ## Konfor korumalı senaryo (60 dk pencere, erken sonlandırma) · ## Analitik doğrulama ve sayısal geçiş · ## Duyarlılık analizi · ## Zaman serisi grafikleri
 - `docs/trafo/README.md` — # 100 Odalı Otelin 500 kVA Sanal Trafo Üzerindeki Yük Yansıması · ## 1. Deney Kurulumu ve Çalışma Sınırları · ## 2. Ana Senaryo (`Bₜ = 400 kW`, 20 Profil-Tohum Bloğu Ortalaması) · ## 3. Stres Senaryosu (`Bₜ = 420 kW`, 20 Profil-Tohum Bloğu Ortalaması) · ## 4. `E − D` Eşleştirilmiş Özeti (20 Blok) · ## 5. Sınırlılıklar
 - `docs/trafo/ongorucu/README.md` — # 100 odalı otelde trafo bütçesi ve toparlanma · ## Kör sonuçlar · ## Değişken yükte eşleştirilmiş farklar · ## Deney düzeni · ## Fiziksel sınırlar · ## Ölçüm ve yeniden üretim
