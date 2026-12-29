@@ -1,5 +1,17 @@
 # TÜBİTAK 2204-A rapor durumu
 
+## Bulgular V1 · 29 Aralık 2026
+
+[proje.docx](../../proje.docx) içine Bulgular bölümü eklendi. Yöntem, resmî başlık sırası ve boş bırakılan Özet, Amaç, Giriş, İş-Zaman Çizelgesi, Sonuç ve Tartışma, Öneriler ile Kaynaklar korundu. Kaynakça yeniden eklenmedi. ÜYZ beyanı, Bulgular çalışmasını da kapsayacak şekilde güncellendi.
+
+Bulgular beş alt başlıktan oluşur: tek oda sayısal tutarlılığı, 25 odalı otel yükü, adalet ve bileşenler, ikincil pik ve ölçek, sanal trafo. Şekil 5–9 ve Tablo 5–7 eklendi. Sayıların CSV izi [bulgular-kaynak-notlari.md](bulgular-kaynak-notlari.md) dosyasındadır. Şekil kaynağı [sekiller/bulgular](sekiller/bulgular/) altındadır.
+
+Kullanılan kayıtlar: tek oda özet, korumalı ve analitik CSV’leri; 2A özet; 2B koşu kayıtları; 2C koşu kayıtları; ölçek test satırları; sabit trafo koşuları; F/F0 test ve geliştirme kayıtları. Simülasyon yeniden çalıştırılmadı. CSV ve parametreler değiştirilmedi.
+
+PDF önizlemesinde belge 15 A4 sayfadır. Bulgular, 10. sayfanın altından 15. sayfaya uzanır. Sayfalar tek tek incelendi. Dakikalık tek oda ve A/D/E zaman serisi CSV’de bulunmadığı için Şekil 5 ve Şekil 7 toplu sonuçlardan üretildi. Microsoft Word’de son sayfalama ayrıca kontrol edilmelidir.
+
+Bu turda kullanılan beceriler: `scientific-visualization`, `matplotlib`, `statistical-analysis`, `exploratory-data-analysis`, `scientific-critical-thinking`, `peer-review`, `academic-turkish`, `docx`, `pdf`, `ai-research-compliance`, `verification-before-completion`. `dimensional-analysis` için birim sözlüğü kullanıldı; kaynak kodu değiştiren tam akış kapsam dışındaydı. `seaborn` ayrıca çağrılmadı; grafikler Matplotlib ile üretildi.
+
 ## Ana belge
 
 [proje.docx](../../proje.docx), **29 Aralık 2026** tarihli Yöntem V3 revizyonudur. Taban `18c49d5` idi. Yöntem; denklem açıklamaları, parametre gerekçeleri, D puanının temsili sayısal örneği, karar akışı ve sanal trafo şekliyle güncellendi. Metin içi atıflar ve Kaynaklar eklendi. ÜYZ beyanı bu oturumun kullanımını kaydeder. Öğrenci ve danışman doğrulaması henüz yoktur. PDF önizlemesinde belge 11 A4 sayfadır. Yöntem, 6–7 sayfalık hedefin üzerine çıkmıştır; denklem, örnek, dört şekil ve kaynakça bilimsel açıklık için korunmuştur. Önceki V2 notları aşağıdadır.
@@ -38,6 +50,8 @@ Yazım ve yöntem denetiminde kullanılan K-Dense becerilerinin araç kaynağı 
 
 ## Üretken yapay zekâ kullanım kaydı
 
+29 Aralık 2026’daki Bulgular turunda Grok 4.7; kayıtlı CSV’lerin yeniden hesaplanması, bilimsel grafiklerin üretilmesi, Bulgular metninin yazılması, Word ve PDF denetimi için kullanıldı. Simülasyon, deney CSV’leri ve parametreler değiştirilmedi. Öğrenci ve danışman doğrulaması bekleniyor.
+
 29 Aralık 2026’daki V3 turunda Grok 4.7; Yöntem bölümünün bilimsel denetimi, Türkçe düzenlemesi, Word denklem ve tabloları, şekillerin teknik kayıtlara göre çizimi, kaynak künyelerinin kontrolü ve PDF önizlemesi için kullanıldı. Simülasyon, CSV ve parametreler değiştirilmedi. Öğrenci ve danışman doğrulaması bekleniyor.
 
 29 Aralık 2026’da OpenAI Codex (GPT-6 tabanlı, kesin hizmet sürümü kaydedilmedi) GitHub teknik kayıtlarını incelemek, Yöntem bölümünün Türkçe ilk taslağını üretmek, tablo ve denklemleri Word’e aktarmak, kaynak izlerini hazırlamak ve belgeyi denetlemek için kullanıldı. Bu oturumda simülasyon, bilimsel algoritma ve deney CSV’leri değiştirilmedi. Öğrenci ve danışmanın içerik doğrulaması ve özgün son yazımı bekliyor. Geçmiş oturumların ÜYZ kullanımı bu kayıtta doğrulanmadı.
@@ -55,4 +69,4 @@ TÜBİTAK rehberine göre bu kullanım beyana tabidir. Nihai ekip beyanında ara
 
 ## Sıradaki oturum
 
-Aynı Word belgesinde **Bulgular** bölümünü oluştur. Tek oda, 2A/2B, 2C, ölçek doğrulaması, sabit trafo ve F/F0 kayıtlarını kendi senaryo ve tohum paydalarıyla yaz. Dönüş ek pikiyle günlük 15 dk tepeyi, otel gücüyle trafo yükünü, olay azaltımıyla günlük enerjiyi ayrı ölçüler olarak aktar. [Rapor brifingi](../../RAPOR_BRIFING.md)
+Bulgular yazıldı. Sıradaki iş Sonuç ve Tartışma bölümüdür. Bu bölüm henüz doldurulmadı. Olumsuz bulgular, özellikle kademeli dönüşün günlük tepeyi düşürmemesi, E ve F kollarının günlük tepeyi artırması ve F kolunun günlük trafo aşımını A’ya göre artırması, tartışmada ayrı tutulmalıdır. [Rapor brifingi](../../RAPOR_BRIFING.md)
