@@ -2,6 +2,10 @@
 
 Bu dosya `proje.docx` içindeki Bulgular sayılarının izini tutar. Word raporuna eklenmez. Simülasyon yeniden çalıştırılmadı. CSV dosyaları değiştirilmedi.
 
+## Revizyon · 29 Aralık 2026
+
+Bulgular metni, Tablo 5–7 başlıkları ve Şekil 5–9 yeniden düzenlendi. Sayılar aynı CSV hesaplarından korunmuştur. Şekil 8 artık yalnız günlük aşım enerjisini gösterir; F−A müdahale, dönüş ve günlük net farkı Şekil 9’dadır. `%10` hedefi için rapor cümlesi şudur: `%10 azaltım hedefi, incelenen 960 pencerenin hiçbirinde karşılanamadı`. Payda, değişken yükteki 120 F bloğunun 8’er penceresidir. `docs/trafo/ongorucu/kor.csv` içinde `grid=pik` ve `arm=F` için `hits` toplamı 0’dır.
+
 Deney CSV’leri UTF-8, virgül ayraçlı ve ondalık noktalıdır. Brifingdeki noktalı virgül ve ondalık virgül varsayımı bu dosyalar için geçerli değildir. Tanımsız `top_share_pct` değerleri sıfıra çevrilmedi.
 
 Şekil üretimi: `docs/rapor/sekiller/bulgular/uret.py`.
@@ -76,8 +80,9 @@ Kaynak: `docs/trafo/ongorucu/kor.csv` ve aralık için aynı satırlardan yenide
 | Ölçüt | Yuvarlanmamış | Raporda | Şekil/tablo |
 |---|---|---|---|
 | Günlük aşım A, D, E, F0, F | 2,735500; 9,544906; 3,883464; 2,976280; 2,782532 | 2,736; 9,545; 3,883; 2,976; 2,783 kWh | Tablo 7, Şekil 8 |
-| F−A günlük aşım | +0,047032; aralık 0,031369–0,063284; düşük/eşit/yüksek 72/21/27 | +0,047 kWh; 0,031–0,063; 72/21/27 | Şekil 8 |
+| F−A günlük aşım | +0,047032; aralık 0,031369–0,063284; düşük/eşit/yüksek 72/21/27 | +0,047 kWh; 0,031–0,063; 72/21/27 | Şekil 9 |
 | Müdahale ve dönüş aşımı | −0,199747; +0,246778 | −0,200; +0,247 kWh | Şekil 9 |
+| %10 pencere hedefi | F `hits` toplamı 0; 120 blok × 8 pencere | 0/960 | metin |
 | Süre farkı | +4,025 dk | 4,025 dk | metin |
 | Ek pik D ve F | 19,299207; 1,655891; F daha düşük 120/120; hedef 61/120 | 19,299; 1,656 kW; 120/120; 61/120 | Tablo 7 |
 | F azaltım | 0,085945 kW; %0,121300; 2 kW ve %3 birlikte 0; %10 isabet 0 | 0,086 kW; %0,121; 0; 0/960 | metin |

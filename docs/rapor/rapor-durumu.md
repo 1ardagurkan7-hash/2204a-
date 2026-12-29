@@ -1,5 +1,9 @@
 # TÜBİTAK 2204-A rapor durumu
 
+## Bulgular revizyonu · 29 Aralık 2026
+
+Bulgular metni jüri okumasına göre kısaltıldı. Her alt bölüm ana bulguyla başlar. `%10` hedef cümlesi düzeltildi. Şekil 5–9 etiketleri büyütüldü, taramalar kaldırıldı. Şekil 8 ile Şekil 9 ayrıldı: günlük aşım ve F−A dönem farkı ayrı okunur. PDF önizlemesinde belge 15 A4 sayfadır. Yöntem metni önceki belgeyle aynıdır. Sonuç ve Tartışma doldurulmadı.
+
 ## Bulgular V1 · 29 Aralık 2026
 
 [proje.docx](../../proje.docx) içine Bulgular bölümü eklendi. Yöntem, resmî başlık sırası ve boş bırakılan Özet, Amaç, Giriş, İş-Zaman Çizelgesi, Sonuç ve Tartışma, Öneriler ile Kaynaklar korundu. Kaynakça yeniden eklenmedi. ÜYZ beyanı, Bulgular çalışmasını da kapsayacak şekilde güncellendi.
@@ -49,6 +53,8 @@ Yazım ve yöntem denetiminde kullanılan K-Dense becerilerinin araç kaynağı 
 - **Biçim kontrolü.** Yöntem dışındaki belge içeriği önceki dosyayla XML düzeyinde karşılaştırıldı. Resmî şablon başlık sırası ve yazım ölçüleri incelendi. OOXML şema denetimi geçti. Yedi sayfa ayrı ayrı incelendi. Şema okları, saatler, tablo satırları, denklem parantezleri ve Türkçe karakterler okunabilirlik açısından kontrol edildi.
 
 ## Üretken yapay zekâ kullanım kaydı
+
+29 Aralık 2026’daki Bulgular revizyonunda Grok 4.7; CSV sayılarının yeniden kontrolü, Bulgular metninin kısaltılması, şekil ve tabloların düzenlenmesi ile Word ve PDF denetimi için kullanıldı. Simülasyon, deney CSV’leri ve parametreler değiştirilmedi. Öğrenci ve danışman doğrulaması bekleniyor.
 
 29 Aralık 2026’daki Bulgular turunda Grok 4.7; kayıtlı CSV’lerin yeniden hesaplanması, bilimsel grafiklerin üretilmesi, Bulgular metninin yazılması, Word ve PDF denetimi için kullanıldı. Simülasyon, deney CSV’leri ve parametreler değiştirilmedi. Öğrenci ve danışman doğrulaması bekleniyor.
 
