@@ -1,5 +1,11 @@
 # TÜBİTAK 2204-A rapor durumu
 
+## Amaç revizyonu
+
+[Amaç metni](amac.md), V3 üzerinden jüri incelemesi için hazırlandı. Otelin sabit 15 dakikalık pencere ortalama toplam elektrik gücü ana performans ölçütüdür. Algoritma geliştirme, sıcaklığa dayalı konfor sınırını ve müdahale yükünün adil dağılımını gözetir. Sanal trafo deneyleri tamamlayıcıdır. Ekip metni onayladıktan sonra Amaç bölümü Word raporuna aktarılabilir.
+
+OpenAI Codex, Amaç metninin dilini düzenlemek, metni 2026–2027 resmî şablonu ve mevcut Yöntem ile Bulgular üzerinden denetlemek ve cümle gerekçelerini hazırlamak için kullanıldı. Öğrenci ve danışman incelemesi bekleniyor.
+
 ## Bulgular revizyonu · 29 Aralık 2026
 
 Bulgular metni jüri okumasına göre kısaltıldı. Her alt bölüm ana bulguyla başlar. `%10` hedef cümlesi düzeltildi. Şekil 5–9 etiketleri büyütüldü, taramalar kaldırıldı. Şekil 8 ile Şekil 9 ayrıldı: günlük aşım ve F−A dönem farkı ayrı okunur. PDF önizlemesinde belge 15 A4 sayfadır. Yöntem metni önceki belgeyle aynıdır. Sonuç ve Tartışma doldurulmadı.
