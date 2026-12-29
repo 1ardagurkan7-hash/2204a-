@@ -1,43 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 267" role="img" aria-labelledby="baslik aciklama">
-  <title id="baslik">Otel kontrol kollarının karar akışı</title>
-  <desc id="aciklama">Dakikalık korumanın ardından uygun odalar ve sabit pencere tahmini hazırlanır. D, E, F0 ve F aynı aday havuzuna farklı seçim kuralları uygular. Uygun katkı bittiğinde veya eşik karşılandığında yeni komut verilmez. F0 ve F için adım başına iki komut sınırı geçerlidir.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1040" role="img" aria-labelledby="baslik aciklama">
+  <title id="baslik">Oda seçiminin karar akışı</title>
+  <desc id="aciklama">Her dakika koruma yapılır. Beş dakikalık karar anında uygun odalar seçilir, pencere açığı hesaplanır ve kola göre oda atanır. Konfor, izin, dinlenme ve süre sınırları korunur.</desc>
+  <rect width="980" height="1040" fill="#ffffff"/>
   <defs>
-    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#253a48"/>
+    <marker id="ok" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#1a1a1a"/>
     </marker>
   </defs>
-  <g stroke="#415864" stroke-width="1.35">
-    <rect x="10" y="8" width="230" height="59" rx="3" fill="#eef3f6"/>
-    <rect x="285" y="8" width="230" height="59" rx="3" fill="#eef3f6"/>
-    <rect x="560" y="8" width="230" height="59" rx="3" fill="#eef3f6"/>
-    <rect x="10" y="111" width="230" height="67" rx="3" fill="#f5f7f7"/>
-    <rect x="285" y="111" width="230" height="67" rx="3" fill="#f5f7f7"/>
-    <rect x="560" y="111" width="230" height="67" rx="3" fill="#f5f7f7"/>
-    <rect x="10" y="216" width="780" height="43" rx="3" fill="#eef3f6"/>
-  </g>
-  <g fill="none" stroke="#253a48" stroke-width="1.65">
-    <path d="M240 37 H279" marker-end="url(#ok)"/>
-    <path d="M515 37 H554" marker-end="url(#ok)"/>
-    <path d="M675 67 V88 H125"/>
-    <path d="M125 88 V105" marker-end="url(#ok)"/>
-    <path d="M400 88 V105" marker-end="url(#ok)"/>
-    <path d="M675 88 V105" marker-end="url(#ok)"/>
-    <path d="M125 178 V198 H675 V178 M400 178 V198"/>
-    <path d="M400 198 V210" marker-end="url(#ok)"/>
-  </g>
-  <g font-family="Times New Roman, Liberation Serif, serif" font-size="20" fill="#142735" text-anchor="middle">
-    <text x="125" y="33" font-weight="bold">Dakikalık koruma</text>
-    <text x="125" y="55">Gerekirse komutu bitir</text>
-    <text x="400" y="33" font-weight="bold">5 dk karar adımı</text>
-    <text x="400" y="55">İzin, veri ve dinlenme</text>
-    <text x="675" y="33" font-weight="bold">Pencere tahmini</text>
-    <text x="675" y="55">Sayaç + kalan dakika</text>
-    <text x="125" y="137" font-weight="bold">D</text>
-    <text x="125" y="162">Katkı, yük, geçen süre</text>
-    <text x="400" y="137" font-weight="bold">E</text>
-    <text x="400" y="162">Bitiş ve dönüş tavanı</text>
-    <text x="675" y="137" font-weight="bold">F0 / F</text>
-    <text x="675" y="162">Bütçe kaybı, 5 / 60 dk</text>
-    <text x="400" y="243">Uygun aday varsa komutu uygula, tahmini güncelle ve durma koşulunu denetle</text>
+  <g font-family="Times New Roman, Liberation Serif, serif" fill="#1a1a1a" font-size="15">
+    <text x="490" y="28" text-anchor="middle" font-size="20" font-weight="bold">Karar akışı: koruma, uygunluk ve kola göre seçim</text>
+
+    <rect x="270" y="46" width="440" height="44" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="73" text-anchor="middle">Her dakika: aktif komutları denetle</text>
+    <path d="M490 90 V110" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+
+    <polygon points="490,112 710,154 490,196 270,154" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="150" text-anchor="middle">Konfor, izin, iptal, veri</text>
+    <text x="490" y="168" text-anchor="middle">veya süre sınırı aşıldı mı?</text>
+    <path d="M710 154 H800" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+    <text x="742" y="146" font-size="13">Evet</text>
+    <rect x="802" y="130" width="150" height="48" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="877" y="150" text-anchor="middle" font-size="13">Ayarı geri al</text>
+    <text x="877" y="166" text-anchor="middle" font-size="13">Dinlenmeyi başlat</text>
+    <path d="M490 196 V224" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+    <text x="504" y="216" font-size="13">Hayır</text>
+
+    <polygon points="490,226 730,272 490,318 250,272" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="266" text-anchor="middle">Saat 12.15 veya 12.30–14.25</text>
+    <text x="490" y="284" text-anchor="middle">arasında 5 dk karar adımı mı?</text>
+    <path d="M250 272 H86 V68 H270" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+    <text x="96" y="250" font-size="13">Hayır</text>
+    <text x="96" y="266" font-size="13">Sonraki dakika</text>
+    <path d="M490 318 V340" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+    <text x="504" y="334" font-size="13">Evet</text>
+
+    <rect x="220" y="342" width="540" height="50" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="363" text-anchor="middle">Uygun havuz: dolu, izinli, geçerli sıcaklık, aktif komut yok,</text>
+    <text x="490" y="381" text-anchor="middle">son fiilî bitişten sonra 15 dk dinlenme</text>
+    <path d="M490 392 V414" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+
+    <rect x="220" y="416" width="540" height="50" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="437" text-anchor="middle">Pencere tahmini = ölçülen dakikalar + kalan dakika tahmini</text>
+    <text x="490" y="455" text-anchor="middle">Açık = tahmin − hedef. Aktif komut katkısı bir kez sayılır.</text>
+    <path d="M490 466 V488" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+
+    <polygon points="490,490 720,534 490,578 260,534" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="530" text-anchor="middle">Açık var mı ve aday konfor</text>
+    <text x="490" y="548" text-anchor="middle">tahmininden geçiyor mu?</text>
+    <path d="M720 534 H800" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+    <text x="748" y="526" font-size="13">Hayır</text>
+    <rect x="802" y="510" width="150" height="48" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="877" y="530" text-anchor="middle" font-size="13">Yeni komut</text>
+    <text x="877" y="546" text-anchor="middle" font-size="13">verme</text>
+    <path d="M490 578 V606" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+    <text x="504" y="598" font-size="13">Evet</text>
+
+    <rect x="36" y="608" width="286" height="156" rx="4" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="179" y="632" text-anchor="middle" font-weight="bold">D</text>
+    <text x="179" y="656" text-anchor="middle" font-size="13">Marjinal kW katkısını hesapla</text>
+    <text x="179" y="676" text-anchor="middle" font-size="13">0,50 güç + 0,30 yük + 0,20 süre</text>
+    <text x="179" y="696" text-anchor="middle" font-size="13">En yüksek puanlı odayı seç</text>
+    <text x="179" y="716" text-anchor="middle" font-size="13">Açığı güncelle ve tekrarla</text>
+    <text x="179" y="736" text-anchor="middle" font-size="13">Son pencerede kademeli bitiş</text>
+
+    <rect x="347" y="608" width="286" height="156" rx="4" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="632" text-anchor="middle" font-weight="bold">E</text>
+    <text x="490" y="656" text-anchor="middle" font-size="13">Otel takvimini yeniden kur</text>
+    <text x="490" y="676" text-anchor="middle" font-size="13">Bitiş seçeneklerini dene</text>
+    <text x="490" y="696" text-anchor="middle" font-size="13">Dönüş tavanını aşanı ele</text>
+    <text x="490" y="716" text-anchor="middle" font-size="13">Kazanç − 0,8·dönüş − 2·çakışma</text>
+    <text x="490" y="736" text-anchor="middle" font-size="13">Sonra D puanıyla oda seç</text>
+
+    <rect x="658" y="608" width="286" height="156" rx="4" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="801" y="632" text-anchor="middle" font-weight="bold">F0 / F</text>
+    <text x="801" y="656" text-anchor="middle" font-size="13">Bütçe = 475 − dış yük − 2 kW</text>
+    <text x="801" y="676" text-anchor="middle" font-size="13">En çok 15 aday, adımda 2 komut</text>
+    <text x="801" y="696" text-anchor="middle" font-size="13">F0: 5 dk, F: 60 dk kayıp ufku</text>
+    <text x="801" y="716" text-anchor="middle" font-size="13">Pencere ve bütçe kaybı birlikte</text>
+    <text x="801" y="736" text-anchor="middle" font-size="13">azalırsa komutu kabul et</text>
+
+    <path d="M179 764 V792 H801 V764" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+    <path d="M490 764 V792" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+    <path d="M490 792 V814" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+
+    <rect x="220" y="816" width="540" height="50" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="837" text-anchor="middle">Seçilen odaya +1 °C uygula ve tahmini güncelle.</text>
+    <text x="490" y="855" text-anchor="middle">Açık kapanınca veya uygun aday bitince dur.</text>
+    <path d="M490 866 V888" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ok)"/>
+
+    <rect x="220" y="890" width="540" height="44" rx="4" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.5"/>
+    <text x="490" y="917" text-anchor="middle">Planlı bitiş, 15 dk süre veya erken kesmede ayarı geri al</text>
+    <text x="490" y="968" text-anchor="middle" font-size="14">E, F0 ve F erken kesmeyi tercih + 0,70 °C’de yapar. D, tercih + 1 °C’de keser.</text>
+    <text x="490" y="992" text-anchor="middle" font-size="14">Döngü, bir sonraki dakikada koruma denetimine döner.</text>
   </g>
 </svg>

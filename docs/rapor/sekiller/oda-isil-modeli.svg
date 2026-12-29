@@ -1,33 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 157" role="img" aria-labelledby="baslik aciklama">
-  <title id="baslik">Tek düğümlü oda ısıl modeli</title>
-  <desc id="aciklama">Dış sıcaklık ile oda arasındaki iletim ısıl direnç R ile temsil edilir. Güneş ve iç kazanç odaya girer, soğutma odayı terk eder. Oda sıcaklığı ve ısıl kapasite tek düğümde temsil edilir.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 280" role="img" aria-labelledby="baslik aciklama">
+  <title id="baslik">Odanın 1R1C ısıl modeli</title>
+  <desc id="aciklama">Dış hava, ısıl direnç üzerinden oda düğümüne bağlanır. Güneş ve iç kazanç düğüme girer. Klima duyulur ısıyı düğümden çeker. Düğüm sıcaklığı T ve ısıl kapasite C ile temsil edilir.</desc>
+  <rect width="920" height="280" fill="#ffffff"/>
   <defs>
-    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#253a48"/>
+    <marker id="ok" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1a1a1a"/>
     </marker>
   </defs>
-  <g font-family="Times New Roman, Liberation Serif, serif" font-size="20" fill="#142735">
-    <g fill="#eef3f6" stroke="#415864" stroke-width="1.35">
-      <rect x="14" y="69" width="170" height="62" rx="3"/>
-      <rect x="326" y="69" width="206" height="62" rx="3"/>
-      <rect x="630" y="69" width="156" height="62" rx="3"/>
+  <g font-family="Times New Roman, Liberation Serif, serif" fill="#1a1a1a">
+    <text x="460" y="28" text-anchor="middle" font-size="20" font-weight="bold">Tek düğümlü oda: 1R1C</text>
+    <g fill="#f4f4f4" stroke="#1a1a1a" stroke-width="1.6">
+      <rect x="28" y="118" width="168" height="78" rx="4"/>
+      <rect x="376" y="108" width="200" height="98" rx="4"/>
+      <rect x="724" y="118" width="168" height="78" rx="4"/>
     </g>
-    <g fill="none" stroke="#253a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M184 100 H205 L212 92 L222 108 L232 92 L242 108 L252 92 L262 108 L272 100 H321" marker-end="url(#ok)"/>
-      <path d="M371 39 V63" marker-end="url(#ok)"/>
-      <path d="M485 39 V63" marker-end="url(#ok)"/>
-      <path d="M532 100 H624" marker-end="url(#ok)"/>
+    <g fill="none" stroke="#1a1a1a" stroke-width="2">
+      <path d="M196 157 H248"/>
+      <path d="M248 157 L258 145 L272 169 L286 145 L300 169 L314 145 L328 157 H368" marker-end="url(#ok)"/>
+      <path d="M430 62 V100" marker-end="url(#ok)"/>
+      <path d="M522 62 V100" marker-end="url(#ok)"/>
+      <path d="M576 157 H716" marker-end="url(#ok)"/>
     </g>
-    <g text-anchor="middle">
-      <text x="99" y="94" font-weight="bold">Dış ortam</text>
-      <text x="99" y="118">Tₐ (°C)</text>
-      <text x="251" y="78">R (K/kW)</text>
-      <text x="429" y="94" font-weight="bold">Oda düğümü</text>
-      <text x="429" y="118">T (°C) · C (kWh/K)</text>
-      <text x="708" y="94" font-weight="bold">Soğutma</text>
-      <text x="708" y="118">Q<tspan baseline-shift="sub" font-size="15">c</tspan> (kW)</text>
-      <text x="368" y="29">Güneş Qₛ</text>
-      <text x="493" y="29">İç kazanç Qᵢ</text>
+    <g text-anchor="middle" font-size="18">
+      <text x="112" y="150" font-weight="bold">Dış ortam</text>
+      <text x="112" y="176">Tₐ (°C)</text>
+      <text x="288" y="136" font-size="16">R (K/kW)</text>
+      <text x="476" y="146" font-weight="bold">Oda düğümü</text>
+      <text x="476" y="172">T (°C)</text>
+      <text x="476" y="194">C (kWh/K)</text>
+      <text x="808" y="150" font-weight="bold">Klima</text>
+      <text x="808" y="176">Qc (kW ısıl)</text>
+      <text x="430" y="52" font-size="16">Güneş Qₛ</text>
+      <text x="522" y="52" font-size="16">İç kazanç Qᵢ</text>
     </g>
+    <text x="460" y="248" text-anchor="middle" font-size="15">İletim: (Tₐ − T) / R. Ok, Tₐ &gt; T iken odaya giren ısı yönünü gösterir.</text>
+    <text x="460" y="270" text-anchor="middle" font-size="15">Zaman sabiti τᵢₛᵢₗ = R · C (saat). Qc ısı dengesinden çıkar; elektrik gücü ayrıca Qc / COP ile bulunur.</text>
   </g>
 </svg>

@@ -1,5 +1,30 @@
 # Yöntem kaynak notları
 
+## V3 revizyonu · 29 Aralık 2026
+
+Bu turda taban `18c49d5` idi. Simülasyon kodu, parametre tablosu ve CSV kayıtları değiştirilmedi. Yöntem metni, şekiller ve kaynakça `proje.docx` içinde güncellendi. Aşağıdaki önceki teknik eşleştirme korundu. Yeni atıfların desteklediği iddia ile desteklemediği sayısal değer ayrıldı.
+
+| Kaynak | Metinde desteklediği iddia | Desteklemediği nokta |
+|---|---|---|
+| Callaway, 2009, DOI 10.1016/j.enconman.2008.12.012 | Termostatik yüklerin birinci dereceden ısıl model ailesi | R = 25 K/kW ve C = 0,50 kWh/K |
+| Lu, 2012, DOI 10.1109/tsg.2012.2183649 | HVAC yükünün 1R1C ile değerlendirilmesi | Projedeki R, C ve COP |
+| Ahmed, Kurnitski ve Olesen, 2017, DOI 10.1016/j.dib.2017.10.036 | Otel yaz duyulur kazancının kişi başı yaklaşık 82,8 W mertebesi | Qi = 0,15 kW değerinin kendisi; bu değer VARSAYIM kaldı |
+| Yurtseven, Erkin, Acuner, Mete ve Onaygil, 2014, DOI 10.1016/j.enbuild.2013.09.020 | Alt kapasite altında aç-kapa davranışı | ±0,50 °C bant ve 0,60 kW alt sınır |
+| Kim ve Oldham, 2020, DOI 10.3390/en13071575 | Otel odasında sıcaklık ile nemin birlikte değişebilmesi; kuru model sınırlılığı | Nem modelinin kurulduğu iddiası yok |
+| Yu vd., 2024, DOI 10.1109/tsg.2023.3321654 | İnverter klima gruplarında konfor ile paylaşımın birlikte ele alınması | +1 °C sınırı ve 0,50/0,30/0,20 ağırlıkları |
+| Wang vd., 2024, DOI 10.1007/s12273-024-1208-4 | Talep yanıtında geri dönüşün ayrıca ölçülmesi | Projedeki ek pik büyüklüğü |
+| Kueck ve Kirby, 2008, ORNL/TM-2008/217, OSTI 941052 | Otel klima yükünün talep yanıtında kullanılabildiği ve geri yüklemenin kademeli yapılabildiği | Rapordaki %22–37 aralığı bu projenin hedefi veya sonucu değildir |
+| IEC 60076-7:2018 | Trafo yüklemesinin ısıl yaşlanmayla birlikte ele alınması | 500 kVA, 0,95 güç faktörü ve %5 plan payı |
+| Efron, 1979, DOI 10.1214/aos/1176344552 | Bootstrap ile aralık kurma | 10.000 tekrar ve tohum 2204 |
+
+Temsili D örneği kayıtlı bir koşu değildir. `src/otel/dispatch.py` içindeki `rank` kuralıyla yeniden hesaplandı. Havuz odaları 3, 7, 11, 14 ve 19’dur. Puanlar sırasıyla 1,000; 0,521; 0,000; 0,760 ve 0,281’dir. Kazanan oda 3, katkı 0,42 kW, örnek açık 0,80 kW, seçim sonrası kalan açık 0,38 kW’tır. Oda 5 konfor tahminiyle, oda 22 ise pozitif olmayan katkı nedeniyle elenmiş kabul edildi.
+
+Kim ve Oldham kaydında önceki depo kaynakçasındaki “Kim, J.” adı Crossref ile uyuşmuyordu. Doğrulanan adlar Hyojin Kim ve Emily Oldham’dır. Yu vd. 2024 için depo kaynakçasındaki yazar listesi de Crossref kaydıyla değiştirildi. Kueck ve Kirby kaydında OSTI sayfası yalnız bu iki yazarı göstermektedir.
+
+ASHRAE 55, +1 °C sınırını doğrulamak için kullanılmadı. Ticari katalog markası rapor metnine alınmadı.
+
+## Önceki teknik eşleştirme
+
 Revizyonda güncel `main` tabanı `5265e46` ve oradaki [revizyon yönergesi](yontem-revizyonu.md) esas alındı. İlk taslağın teknik başlangıç kaydı `2a3e31f` idi. 2C için kayıtlı CSV’yi güncelleyen `f547e87` sürümündeki kod ayrıca okundu. [Rapor brifingi](../../RAPOR_BRIFING.md) kaynak seçimine yardım etti. Uygulanan yöntem için parametre tablosu, deney kaydı, kod ve mevcut CSV birlikte okundu. Sayısal girdilerin varsayım, hedef, türetilmiş ölçü veya kayıt sayısı olması aşağıda belirtilir. Doğrulama, bu dosyalar üzerinde yapılan belge denetimidir. Öğrenci ve danışman incelemesi ayrıca kaydedilecektir.
 
 ## Teknik kaynak eşleştirmesi

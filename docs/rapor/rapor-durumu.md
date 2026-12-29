@@ -2,6 +2,18 @@
 
 ## Ana belge
 
+[proje.docx](../../proje.docx), **29 Aralık 2026** tarihli Yöntem V3 revizyonudur. Taban `18c49d5` idi. Yöntem; denklem açıklamaları, parametre gerekçeleri, D puanının temsili sayısal örneği, karar akışı ve sanal trafo şekliyle güncellendi. Metin içi atıflar ve Kaynaklar eklendi. ÜYZ beyanı bu oturumun kullanımını kaydeder. Öğrenci ve danışman doğrulaması henüz yoktur. PDF önizlemesinde belge 11 A4 sayfadır. Yöntem, 6–7 sayfalık hedefin üzerine çıkmıştır; denklem, örnek, dört şekil ve kaynakça bilimsel açıklık için korunmuştur. Önceki V2 notları aşağıdadır.
+
+## V3 denetim özeti
+
+- Denklemler Word denklemi olarak durur. Her ana denklemden sonra ne hesaplandığı, değişkenlerin anlamı ve sonucun nerede kullanıldığı yazıldı.
+- D örneği `rank` kuralıyla yeniden hesaplandı ve temsili hesap olarak etiketlendi.
+- Şekil kaynakları [sekiller](sekiller/) altındadır. Şekil 4 sanal trafo toplamını gösterir.
+- CSV sayıları yeniden sayıldı: 2A 20, 2B 60, 2C 360, ölçek 900 satır (90 geliştirme + 810 test), kalibrasyon 25, sabit trafo 1.440 satır, F geliştirme 900, F ayrılmış küme 1.800.
+- Bu oturumda yeni deney çalıştırılmadı. Bulgular yazılmadı.
+
+## Önceki V2 kaydı
+
 [proje.docx](../../proje.docx), **29 Aralık 2026** tarihli Yöntem revizyonudur. Güncel çalışma tabanı `5265e46`, ilk taslak `f4dfb9c` ve uygulanan yönerge [yontem-revizyonu.md](yontem-revizyonu.md) dosyasındadır. Teknik izler [kaynak notlarında](kaynak-notlari.md) kayıtlıdır. Yöntem başlığı ile Proje İş-Zaman Çizelgesi arasındaki belge içeriği güncellendi. Diğer alanlar, resmî bölüm sırası ve sayfa numarası düzeni korundu.
 
 PDF önizlemesinde Yöntem 1–7. sayfalara yayılır ve belge toplam 7 A4 sayfadır. İlk ve son sayfada diğer resmî başlıklar da bulunur. Belge üç düzenlenebilir Word tablosu, on yerel Word denklemi ve üç numaralı şema içerir. Şema kaynakları [sekiller](sekiller/) dizinindedir. Gövde Times New Roman 12 punto, tek satır, iki yana yaslı ve her yönde 2,5 cm kenar boşlukludur. Yazılı şablon kuralı, şablon dosyasındaki daha dar üst/alt kenar ayarlarından öncelikli tutuldu. Önizlemede LibreOffice mevcut Liberation Serif yazı tipini kullandı. Microsoft Word’de son sayfalama başvuru dosyası hazırlanırken kontrol edilmelidir.
@@ -25,6 +37,8 @@ Yazım ve yöntem denetiminde kullanılan K-Dense becerilerinin araç kaynağı 
 - **Biçim kontrolü.** Yöntem dışındaki belge içeriği önceki dosyayla XML düzeyinde karşılaştırıldı. Resmî şablon başlık sırası ve yazım ölçüleri incelendi. OOXML şema denetimi geçti. Yedi sayfa ayrı ayrı incelendi. Şema okları, saatler, tablo satırları, denklem parantezleri ve Türkçe karakterler okunabilirlik açısından kontrol edildi.
 
 ## Üretken yapay zekâ kullanım kaydı
+
+29 Aralık 2026’daki V3 turunda Grok 4.7; Yöntem bölümünün bilimsel denetimi, Türkçe düzenlemesi, Word denklem ve tabloları, şekillerin teknik kayıtlara göre çizimi, kaynak künyelerinin kontrolü ve PDF önizlemesi için kullanıldı. Simülasyon, CSV ve parametreler değiştirilmedi. Öğrenci ve danışman doğrulaması bekleniyor.
 
 29 Aralık 2026’da OpenAI Codex (GPT-6 tabanlı, kesin hizmet sürümü kaydedilmedi) GitHub teknik kayıtlarını incelemek, Yöntem bölümünün Türkçe ilk taslağını üretmek, tablo ve denklemleri Word’e aktarmak, kaynak izlerini hazırlamak ve belgeyi denetlemek için kullanıldı. Bu oturumda simülasyon, bilimsel algoritma ve deney CSV’leri değiştirilmedi. Öğrenci ve danışmanın içerik doğrulaması ve özgün son yazımı bekliyor. Geçmiş oturumların ÜYZ kullanımı bu kayıtta doğrulanmadı.
 

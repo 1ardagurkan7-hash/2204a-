@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 360" role="img" aria-labelledby="baslik aciklama">
+  <title id="baslik">Sanal trafo ve otel yüklerinin ilişkisi</title>
+  <desc id="aciklama">Otel gücü ile otel dışı güç toplanarak sanal trafonun aktif yükü bulunur. 500 kVA ve 0,95 güç faktörü 475 kW anma sınırına karşılık gelir. F0 ve F, anma sınırından dış yükü ve 2 kW payı çıkararak otel bütçesi kurar.</desc>
+  <rect width="940" height="360" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <g font-family="Times New Roman, Liberation Serif, serif" fill="#1a1a1a">
+    <text x="470" y="28" text-anchor="middle" font-size="20" font-weight="bold">Sanal trafo yüklerinin toplanması</text>
+    <g fill="#f4f4f4" stroke="#1a1a1a" stroke-width="1.5">
+      <rect x="36" y="56" width="210" height="68" rx="4"/>
+      <rect x="36" y="150" width="210" height="68" rx="4"/>
+      <rect x="366" y="103" width="230" height="68" rx="4"/>
+      <rect x="706" y="103" width="198" height="68" rx="4"/>
+    </g>
+    <g fill="none" stroke="#1a1a1a" stroke-width="1.7">
+      <path d="M246 90 H306 V137 H358" marker-end="url(#ok)"/>
+      <path d="M246 184 H306 V137"/>
+      <path d="M596 137 H698" marker-end="url(#ok)"/>
+    </g>
+    <g text-anchor="middle" font-size="16">
+      <text x="141" y="84" font-weight="bold">Otel gücü</text>
+      <text x="141" y="106">P otel (kW)</text>
+      <text x="141" y="178" font-weight="bold">Otel dışı güç</text>
+      <text x="141" y="200">P dış (kW)</text>
+      <text x="481" y="131" font-weight="bold">Trafo aktif yükü</text>
+      <text x="481" y="153">P t = P otel + P dış</text>
+      <text x="805" y="131" font-weight="bold">Görünür güç</text>
+      <text x="805" y="153">S t = P t / 0,95</text>
+    </g>
+    <text x="470" y="250" text-anchor="middle" font-size="15">Anma sınırı: 500 kVA × 0,95 = 475 kW. Sabit yüklü deneyde ek plan eşiği 451,25 kW’tır.</text>
+    <text x="470" y="274" text-anchor="middle" font-size="15">F0/F bütçesi: B(k) = 475 − P dış(k) − 2 kW. 2 kW, klima dışı yükün ±%5 sapması içindir.</text>
+    <text x="470" y="298" text-anchor="middle" font-size="15">Sabit güç faktörü nedeniyle kVA, kW’tan ayrı bir bilgi taşımaz. Sıcak nokta ve kesinti modellenmez.</text>
+    <text x="470" y="322" text-anchor="middle" font-size="15">400 kW ana senaryodur. 420 kW, klima sıfır olsa da plan eşiğini aşan stres senaryosudur.</text>
+    <text x="470" y="346" text-anchor="middle" font-size="15">IEC 60076-7 yük ile ısıl yaşlanmayı birlikte ele alır. Bu model yalnız güç eşiğini kullanır.</text>
+  </g>
+</svg>
