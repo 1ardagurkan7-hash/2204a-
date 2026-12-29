@@ -2,6 +2,10 @@
 
 Rapor yazacak ajanlar önce [RAPOR_BRIFING.md](RAPOR_BRIFING.md) dosyasını okur. Aşağıdaki tarihçe bölümleri eski oturum notlarıdır. Güncel hipotez durumu [docs/02-literatur-ve-ozgunluk.md](docs/02-literatur-ve-ozgunluk.md), güncel sınırlılıklar [docs/11-riskler-ve-sinirliliklar.md](docs/11-riskler-ve-sinirliliklar.md) içindedir.
 
+## Literatür araştırması
+
+29 Aralık 2026’da otel klima yükü, rebound, konfor, adalet ve trafo yükü için tarama yapıldı. Kayıt [LITERATUR_ARASTIRMASI.md](LITERATUR_ARASTIRMASI.md) içindedir. Giriş bölümü yazılmadı. `proje.docx` değiştirilmedi. Açık iş: Yöntem atıflarındaki Lu 1R1C ifadesi ve boş Kaynaklar listesi, rapor metnine öğrenci denetiminden sonra işlenmelidir.
+
 ## Faz 1 · F ve sanal trafo
 
 [Deney ve veriler](docs/trafo/ongorucu/README.md) · [Parametreler](docs/parametreler.md#f-ve-f0--trafo-bütçesi-deneyi)
