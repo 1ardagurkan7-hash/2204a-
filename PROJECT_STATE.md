@@ -186,3 +186,7 @@ Panel `app/` içinde tek ekrana alındı. `src/tek_oda/` ve `src/otel/` aynı ka
 ## Rapor ajan brifingi
 
 Diğer ajanların aynı proje kaydından rapor yazması için [RAPOR_BRIFING.md](RAPOR_BRIFING.md) eklendi. [AGENTS.md](AGENTS.md), [README.md](README.md), [HARITA.md](HARITA.md), hipotez belgesi, kol tablosu, yol haritası, sınırlılıklar ve doğrulama giriş cümlesi bu brifinge bağlandı. Eski “2C yapılacak” ve “H2/H3 sınanacak” cümleleri güncel kayıtla değiştirildi. Motor, panel ve deney CSV’leri bu turda değişmedi. Açık iş: rapor metninin yazılması.
+
+## Rapor · Öneriler ve kaynak denetimi
+
+`proje.docx` içinde açık deneylere yönelik beş öneri, metinde kullanılan dokuz kaynak, ÜYZ beyanı ve Git kayıtlarına dayalı çizelge önerisi yer alıyor. Wang vd. atıfları cilt yılıyla (2025) eşleştirildi. Çizelge tarihleri ekip günlüğüyle, araç sürümleri ve erişim tarihleri kullanım kayıtlarıyla karşılaştırılmalı. Başvuru öncesi öğrenci ekibi son metni ve atıfları doğrulamalı. Özet, Amaç ve Giriş eklendikten sonra sayfa sınırı yeniden kontrol edilmeli.
