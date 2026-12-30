@@ -190,3 +190,8 @@ Diğer ajanların aynı proje kaydından rapor yazması için [RAPOR_BRIFING.md]
 ## Rapor · Öneriler ve kaynak denetimi
 
 `proje.docx` içinde açık deneylere yönelik beş öneri, metinde kullanılan dokuz kaynak, ÜYZ beyanı ve Git kayıtlarına dayalı çizelge önerisi yer alıyor. Wang vd. atıfları cilt yılıyla (2025) eşleştirildi. Çizelge tarihleri ekip günlüğüyle, araç sürümleri ve erişim tarihleri kullanım kayıtlarıyla karşılaştırılmalı. Başvuru öncesi öğrenci ekibi son metni ve atıfları doğrulamalı. Özet, Amaç ve Giriş eklendikten sonra sayfa sınırı yeniden kontrol edilmeli.
+
+## Rapor · nihai metin düzenlemesi · 30 Aralık 2026
+
+`proje.docx` içine Özet, Amaç ve Giriş yazıldı. Proje başlığı eklendi. Yöntem, Bulgular, Sonuç ve Tartışma, Öneriler, tablolar ve ekler kayıtlı sonuçlarla tutarlı hâle getirildi. Taslak etiketleri akademik model kabulü diline çevrildi. Sayılar değiştirilmedi. C kolu, %60/%90 doluluk, dinamik geri dönüş, TMYx ve saha kalibrasyonu koşulmadığı için tamamlanmış deney gibi yazılmadı. Metinde atıf yapılan Efron (1979) kaynakçaya eklendi. PDF önizlemesinde belge 22 sayfadır; şablon sınırı 20 sayfadır. Proje ana alanı ve tematik alanı ekip tarafından doldurulmalıdır. Öğrenci ve danışman son metin denetimi açıktır.
+
